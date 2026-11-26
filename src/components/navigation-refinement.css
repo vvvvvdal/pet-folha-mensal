@@ -1,7 +1,9 @@
 /* Shared navigation and floating panels */
-.profile-chevron { flex-shrink: 0; color: var(--muted); transition: transform 200ms ease; }
-.profile-trigger[aria-expanded="true"] .profile-chevron { transform: rotate(180deg); }
-@media (prefers-reduced-motion: reduce) { .profile-chevron { transition: none; } }
+.profile-chevron { color: var(--muted); }
+:is(.profile-chevron, .drive-chevron) { flex-shrink: 0; transition: transform 200ms ease; }
+.profile-trigger[aria-expanded="true"] .profile-chevron,
+.desktop-drive[aria-expanded="true"] .drive-chevron { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { :is(.profile-chevron, .drive-chevron) { transition: none; } }
 html :is(.news-popover, .profile-popover, .backup-popover, .drive-popover, .entry-options-panel, .attachment-source-popover) {
   box-shadow: 0 12px 36px rgb(0 0 0 / 18%);
 }

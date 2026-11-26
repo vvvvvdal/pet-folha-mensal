@@ -168,7 +168,7 @@ export function Navbar(props: NavbarProps) {
         >
           <FolderOpen size={18} aria-hidden="true" />
           Drive
-          <ChevronDown size={16} aria-hidden="true" />
+          <ChevronDown size={16} className="drive-chevron" aria-hidden="true" />
         </button>
         <div
           ref={drivePanelRef}
