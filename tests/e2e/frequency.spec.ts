@@ -1155,6 +1155,10 @@ test("novidades na entrada mostram publicação e histórico nos dois temas", as
   await page.keyboard.press("Escape");
   await expect(bell).toBeFocused();
   await bell.click();
+  const history = panel.locator(".compact-releases > details");
+  await expect(history).toHaveCSS("border-bottom-width", "0px");
+  await expect(panel).toHaveCSS("overflow", "hidden");
+  expect(await panel.evaluate((element) => getComputedStyle(element, "::before").content)).toBe("none");
   await panel.getByText("Ver atualizações anteriores", { exact: true }).click();
   await expect(panel.getByText("Sua folha continua neste navegador", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Fechar novidades" }).click();
@@ -1215,6 +1219,38 @@ test("sino de novidades preserva rascunho e guarda leitura", async ({ page }, te
   await bell.click();
   await page.locator("main").click({ position: { x: 5, y: 5 }, force: true });
   await expect(panel).not.toBeVisible();
+});
+
+test("Conta retorna à aba de origem e devolve o foco ao avatar", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile", "A Conta é uma tela móvel.");
+  await create(page);
+  const avatar = page.getByRole("button", { name: "Abrir Conta" });
+  const nav = page.getByRole("navigation", { name: "Seções da folha no celular" });
+  const account = page.getByRole("heading", { name: "Conta", exact: true });
+
+  for (const tab of ["Frequência", "Folha", "Comprovantes"]) {
+    const destination = nav.getByRole("button", { name: tab, exact: true });
+    await destination.click();
+    await avatar.click();
+    await expect(account).toBeFocused();
+    await page.getByRole("button", { name: "Voltar", exact: true }).click();
+    await expect(destination).toHaveAttribute("aria-pressed", "true");
+    await expect(avatar).toBeFocused();
+  }
+
+  await nav.getByRole("button", { name: "Frequência", exact: true }).click();
+  await openActivityForm(page);
+  const editor = page.getByRole("dialog", { name: "Adicionar atividade", exact: true });
+  await expect(editor.locator(".new-activity-dialog")).toHaveCSS("animation-name", "mobile-editor-enter");
+  const description = page.getByLabel("Atividade realizada", { exact: true });
+  await description.fill("Rascunho ao abrir a Conta");
+  await closeActivityForm(page);
+  await expect(page.locator("#add-activity-trigger")).toBeFocused();
+  await avatar.click();
+  await page.getByRole("button", { name: "Continuar editando", exact: true }).click();
+  await expect(account).toHaveCount(0);
+  await openActivityForm(page);
+  await expect(description).toHaveValue("Rascunho ao abrir a Conta");
 });
 
 test("tutorial de instalação na Conta e rodapé junto à barra móvel", async ({ page, request }, testInfo) => {

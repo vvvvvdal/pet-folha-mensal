@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import React, { useState, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import {
   UserProfile,
   Activity,
@@ -132,6 +132,51 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState<WorkspaceTab>(
     "dashboard",
   );
+  const workspaceRef = useRef<HTMLElement>(null);
+  const previousTab = useRef(activeTab);
+  const accountReturnTab = useRef<Exclude<WorkspaceTab, "account">>("dashboard");
+  const restoreAccountFocus = useRef(false);
+
+  useLayoutEffect(() => {
+    const from = previousTab.current;
+    previousTab.current = activeTab;
+    const focusAvatar = restoreAccountFocus.current;
+    restoreAccountFocus.current = false;
+    const workspace = workspaceRef.current;
+    const viewport = window.matchMedia("(max-width: 899px)");
+    if (!workspace || from === activeTab || !viewport.matches) return;
+
+    if (activeTab === "account") {
+      workspace.querySelector<HTMLElement>(".account-screen h1")?.focus({ preventScroll: true });
+    } else if (focusAvatar) {
+      workspace.parentElement?.querySelector<HTMLButtonElement>(".mobile-account-trigger")?.focus({ preventScroll: true });
+    }
+
+    const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+    if (!motion.matches || typeof workspace.animate !== "function") return;
+
+    // Animate only the incoming view. Navigation, notices and dialogs stay in place.
+    const content = activeTab === "account"
+      ? workspace.querySelectorAll(":scope > .account-screen")
+      : workspace.querySelectorAll(":scope > :is(.workspace-overview, .frequency-summary, .frequency-page, .sheet-view, .attachments-panel)");
+    const offset = activeTab === "account" ? 16 : from === "account" ? -16 : 0;
+    const animations = Array.from(content, (element) => element.animate(
+      [
+        { opacity: offset ? 0.65 : 0.8, transform: offset ? `translateX(${offset}px)` : "none" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: offset ? 200 : 140, easing: "ease-out" },
+    ));
+    const cancel = () => animations.forEach((animation) => animation.cancel());
+    motion.addEventListener("change", cancel);
+    viewport.addEventListener("change", cancel);
+    return () => {
+      cancel();
+      motion.removeEventListener("change", cancel);
+      viewport.removeEventListener("change", cancel);
+    };
+  }, [activeTab]);
+
   const [sheetsOpen, setSheetsOpen] = useState(false);
   const [mobileActivitySlot, setMobileActivitySlot] = useState<HTMLDivElement | null>(null);
   const [showBlankTemplate, setShowBlankTemplate] = useState(false);
@@ -1075,13 +1120,17 @@ export default function Home() {
       setAttachmentsBusy(false);
     }
   };
-  const changeTab = async (tab: WorkspaceTab) => {
+  const changeTab = async (tab: WorkspaceTab, backFromAccount = false) => {
     if (tab === activeTab || (await confirmDraft())) {
       setDraftDirty(false);
       setUndoActivity(null);
       setAttachmentsFocus(null);
-      setActiveTab(tab);
-      if (tab !== activeTab) window.scrollTo({ top: 0, behavior: "instant" });
+      if (tab === "account" && activeTab !== "account") accountReturnTab.current = activeTab;
+      if (tab !== activeTab) {
+        restoreAccountFocus.current = backFromAccount;
+        setActiveTab(tab);
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
     }
   };
   const openProofs = async (activity: Activity) => {
@@ -1123,7 +1172,7 @@ export default function Home() {
           cloud={syncUser && syncSub ? { status: <SyncStatus sync={sync} />, folderUrl: driveFolderUrl(syncSub) } : undefined}
         />
 
-        <main id="conteudo" className="workspace-main" data-tab={activeTab}>
+        <main ref={workspaceRef} id="conteudo" className="workspace-main" data-tab={activeTab}>
           {notices}
           {showSubmissionReminder && (
             <section className="submission-reminder" aria-labelledby="submission-reminder-title">
@@ -1176,7 +1225,7 @@ export default function Home() {
           </div>
 
           {activeTab === "dashboard" && <StatsGrid totalHours={totalHours} activitiesCount={activities.length} targetHours={32} activities={activities} monthKey={monthKey} formsPending={formsPending} view={summaryView} onViewChange={setSummaryView} />}
-          {activeTab === "account" && <AccountScreen user={activeUser} googlePicture={googlePicture} googleEmail={syncUser ? google?.email : undefined} onBack={() => setActiveTab("dashboard")} onProfile={() => setIsProfileModalOpen(true)} onHelp={() => setHelpTopic("general")} onInstall={() => setHelpTopic("install")} onAdmin={() => setIsAdminModalOpen(true)} onExit={openConclusion} onRestore={() => document.querySelector<HTMLInputElement>('input[aria-label="Restaurar cópia de segurança"]')?.click()} onDownload={syncUser ? () => void handleExportBackup() : undefined} onOpenDrive={syncUser && syncSub ? () => window.open(driveFolderUrl(syncSub), "_blank", "noopener") : undefined} />}
+          {activeTab === "account" && <AccountScreen user={activeUser} googlePicture={googlePicture} googleEmail={syncUser ? google?.email : undefined} onBack={() => void changeTab(accountReturnTab.current, true)} onProfile={() => setIsProfileModalOpen(true)} onHelp={() => setHelpTopic("general")} onInstall={() => setHelpTopic("install")} onAdmin={() => setIsAdminModalOpen(true)} onExit={openConclusion} onRestore={() => document.querySelector<HTMLInputElement>('input[aria-label="Restaurar cópia de segurança"]')?.click()} onDownload={syncUser ? () => void handleExportBackup() : undefined} onOpenDrive={syncUser && syncSub ? () => window.open(driveFolderUrl(syncSub), "_blank", "noopener") : undefined} />}
           {sheetsOpen && (
             <SavedSheets
               profileId={activeUser.id}
