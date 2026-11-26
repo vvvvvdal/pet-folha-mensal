@@ -33,6 +33,18 @@ html[data-theme="dark"] :is(.news-popover, .profile-popover, .backup-popover, .d
   text-decoration: none;
 }
 .drive-popover > :is(a, button):hover { background: var(--surface-raised); }
+.app-topbar .news-button {
+  border: 1px solid var(--control-border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--foreground);
+}
+.app-topbar .news-button:hover { background: var(--surface-raised); }
+.app-topbar :is(.desktop-drive, .news-button)[aria-expanded="true"] {
+  background: var(--primary-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
 @media (max-width: 899px) {
   .app-topbar :is(.desktop-drive, .drive-popover) { display: none; }
 }
@@ -54,7 +66,9 @@ html[data-theme="dark"] :is(.news-popover, .profile-popover, .backup-popover, .d
     max-height: var(--profile-max-height, calc(100dvh - 120px));
     overscroll-behavior: contain;
   }
-  .app-topbar .desktop-drive { flex-shrink: 0; white-space: nowrap; }
+  .app-topbar :is(.desktop-drive, .news-button) { min-height: 48px; }
+  .app-topbar .desktop-drive { flex-shrink: 0; padding-block: 8px; white-space: nowrap; }
+  .app-topbar .news-button { width: 48px; }
   .app-topbar .app-top-actions { flex-shrink: 1; min-width: 0; }
   .app-topbar .sync-status { min-width: 0; }
   .app-topbar .sync-status-text { overflow: hidden; text-overflow: ellipsis; }

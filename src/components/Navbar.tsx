@@ -166,7 +166,9 @@ export function Navbar(props: NavbarProps) {
           aria-expanded={driveOpen}
           aria-controls="drive-menu"
         >
-          Drive<ChevronDown size={16} aria-hidden="true" />
+          <FolderOpen size={18} aria-hidden="true" />
+          Drive
+          <ChevronDown size={16} aria-hidden="true" />
         </button>
         <div
           ref={drivePanelRef}
