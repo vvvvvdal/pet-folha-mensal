@@ -1117,8 +1117,8 @@ test("novidades na entrada mostram publicação e histórico nos dois temas", as
   const bell = page.locator('.entry-header button[aria-controls="entry-news"]');
   const panel = page.getByRole("region", { name: "Novidades", exact: true });
   await bell.click();
-  await expect(panel.getByRole("heading", { name: "Anexo direto na atividade, 60 páginas e novos indicadores de progresso" })).toBeVisible();
-  await expect(panel.getByText("25 de novembro de 2026").first()).toBeVisible();
+  await expect(panel.getByRole("heading", { name: "PDF da folha, lembrete de entrega e atalho no celular" })).toBeVisible();
+  await expect(panel.getByText("26 de novembro de 2026").first()).toBeVisible();
   for (const theme of ["light", "dark"]) {
     await page.evaluate((theme) => { document.documentElement.dataset.theme = theme; }, theme);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -1165,7 +1165,7 @@ test("sino de novidades preserva rascunho e guarda leitura", async ({ page }, te
   await closeActivityForm(page);
   await expect(bell.locator(".news-dot")).toBeVisible();
   await bell.press("Enter");
-  await expect(panel.getByRole("heading", { name: "Anexo direto na atividade, 60 páginas e novos indicadores de progresso" })).toBeVisible();
+  await expect(panel.getByRole("heading", { name: "PDF da folha, lembrete de entrega e atalho no celular" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(bell).toBeFocused();
   await expect(page.getByLabel("Atividade realizada", { exact: true })).toHaveValue("Rascunho preservado");
@@ -1176,7 +1176,7 @@ test("sino de novidades preserva rascunho e guarda leitura", async ({ page }, te
   for (const theme of ["light", "dark"]) {
     await page.locator("html").evaluate((element, value) => { element.dataset.theme = value; }, theme);
     await bell.click();
-    const heading = panel.getByRole("heading", { name: "Anexo direto na atividade, 60 páginas e novos indicadores de progresso" });
+    const heading = panel.getByRole("heading", { name: "PDF da folha, lembrete de entrega e atalho no celular" });
     if (!(await heading.isVisible())) await panel.getByText("Ver atualizações anteriores", { exact: true }).click();
     await expect(heading).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));

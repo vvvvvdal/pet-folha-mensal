@@ -1,6 +1,18 @@
 // Dates are publication dates in São Paulo, not the build or the visitor's date.
 export const RELEASES = [
   {
+    date: "2026-11-26",
+    title: "PDF da folha, lembrete de entrega e atalho no celular",
+    changes: [
+      "Na aba Folha, você pode baixar, imprimir ou salvar o PDF no Drive. Vale para a folha preenchida com comprovantes e para o modelo em branco. Salvar de novo atualiza o arquivo correspondente.",
+      "A partir do primeiro dia útil do mês, o app pergunta se você enviou a folha anterior à coordenação. Ao marcar “Já enviei”, você volta à Frequência do mês atual.",
+      "Em Frequência, busque pela descrição ou filtre por modalidade. Em Comprovantes, filtre os arquivos com ou sem atividade vinculada.",
+      "No celular, “Adicionar” fica ao lado de Frequência. Os formulários ficaram mais fáceis de preencher e o perfil usa a foto do Google quando disponível.",
+      "Para colocar o PET Folha Mensal na tela inicial, abra “Adicionar à tela inicial” na Conta ou nas Dúvidas frequentes. O guia tem os passos para iPhone e Android.",
+      "A prévia da folha pode ser ampliada e ajustada à tela. A janela de Ajuda mantém o tamanho quando você abre uma pergunta.",
+    ],
+  },
+  {
     date: "2026-11-25",
     title: "Entrar com Google e cópia automática no Drive",
     changes: [
