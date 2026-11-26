@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import {
   UserProfile,
   Activity,
@@ -33,6 +33,7 @@ import {
   decodeAttachments,
   linkedActivityIds,
   listAttachments,
+  formatMegabytes,
   prepareAttachmentFiles,
   savePreparedAttachments,
   type Attachment,
@@ -142,8 +143,9 @@ export default function Home() {
   const [attachmentsBusy, setAttachmentsBusy] = useState(false);
   const [preparingPrint, setPreparingPrint] = useState(false);
   const printInProgress = useRef(false);
-  const pdfScope = useRef<object>(null);
+  const currentPdfScope = useRef<object>(null);
   const cachedPdf = useRef<{ scope: object; blank: boolean; file: File } | null>(null);
+  const [pdfSize, setPdfSize] = useState<{ scope: object; blank: boolean; bytes: number } | null>(null);
   const [pdfResult, setPdfResult] = useState<{ file: File; action: SheetPdfAction } | null>(null);
   const [savedPdf, setSavedPdf] = useState<{ month: string | null; sub: string; url: string } | null>(null);
   const [period, setPeriod] = useState(() => getSubmissionPeriod());
@@ -227,11 +229,17 @@ export default function Home() {
       window.clearInterval(timer);
     };
   }, []);
+  const pdfScope = useMemo(() => ({
+    activeUser, monthKey, showBlankTemplate, activities, attachmentsRevision, syncSub,
+  }), [activeUser, monthKey, showBlankTemplate, activities, attachmentsRevision, syncSub]);
+  const measuredPdf = pdfSize?.scope === pdfScope && pdfSize.blank === showBlankTemplate
+    ? formatMegabytes(pdfSize.bytes)
+    : null;
   useEffect(() => {
-    pdfScope.current = {};
+    currentPdfScope.current = pdfScope;
     cachedPdf.current = null;
-    return () => { pdfScope.current = null; };
-  }, [activeUser, monthKey, showBlankTemplate, activities, attachmentsRevision, syncSub]);
+    return () => { currentPdfScope.current = null; };
+  }, [pdfScope]);
   // Proof counts for the activity list and the print review; the Comprovantes tab keeps its own copy.
   useEffect(() => {
     if (!activeProfileId) return;
@@ -518,18 +526,17 @@ export default function Home() {
       setEditingActivity(null);
   };
 
-  const exportSheet = async (action: SheetPdfAction | "drive", blank = showBlankTemplate): Promise<boolean> => {
-    const scope = pdfScope.current;
-    if (!scope || !activeUser || printInProgress.current || (!blank && attachmentsBusy) || importInProgress.current)
+  const exportSheet = async (action: SheetPdfAction | "drive" | "size", blank = showBlankTemplate): Promise<boolean> => {
+    if (currentPdfScope.current !== pdfScope || !activeUser || printInProgress.current || (!blank && attachmentsBusy) || importInProgress.current)
       return false;
     if (action === "drive" && (!syncUser || !syncSub)) return false;
 
-    const stillCurrent = () => pdfScope.current === scope;
+    const stillCurrent = () => currentPdfScope.current === pdfScope;
     printInProgress.current = true;
     setPreparingPrint(true);
     try {
       const cached = cachedPdf.current;
-      let file = cached?.scope === scope && cached.blank === blank ? cached.file : null;
+      let file = cached?.scope === pdfScope && cached.blank === blank ? cached.file : null;
       if (!file) {
         const { createSheetPdf } = await import("@/lib/sheet-pdf");
         let partial = false;
@@ -546,9 +553,12 @@ export default function Home() {
             });
             return partial;
           });
-        if (file && stillCurrent() && !partial) cachedPdf.current = { scope, blank, file };
-        if (file && stillCurrent() && partial && action === "drive") {
-          // Preserve a previously exported complete PDF when proof preparation failed.
+        if (file && stillCurrent() && !partial) {
+          cachedPdf.current = { scope: pdfScope, blank, file };
+          setPdfSize({ scope: pdfScope, blank, bytes: file.size });
+        }
+        if (file && stillCurrent() && partial && (action === "drive" || action === "size")) {
+          // Keep the partial PDF available without caching or saving it to Drive.
           setPdfResult({ file, action: "download" });
           return false;
         }
@@ -573,7 +583,7 @@ export default function Home() {
           if (stillCurrent()) setPdfResult({ file, action: "download" });
           return false;
         }
-      } else if (action !== "drive") {
+      } else if (action === "download" || action === "print") {
         setPdfResult({ file, action });
       }
       return true;
@@ -1309,6 +1319,18 @@ export default function Home() {
                                 ? `${attachmentItems.length} ${attachmentItems.length === 1 ? "comprovante" : "comprovantes"} · ${proofPages} ${proofPages === 1 ? "página" : "páginas"}`
                                 : "Sem comprovantes"}
                           </strong>
+                        </span>
+                      </li>
+                      <li className="pdf-size-check">
+                        <FileText size={20} aria-hidden="true" />
+                        <span aria-live="polite">
+                          {measuredPdf ? (
+                            <strong>PDF · {measuredPdf}</strong>
+                          ) : (
+                            <button type="button" className="text-button" disabled={preparingPrint || attachmentsBusy} onClick={() => void exportSheet("size")}>
+                              Ver tamanho do PDF
+                            </button>
+                          )}
                         </span>
                       </li>
                       <li data-tone="neutral">

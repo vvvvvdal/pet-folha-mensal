@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { formatMegabytes } from "@/lib/attachments";
 import { Modal } from "./Modal";
 
 export type SheetPdfAction = "download" | "print";
@@ -47,7 +48,7 @@ export function SheetPdfResult({ file, action, onClose }: {
     <Modal isOpen onClose={onClose} label="PDF pronto">
       <div className="pdf-result">
         <h2>PDF pronto</h2>
-        <p>{file.name}</p>
+        <p>{file.name} · {formatMegabytes(file.size)}</p>
         {action === "print" && (
           <>
             {mobile && <p>{share ? "No menu do celular, toque em Imprimir." : "Abra o PDF e escolha Imprimir no menu do navegador."}</p>}

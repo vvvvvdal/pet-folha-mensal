@@ -735,6 +735,34 @@ async function restoreCopy(page: Page, data: object, inputLabel = "Restaurar có
   await expect(page.getByText("Gravando registros neste navegador", { exact: true })).toHaveCount(0);
 }
 
+test("mostra o tamanho real do PDF e atualiza a conferência ao trocar de mês", async ({ page }) => {
+  await create(page);
+  await add(page);
+  await page.getByRole("button", { name: "Folha", exact: true }).click();
+
+  const measure = page.getByRole("button", { name: "Ver tamanho do PDF", exact: true });
+  const size = page.locator(".print-checks").getByText(/^PDF · /);
+  const result = page.getByRole("dialog", { name: "PDF pronto" });
+  await measure.click();
+  await expect(size).toBeVisible();
+  await expect(result).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Imprimir PDF", exact: true }).click();
+  await expect(result.locator(".pdf-result")).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  const download = page.waitForEvent("download");
+  await result.getByRole("link", { name: "Baixar PDF", exact: true }).click();
+  const bytes = await readFile((await (await download).path())!);
+  const mb = bytes.length / (1024 * 1024);
+  const formatted = mb < 0.01 ? "< 0,01 MB" : `${mb.toFixed(2).replace(".", ",")} MB`;
+  await expect(result).toContainText(formatted);
+  await result.getByRole("button", { name: "Fechar" }).click();
+  await expect(size).toHaveText(`PDF · ${formatted}`);
+
+  await page.getByLabel("Mês da folha").selectOption("2026-10");
+  await expect(measure).toBeVisible();
+  await expect(size).toHaveCount(0);
+});
+
 test("comprovantes opcionais persistem por mês e perfil e entram nos PDFs", async ({ page }) => {
   await create(page);
   await openSheet(page);

@@ -4,6 +4,15 @@ export const ATTACHMENT_LIMIT_MB = 20;
 export const MONTH_LIMIT_MB = 80;
 export const MONTH_PAGE_LIMIT = 60;
 const MIB = 1024 * 1024;
+
+export function formatMegabytes(bytes: number): string {
+  const size = bytes / MIB;
+  return size < 0.01 ? "< 0,01 MB" : `${size.toLocaleString("pt-BR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })} MB`;
+}
+
 const STORAGE_OPTIMIZE_BYTES = 300 * 1024;
 const STORAGE_JPEG_QUALITY = 0.82;
 // About 160 dpi within the printable A4 landscape area.

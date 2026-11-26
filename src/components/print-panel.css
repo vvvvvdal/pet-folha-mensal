@@ -15,6 +15,7 @@
 .print-checks li[data-tone="warning"] > svg { color: var(--warning); }
 .print-checks strong { display: block; font-weight: 600; font-size: 14px; }
 .dashboard-shell .print-checks .text-button { min-height: 32px; padding: 0; color: var(--accent); font-size: 14px; }
+.dashboard-shell .print-checks .pdf-size-check .text-button { display: block; align-content: start; line-height: inherit; }
 .print-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .dashboard-shell .print-actions :is(.primary-button, .secondary-button) { min-height: 44px; justify-content: center; gap: 8px; padding: 8px 12px; font-size: 14px; }
 .dashboard-shell .print-progress { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
@@ -39,7 +40,15 @@
   line-height: 1.25;
   white-space: nowrap;
 }
-.pdf-result { display: grid; gap: 12px; padding: 24px; }
+.pet-dialog > .pdf-result {
+  display: grid;
+  gap: 12px;
+  max-width: 440px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+}
 .pdf-result h2 { font-size: 21px; font-weight: 700; }
 .pdf-result p { color: var(--muted); overflow-wrap: anywhere; }
 .pdf-result :is(a, button) { min-height: 44px; justify-content: center; text-align: center; }
