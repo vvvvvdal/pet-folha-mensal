@@ -1,0 +1,8 @@
+/* Aviso de versão nova para abas abertas há muito tempo. */
+.update-notice { position: fixed; top: 12px; left: 50%; z-index: 80; transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; width: min(640px, calc(100vw - 24px)); box-sizing: border-box; padding: 12px 14px 12px 16px; border: 1px solid color-mix(in srgb, var(--info) 45%, var(--border)); border-radius: 16px; background: var(--surface); color: var(--foreground); box-shadow: var(--shadow-dialog); }
+.update-notice > svg { flex-shrink: 0; color: var(--info); }
+.screen-only.update-notice p { flex: 1 1 260px; margin: 0; font-size: 15px; line-height: 1.45; color: var(--foreground); }
+.update-notice > div { display: flex; gap: 8px; margin-left: auto; }
+.screen-only.update-notice .primary-button { min-height: 44px; padding-inline: 18px; font-size: 15px; }
+.screen-only.update-notice .update-notice-later { min-height: 44px; padding: 0 12px; border-radius: 12px; color: var(--body); font-size: 15px; }
+.update-notice-later:hover { background: var(--surface-raised); }
