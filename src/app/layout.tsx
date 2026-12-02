@@ -51,6 +51,7 @@ export default function RootLayout({
                   document.documentElement.setAttribute('data-theme-preference', preference);
                   document.documentElement.setAttribute('data-theme', t);
                   if (requested === 'light' || requested === 'dark' || requested === 'system') localStorage.setItem('pet_theme', preference);
+                  document.documentElement.setAttribute('data-pet-start', localStorage.getItem('pet_folha_active_profile_id_v2') ? 'app' : 'entry');
                 } catch (e) {}
               })();
             `,

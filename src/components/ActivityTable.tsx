@@ -16,6 +16,7 @@ import { formReportStatus } from "@/lib/form-report";
 import { normalizeName } from "@/lib/storage";
 import { ConfirmModal } from "./ConfirmModal";
 import { AttachmentSourceMenu, type AttachmentSource } from "./AttachmentSourceMenu";
+import { ProofChipSkeleton } from "./LoadingStates";
 import type { SummaryView } from "./StatsGrid";
 import "./frequency-redesign.css";
 
@@ -36,6 +37,8 @@ interface ActivityTableProps {
   onPrepareForm?: (activity: Activity) => void;
   /** Number of proofs linked to each activity; undefined while it is unknown. */
   proofCounts?: Record<string, number>;
+  /** Attachments still being read: keep the proof column and show placeholders. */
+  proofsLoading?: boolean;
   onOpenProofs?: (activity: Activity) => void;
   onQuickAttach?: (activity: Activity, source: AttachmentSource) => void;
   attachDisabled?: boolean;
@@ -110,6 +113,7 @@ export function ActivityTable({
   onClearMonth,
   onPrepareForm,
   proofCounts,
+  proofsLoading,
   onOpenProofs,
   onQuickAttach,
   attachDisabled,
@@ -146,7 +150,7 @@ export function ActivityTable({
         }))
         .filter((group) => group.items.length > 0)
     : [{ week: null, status: null, items: visible }];
-  const showProofs = proofCounts !== undefined;
+  const showProofs = proofCounts !== undefined || Boolean(proofsLoading);
   const columns = showProofs ? 6 : 5;
   const weekTitle = (week: { start: number; end: number }) =>
     week.start === week.end ? `Dia ${week.start} de ${monthName}` : `Semana de ${week.start} a ${week.end} de ${monthName}`;
@@ -286,7 +290,7 @@ export function ActivityTable({
                     <h3>{cleanActivityDescription(activity.description)}</h3>
                     <p>{activity.start} às {activity.end} · {activity.modality}</p>
                     <div className="record-actions">
-                      {showProofs && <ProofChip activity={activity} count={proofCounts[activity.id] ?? 0} onOpen={onOpenProofs} onQuickAttach={onQuickAttach} disabled={attachDisabled} />}
+                      {showProofs && (proofCounts ? <ProofChip activity={activity} count={proofCounts[activity.id] ?? 0} onOpen={onOpenProofs} onQuickAttach={onQuickAttach} disabled={attachDisabled} /> : <ProofChipSkeleton />)}
                       {formsCell(activity)}
                       {editButtons(activity)}
                     </div>
@@ -330,7 +334,7 @@ export function ActivityTable({
                       </td>
                       <td className="record-hours">{activity.hours}h</td>
                       {showProofs && (
-                        <td><ProofChip activity={activity} count={proofCounts[activity.id] ?? 0} onOpen={onOpenProofs} onQuickAttach={onQuickAttach} disabled={attachDisabled} /></td>
+                        <td>{proofCounts ? <ProofChip activity={activity} count={proofCounts[activity.id] ?? 0} onOpen={onOpenProofs} onQuickAttach={onQuickAttach} disabled={attachDisabled} /> : <ProofChipSkeleton />}</td>
                       )}
                       <td>{formsCell(activity)}</td>
                       <td>{editButtons(activity)}</td>

@@ -7,7 +7,7 @@ import { getProfileMonths, getStoredProfiles, registerProfile, saveProfiles } fr
 import { listRemoteMonths, pullMonth, type RemoteMonth } from "@/lib/drive-sync";
 import type { GoogleSession } from "@/lib/google-session";
 import { initials } from "./Navbar";
-import { InlineSpinner } from "./LoadingStates";
+import { DriveMonthsSkeleton, InlineSpinner } from "./LoadingStates";
 import "./google-sync.css";
 
 type Step = "checking" | "drive" | "local" | "new" | "error";
@@ -144,7 +144,10 @@ export function FirstEntry({ session, localProfiles, gats, roles, onDone, onSign
 
         <div className="first-entry-body">
           {step === "checking" && (
-            <p className="first-entry-status" role="status"><InlineSpinner size={18} />Abrindo a pasta PET Folha no seu Drive…</p>
+            <>
+              <p className="first-entry-status" role="status">Abrindo a pasta PET Folha no seu Drive…</p>
+              <DriveMonthsSkeleton />
+            </>
           )}
 
           {step === "drive" && (

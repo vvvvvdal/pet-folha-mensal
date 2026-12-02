@@ -69,6 +69,8 @@ import {
   InlineSpinner,
   OperationProgressModal,
   WorkspaceSkeleton,
+  StartSkeleton,
+  TextSkeleton,
 } from "@/components/LoadingStates";
 import { EditActivityModal } from "@/components/EditActivityModal";
 import { SheetPdfResult, type SheetPdfAction } from "@/components/SheetPdfResult";
@@ -200,7 +202,7 @@ export default function Home() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const [summaryView, setSummaryView] = useSummaryView();
-  const [attachmentState, setAttachmentState] = useState<{ key: string; items: Attachment[] } | null>(null);
+  const [attachmentState, setAttachmentState] = useState<{ key: string; items: Attachment[] | null } | null>(null);
   const [attachmentsRevision, setAttachmentsRevision] = useState(0);
   const [attachmentsFocus, setAttachmentsFocus] = useState<string | null>(null);
   const quickGalleryRef = useRef<HTMLInputElement>(null);
@@ -292,7 +294,7 @@ export default function Home() {
     let current = true;
     listAttachments({ profileId: activeProfileId, monthKey })
       .then((items) => { if (current) setAttachmentState({ key, items }); })
-      .catch(() => { if (current) setAttachmentState(null); });
+      .catch(() => { if (current) setAttachmentState({ key, items: null }); });
     return () => { current = false; };
   }, [activeProfileId, monthKey, attachmentsRevision, formRevision]);
 
@@ -903,7 +905,7 @@ export default function Home() {
     </>
   );
 
-  if (!ready || google === null) return <WorkspaceSkeleton />;
+  if (!ready || google === null) return <StartSkeleton />;
 
   // Login com Google obrigatório quando o servidor tem as credenciais.
   if (cloudMode && !syncUser) {
@@ -992,7 +994,8 @@ export default function Home() {
   const totalHours = activities.reduce((sum, act) => sum + act.hours, 0);
   const monthLabel = getMonthYearLabel(monthKey);
   const activityIdSet = new Set(activities.map(({ id }) => id));
-  const attachmentItems = attachmentState?.key === `${activeUser.id}:${monthKey}` ? attachmentState.items : undefined;
+  const attachmentsLoaded = attachmentState?.key === `${activeUser.id}:${monthKey}`;
+  const attachmentItems = attachmentsLoaded ? attachmentState.items ?? undefined : undefined;
   const provenActivityIds = new Set(
     attachmentItems?.flatMap((item) => linkedActivityIds(item, activityIdSet)) ?? [],
   );
@@ -1275,6 +1278,7 @@ export default function Home() {
                   monthKey={monthKey}
                   view={summaryView}
                   proofCounts={proofCounts}
+                  proofsLoading={!attachmentsLoaded}
                   onOpenProofs={(activity) => void openProofs(activity)}
                   onQuickAttach={(activity, source) => chooseQuickAttach(activity.id, source)}
                   attachDisabled={quickBusy || attachmentItems === undefined}
@@ -1362,8 +1366,10 @@ export default function Home() {
                         <Paperclip size={20} aria-hidden="true" />
                         <span>
                           <strong>
-                            {attachmentItems === undefined
-                              ? "Conferindo comprovantes…"
+                            {!attachmentsLoaded
+                              ? <><TextSkeleton width={190} /><span className="sr-only">Conferindo comprovantes…</span></>
+                              : attachmentItems === undefined
+                              ? "Não deu para ler os comprovantes"
                               : attachmentItems.length
                                 ? `${attachmentItems.length} ${attachmentItems.length === 1 ? "comprovante" : "comprovantes"} · ${proofPages} ${proofPages === 1 ? "página" : "páginas"}`
                                 : "Sem comprovantes"}
