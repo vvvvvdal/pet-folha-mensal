@@ -26,28 +26,6 @@
 .workspace-main .summary-v2 .progress-track[data-tone="current"] > span { background: var(--info); }
 .workspace-main .summary-v2 .progress-track[data-tone="neutral"] > span { background: var(--muted); }
 
-/* Nova atividade */
-.activity-composer { padding: 20px 24px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); }
-.activity-composer form { display: grid; gap: 14px; }
-.composer-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
-.composer-head h2 { font-size: 18px; font-weight: 700; }
-.dashboard-shell .composer-head p { font-size: 14px; color: var(--muted); }
-.composer-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
-.activity-composer .field { gap: 6px; }
-.dashboard-shell .activity-composer .field label { font-size: 14px; }
-.composer-row .entry-template { flex: 1 1 200px; max-width: 300px; }
-.composer-row .entry-description { flex: 999 1 320px; }
-.composer-row[data-row="time"] > .field:nth-child(1) { flex: 1 1 150px; }
-.composer-row[data-row="time"] > .field:nth-child(2) { flex: 1 1 180px; }
-.composer-row[data-row="time"] > .field:nth-child(3),
-.composer-row[data-row="time"] > .field:nth-child(4) { flex: 1 1 112px; }
-.dashboard-shell .activity-composer .field :is(input, select, textarea) { min-height: 48px; padding: 10px 12px; font-size: 16px; }
-.dashboard-shell .activity-composer textarea { field-sizing: content; max-height: 160px; resize: vertical; line-height: 1.5; }
-.dashboard-shell .activity-composer .hours-preview { flex: 0 0 auto; display: grid; gap: 6px; padding: 0; border: 0; font-size: 14px; color: var(--body); }
-.dashboard-shell .activity-composer .hours-preview strong { display: flex; align-items: center; justify-content: center; min-width: 72px; min-height: 48px; padding: 0 14px; border-radius: 12px; background: var(--primary-soft); color: var(--accent); font-size: 20px; }
-.dashboard-shell .activity-composer .primary-button { flex: 0 0 auto; min-height: 48px; padding-inline: 22px; }
-.activity-composer .inline-error { margin: 0; }
-
 /* Lista */
 .workspace-main .activity-list.records-v2 { padding: 0; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); overflow: clip; }
 .dashboard-shell .records-v2 .records-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 24px; border-bottom: 1px solid var(--border); }
@@ -57,7 +35,8 @@
 .records-refine { display: flex; flex: 1 0 100%; flex-wrap: wrap; align-items: end; gap: 10px; }
 .records-search { flex: 1 1 224px; min-width: 0; max-width: 380px; }
 .records-modality { flex: 0 1 224px; min-width: 0; }
-.records-refine :is(input, select) { width: 100%; min-height: 44px; }
+.dashboard-shell .records-refine :is(input, select) { width: 100%; height: 44px; min-height: 44px; padding-block: 0; }
+.dashboard-shell .records-refine > .text-button { align-self: flex-end; }
 .dashboard-shell .records-refine .text-button { font-size: 14px; }
 .dashboard-shell .records-refine .records-result { display: flex; align-items: center; min-height: 44px; margin-inline-start: auto; color: var(--muted); font-size: 14px; }
 .records-result:empty { position: absolute; }
@@ -93,7 +72,15 @@
 .dashboard-shell .records-v2 .proof-chip[data-has="true"] { border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border)); background: var(--primary-soft); color: var(--accent); }
 .dashboard-shell .records-v2 .proof-chip[data-has="false"] { border: 1px dashed var(--control-border); background: transparent; color: var(--muted); font-weight: 600; }
 .dashboard-shell .records-v2 .proof-chip:hover { border-color: var(--accent); color: var(--accent); }
-.record-forms { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.record-forms { display: flex; align-items: center; }
+/* Forms pill: same shape and height as the proof chip, state shown by icon and color. */
+.dashboard-shell .records-v2 .report-launch { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--control-border); justify-content: center; min-width: 108px; border-radius: 999px; background: transparent; color: var(--foreground); font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease; }
+.dashboard-shell .records-v2 .report-launch[data-state="Pendente"] svg { color: var(--warning); }
+.dashboard-shell .records-v2 .report-launch[data-state="Enviado"] { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); background: var(--primary-soft); color: var(--accent); }
+.dashboard-shell .records-v2 .report-launch[data-state="Revisar envio"] { border-color: color-mix(in srgb, var(--warning) 50%, var(--border)); background: color-mix(in srgb, var(--warning) 12%, transparent); color: var(--warning); }
+.dashboard-shell .records-v2 .report-launch:hover { border-color: var(--accent); background: var(--surface-raised); }
+.dashboard-shell .records-v2 .report-launch[data-state="Enviado"]:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.dashboard-shell .records-v2 .report-launch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .record-edit { display: flex; justify-content: flex-end; gap: 4px; color: var(--muted); }
 
 .dashboard-shell .records-v2 .record-group .week-head { padding: 10px 20px; border-bottom: 1px solid var(--border); background: var(--background); }
@@ -116,4 +103,14 @@
   .dashboard-shell .records-v2 .record-group .week-head { padding: 10px 16px; }
   .records-v2 .week-hours { min-width: 0; text-align: left; }
   .dashboard-shell .records-v2 .records-total { padding-left: 16px; }
+}
+
+/* Phones: Anexar, Forms and the edit icons share one line at 375 px and up. */
+@media (max-width: 480px) {
+  .dashboard-shell .records-v2 .record-card .record-actions { gap: 6px; }
+  .dashboard-shell .records-v2 .record-card :is(.proof-chip, .report-launch) { gap: 6px; padding-inline: 12px; }
+  .dashboard-shell .records-v2 .record-card .record-edit { gap: 0; }
+  /* Same width for Forms, Enviado and Revisar; the paperclip already says Anexar is a button. */
+  .dashboard-shell .records-v2 .record-card .report-launch { min-width: 104px; }
+  .dashboard-shell .records-v2 .record-card .attachment-source-chevron { display: none; }
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { Modal } from "./Modal";
-import { DateInput } from "./DateInput";
+import { DateInput, TimeInput } from "./DateInput";
 import React, { useState, useEffect } from "react";
 import { Activity, ModalityType, ActivityTemplate } from "@/types";
 import { calcPetHours, cleanActivityDescription } from "@/lib/pet-calculator";
@@ -136,12 +136,12 @@ export function EditActivityModal({
               <div className="pair-fields">
                 <div className="field">
                   <label htmlFor="edit-start">Entrada</label>
-                  <input id="edit-start" type="time" required value={start}
+                  <TimeInput id="edit-start" pickerLabel="Escolher horário de entrada" required value={start}
                     onChange={(event) => setStart(event.target.value)} />
                 </div>
                 <div className="field">
                   <label htmlFor="edit-end">Saída</label>
-                  <input id="edit-end" type="time" required value={end}
+                  <TimeInput id="edit-end" pickerLabel="Escolher horário de saída" required value={end}
                     onChange={(event) => setEnd(event.target.value)} />
                 </div>
               </div>
@@ -194,7 +194,7 @@ export function EditActivityModal({
         <footer className="editor-foot">
           <div className="editor-actions activity-editor-actions">
             <button type="button" className="secondary-button" onClick={onClose}>Cancelar</button>
-            <button type="submit" className="primary-button" aria-label="Salvar Alterações">Salvar</button>
+            <button type="submit" className="primary-button" aria-label="Salvar alterações">Salvar</button>
           </div>
         </footer>
       </form>

@@ -157,7 +157,7 @@ export function ActivityReportModal({ activity, user, googleEmail, onClose, onEd
             <h3>Dados da atividade</h3>
             <div className="editor-fields">
             <div className="field">
-              <label htmlFor="report-type">Tipo de atividade no Forms</label>
+              <label htmlFor="report-type">Tipo de atividade</label>
               <select id="report-type" required value={activityType} onChange={(event) => {
                 setActivityType(event.target.value);
                 setExtra((current) => withDefaultDetail(event.target.value, current, activity));
@@ -182,41 +182,10 @@ export function ActivityReportModal({ activity, user, googleEmail, onClose, onEd
                 )}
               </div>
             ))}
+            <div className="fm-grid">
+              <YesNo label="Atendeu usuários do SUS?" value={served} onChange={(value) => setExtraValue("served", value)} />
+              <YesNo label="Precisa de declaração?" value={declaration} onChange={(value) => setExtraValue("declaration", value)} />
             </div>
-          </section>
-          <section className="editor-section">
-            <h3>Identificação e declarações</h3>
-            <div className="editor-fields">
-              <div className="fm-who">
-                <strong>{user.name}</strong>
-                <button type="button" className="icon-button fm-edit-name" onClick={onEditProfile} aria-label="Corrigir nome no perfil" title="Corrigir nome no perfil">
-                  <Pencil size={16} aria-hidden="true" />
-                </button>
-              </div>
-              <div className="pair-fields">
-                <div className="field">
-                  <label htmlFor="report-group">Grupo Tutorial no Forms</label>
-                  <select id="report-group" required value={group} onChange={(event) => setGroup(event.target.value)}>
-                    <option value="">Selecione</option>
-                    {FORM_GROUPS.map((option) => <option key={option}>{option}</option>)}
-                  </select>
-                </div>
-                <div className="field">
-                  <label htmlFor="report-role">Perfil no Forms</label>
-                  <select id="report-role" required value={role} onChange={(event) => setRole(event.target.value)}>
-                    <option value="">Selecione</option>
-                    {FORM_ROLES.map((option) => <option key={option}>{option}</option>)}
-                  </select>
-                </div>
-              </div>
-              <div className="field">
-                <label htmlFor="report-email">E-mail para o formulário</label>
-                <input id="report-email" type="email" required value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" />
-              </div>
-              <div className="fm-grid">
-            <YesNo label="Atendeu usuários do SUS?" value={served} onChange={(value) => setExtraValue("served", value)} />
-            <YesNo label="Precisa de declaração?" value={declaration} onChange={(value) => setExtraValue("declaration", value)} />
-              </div>
             {served === "sim" && (
               <>
                 <div className="field">
@@ -231,6 +200,37 @@ export function ActivityReportModal({ activity, user, googleEmail, onClose, onEd
                 </div>
               </>
             )}
+            </div>
+          </section>
+          <section className="editor-section">
+            <h3>Identificação</h3>
+            <div className="editor-fields">
+              <div className="fm-who">
+                <strong>{user.name}</strong>
+                <button type="button" className="icon-button fm-edit-name" onClick={onEditProfile} aria-label="Corrigir nome no perfil" title="Corrigir nome no perfil">
+                  <Pencil size={16} aria-hidden="true" />
+                </button>
+              </div>
+              <div className="pair-fields">
+                <div className="field">
+                  <label htmlFor="report-group">GAT</label>
+                  <select id="report-group" required value={group} onChange={(event) => setGroup(event.target.value)}>
+                    <option value="">Selecione</option>
+                    {FORM_GROUPS.map((option) => <option key={option}>{option}</option>)}
+                  </select>
+                </div>
+                <div className="field">
+                  <label htmlFor="report-role">Perfil</label>
+                  <select id="report-role" required value={role} onChange={(event) => setRole(event.target.value)}>
+                    <option value="">Selecione</option>
+                    {FORM_ROLES.map((option) => <option key={option}>{option}</option>)}
+                  </select>
+                </div>
+              </div>
+              <div className="field">
+                <label htmlFor="report-email">E-mail para o formulário</label>
+                <input id="report-email" type="email" required value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" />
+              </div>
             </div>
           </section>
           </div>

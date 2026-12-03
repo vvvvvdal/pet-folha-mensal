@@ -144,7 +144,9 @@ export function formSnapshot(user: UserProfile, activity: Activity, report: Form
   return JSON.stringify(extras.some(Boolean) ? [...base, extras] : base);
 }
 
-export function formReportStatus(user: UserProfile, activity: Activity) {
+export type FormReportState = "Pendente" | "Enviado" | "Revisar envio";
+
+export function formReportStatus(user: UserProfile, activity: Activity): FormReportState {
   const report = activity.formReport;
   if (!report?.confirmation) return "Pendente";
   return report.confirmation.snapshot === formSnapshot(user, activity, report)

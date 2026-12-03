@@ -118,7 +118,8 @@ summary {
 button {
   flex-shrink: 0;
 }
-input:not([type="checkbox"]):not([type="file"]),
+/* Base only (zero specificity on the filter): .field controls set their own height, fill and border. */
+input:where(:not([type="checkbox"]):not([type="file"])),
 select {
   min-height: 44px;
   min-width: 0;
@@ -2296,23 +2297,6 @@ select optgroup {
 .record-actions {
   flex-wrap: wrap;
 }
-.report-state {
-  font-size: 13px;
-  color: var(--muted);
-}
-.report-launch {
-  min-height: 44px;
-  padding: 6px 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font-size: 14px;
-  color: var(--foreground);
-  background: var(--surface);
-  cursor: pointer;
-}
-.report-launch:hover {
-  background: var(--surface-raised);
-}
 @media (max-width: 600px) {
   .report-panel {
     padding: 20px 16px;
@@ -2406,43 +2390,6 @@ select optgroup {
    Tela única: compacta o espaço em branco e rola só onde o conteúdo cresce.
    Fica no fim do arquivo para vencer as regras anteriores.
    ========================================================================== */
-.report-state {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--muted);
-  white-space: nowrap;
-}
-.report-state::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--warning);
-}
-.report-state[data-state="Enviado"]::before {
-  background: var(--pet-leaf);
-}
-.report-state[data-state="Revisar envio"]::before {
-  background: var(--danger);
-}
-.report-launch {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 6px 12px;
-  font-weight: 600;
-  font-size: 14px;
-  color: var(--foreground);
-  background: transparent;
-  border: 1px solid var(--control-border, var(--border));
-  border-radius: 999px;
-}
-.report-launch:hover {
-  background: var(--surface-raised);
-}
 .record-actions {
   flex-wrap: nowrap;
   justify-content: flex-end;
@@ -2610,6 +2557,8 @@ select optgroup {
 .editor-body { min-height: 0; overflow-y: auto; padding: 24px 28px; }
 .editor-columns { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 28px; }
 .editor-section { min-width: 0; }
+/* Columns keep their own rhythm: a shorter column must not stretch its fields to match the taller one. */
+.editor-columns > .editor-section { align-content: start; }
 .editor-section + .editor-section { border-left: 1px solid var(--border); padding-left: 28px; }
 .editor-section h3 { margin-bottom: 18px; font-size: 16px; font-weight: 600; color: var(--foreground); }
 .editor-fields { display: grid; gap: 18px; }
@@ -2630,6 +2579,9 @@ select optgroup {
 }
 .editor-foot > .primary-button,
 .editor-foot > .editor-actions { margin-left: auto; }
+/* Cancel sits next to the main action on the right, as in every other dialog. */
+.editor-foot > .secondary-button:has(+ .primary-button) { margin-left: auto; }
+.editor-foot > .secondary-button + .primary-button { margin-left: 0; }
 .editor-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .editor-danger { color: var(--danger); margin-right: auto; }
 .fm-head p { display: grid; gap: 3px; }
@@ -2638,7 +2590,8 @@ select optgroup {
 .fm-who strong { font-weight: 500; color: var(--foreground); overflow-wrap: anywhere; }
 .fm-who .fm-edit-name { flex-shrink: 0; width: 40px; height: 40px; min-height: 40px; border-radius: 10px; color: var(--muted); }
 .fm-who .fm-edit-name:hover { background: var(--surface-raised); color: var(--accent); }
-.fm-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+/* If one question wraps, the Sim/Não buttons still share a baseline. */
+.fm-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: end; gap: 16px; }
 .fm-choice { border: 0; padding: 0; margin: 0; min-width: 0; }
 .fm-choice legend { margin-bottom: 8px; font-size: 14px; color: var(--body); }
 .fm-choice [role="radiogroup"] { display: inline-flex; gap: 4px; }
@@ -2734,10 +2687,6 @@ select optgroup {
   .records-heading { padding: 0 0 12px; }
   .review-next { flex-wrap: wrap; }
 }
-@media (max-width: 700px) {
-  .editor-columns { grid-template-columns: minmax(0,1fr); gap: 26px; }
-  .editor-section + .editor-section { border: 0; padding: 0; }
-}
 @media (max-width: 600px) {
   .pet-dialog-editor { width: 100vw; height: 100dvh; margin: 0; inset: 0; }
   .pet-dialog-editor > .editor-panel,
@@ -2762,8 +2711,7 @@ select optgroup {
   .fm-head { padding-block: 12px; }
 }
 .activity-fields .hours-preview,
-.activity-entry .hours-preview,
-.record-actions .report-state {
+.activity-entry .hours-preview {
   font-size: 14px;
 }
 .conclusion-actions.editor-foot { margin-top: 0; }
@@ -2788,6 +2736,9 @@ select optgroup {
 .dashboard-shell .site-footer .footer-inner { padding: 6px 28px; }
 .dashboard-shell .site-footer .footer-bottom { margin: 0; padding: 0; border: 0; }
 .dashboard-shell .site-footer .footer-bottom p { margin: 0; }
+/* Six footer links: let them wrap instead of pushing the page sideways at tablet widths. */
+.site-footer .footer-bottom { flex-wrap: wrap; row-gap: 8px; }
+.site-footer .footer-utilities { flex-wrap: wrap; row-gap: 4px; }
 @media (max-width: 899px) {
   .workspace-nav-top { flex-wrap: nowrap; gap: 8px; padding: 12px 16px; }
   .workspace-nav-top .brand { flex-shrink: 0; }
@@ -2811,7 +2762,60 @@ select optgroup {
 .activity-form .field textarea { min-height: 76px; padding: 8px 10px; }
 .fm-body .editor-fields { gap: 14px; }
 .fm-who { justify-content: flex-start; }
-.fm-choice legend { min-height: 42px; }
 @media (max-width: 899px) {
   .workspace-overview { flex-direction: row; align-items: center; }
+}
+
+/* Side-by-side fields: the labels share one row, so the controls start at the same height even when a label wraps. */
+@supports (grid-template-rows: subgrid) {
+  :is(.pair-fields, .time-fields) { grid-template-rows: auto auto; }
+  /* The field keeps its own gap, so label and control stay as far apart as in single fields. */
+  :is(.pair-fields, .time-fields) > .field { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+  :is(.pair-fields, .time-fields) > .field > label { align-self: end; }
+  /* "Horas" sits on the label row and the total on the control row. */
+  .time-fields > .hours-preview { display: grid; grid-row: span 2; grid-template-rows: subgrid; align-items: center; justify-items: end; padding-block: 0; }
+  .time-fields > .hours-preview > span { align-self: end; }
+}
+
+/* Below 900px editors open as a sheet; two columns there squeeze paired fields, so they stack. */
+@media (max-width: 899px) {
+  .editor-columns { grid-template-columns: minmax(0,1fr); gap: 26px; }
+  .editor-section + .editor-section { border: 0; padding: 0; }
+}
+
+/* Disclosures (details/summary), site-wide: one chevron that turns, and content that slides open and closed. */
+summary { list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary:not(:has(svg))::after {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-left: 6px;
+  vertical-align: -3px;
+  flex-shrink: 0;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform 200ms ease;
+}
+details[open] > summary:not(:has(svg))::after { transform: rotate(180deg); }
+@media (prefers-reduced-motion: no-preference) {
+  :root { interpolate-size: allow-keywords; }
+  details::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    transition: block-size 240ms cubic-bezier(0.2, 0.8, 0.2, 1), content-visibility 240ms allow-discrete;
+  }
+  details[open]::details-content { block-size: auto; }
+}
+@media (prefers-reduced-motion: reduce) { summary::after { transition: none; } }
+
+/* Dropdown menus open with the same short fade as Novidades (phone sheets keep their slide-up). */
+@keyframes menu-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  :is(.profile-popover, .backup-popover, .attachment-source-popover, .entry-options-panel):popover-open { animation: menu-in 150ms ease-out; }
+}
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  :is(.drive-popover, .pdf-menu-panel):popover-open { animation: menu-in 150ms ease-out; }
 }

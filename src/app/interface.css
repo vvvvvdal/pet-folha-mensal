@@ -23,7 +23,7 @@ html[data-theme="light"] { --primary-soft:#e6f3ec; --info-soft:#e3f1f6; --warnin
   min-width: 0;
   color: var(--foreground);
 }
-.screen-only .date-input > input[type="date"] { width: 100%; color: inherit; background-color: var(--surface); }
+.screen-only .date-input > input { width: 100%; color: inherit; }
 .date-input > input::-webkit-calendar-picker-indicator { display: none; }
 .screen-only .field .date-input .date-input-trigger {
   position: absolute;
@@ -34,11 +34,12 @@ html[data-theme="light"] { --primary-soft:#e6f3ec; --info-soft:#e3f1f6; --warnin
   width: 44px;
   min-height: 0;
   border-radius: 10px;
-  background: var(--surface);
+  background: transparent;
   color: inherit;
 }
+.screen-only .field .date-input .date-input-trigger:hover:not(:disabled) { background: var(--surface-raised); }
 @supports selector(input::-webkit-calendar-picker-indicator) {
-  .dashboard-shell .field .date-input > input[type="date"] { padding-inline-end: 44px; }
+  .dashboard-shell .field .date-input > input { padding-inline-end: 44px; }
 }
 
 .dashboard-shell {display:grid;grid-template-columns:248px minmax(0,1fr);grid-template-rows:auto 1fr auto;min-height:100dvh;height:auto;overflow:visible}
@@ -144,12 +145,21 @@ html[data-theme="light"] { --primary-soft:#e6f3ec; --info-soft:#e3f1f6; --warnin
 .dashboard-shell > .site-footer {grid-row:3;align-self:end}
 @media (max-width:899px) {.workspace-overview .workspace-month {flex:none;min-height:54px;height:auto;align-self:stretch;width:100%}}
 @media (max-width:899px) {.workspace-overview .workspace-month {max-width:100%}.dashboard-shell .app-topbar {flex:none}}
-.mobile-add-slot {display:none}
+/* "Adicionar atividade" opens the same dialog on every width. Desktop: after the month, at the right of the title row. */
+.add-activity-slot {flex-shrink:0}
+.add-activity-slot .primary-button {gap:8px;white-space:nowrap}
+@media (min-width:900px) {
+ .workspace-overview:has(.add-activity-slot) .workspace-title-row {display:contents}
+ .workspace-overview:has(.add-activity-slot) .workspace-title-row > div:first-child {margin-right:auto}
+ .workspace-overview:has(.add-activity-slot) .workspace-overview-actions {margin-left:0}
+ .add-activity-slot {order:2}
+ .add-activity-slot .primary-button {min-height:52px;padding-inline:20px}
+}
 @media (max-width:899px) {
  .workspace-title-row {display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
  .workspace-title-row > div:first-child {min-width:0;overflow-wrap:anywhere}
- .mobile-add-slot {display:block;flex-shrink:0}
- .mobile-add-slot .primary-button {min-height:44px;gap:6px;padding-inline:12px;white-space:nowrap}
+ .add-activity-slot .primary-button {min-height:44px;gap:6px;padding-inline:12px}
+ .add-activity-suffix {display:none}
 }
 
 @media (max-width:899px) {.app-top-actions .top-restore {display:none}}

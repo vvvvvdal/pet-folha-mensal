@@ -44,6 +44,8 @@ export function SiteFooter({
             {onNews && <button onClick={onNews}>Novidades</button>}
             <button onClick={onHelp}>Ajuda</button>
             <button onClick={onFeedback}>Avaliar</button>
+            <a href="/privacidade">Política de privacidade</a>
+            <a href="/termos">Termos e condições</a>
           </nav>
         </div>
       </div>

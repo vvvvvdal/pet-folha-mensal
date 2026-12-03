@@ -1,7 +1,7 @@
 "use client";
 
 import { createPortal } from "react-dom";
-import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Activity, ModalityType, ActivityTemplate } from "@/types";
 import {
   calcPetHours,
@@ -10,18 +10,9 @@ import {
   getDefaultActivityDate,
 } from "@/lib/pet-calculator";
 import { Plus, X } from "lucide-react";
-import { DateInput } from "./DateInput";
+import { DateInput, TimeInput } from "./DateInput";
 import { Modal } from "./Modal";
 import "./frequency-redesign.css";
-
-const COMPACT_MEDIA = "(max-width: 899px)";
-function subscribeToLayout(onChange: () => void) {
-  const query = window.matchMedia(COMPACT_MEDIA);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-}
-const compactLayout = () => window.matchMedia(COMPACT_MEDIA).matches;
-const serverLayout = () => false;
 
 interface ActivityFormProps {
   onSave: (
@@ -33,7 +24,8 @@ interface ActivityFormProps {
   templates?: ActivityTemplate[];
   monthKey?: string;
   onDirtyChange?: (dirty: boolean) => void;
-  mobileActionSlot?: HTMLDivElement | null;
+  /** Where the "Adicionar atividade" button goes (title row of Frequência). */
+  actionSlot?: HTMLDivElement | null;
 }
 
 export function ActivityForm({
@@ -43,7 +35,7 @@ export function ActivityForm({
   templates = [],
   monthKey = getCurrentMonth(),
   onDirtyChange,
-  mobileActionSlot,
+  actionSlot,
 }: ActivityFormProps) {
   const [date, setDate] = useState(() => getDefaultActivityDate(monthKey));
   const [start, setStart] = useState("");
@@ -54,7 +46,6 @@ export function ActivityForm({
   const [templateId, setTemplateId] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [hasDraft, setHasDraft] = useState(false);
-  const compact = useSyncExternalStore(subscribeToLayout, compactLayout, serverLayout);
   useEffect(() => {
     if (error) document.getElementById("activity-error")?.scrollIntoView({ block: "nearest" });
   }, [error]);
@@ -119,7 +110,7 @@ export function ActivityForm({
       <textarea
         id="activity-description"
         required
-        rows={compact ? 2 : 1}
+        rows={2}
         placeholder="Descreva o que você realizou"
         value={description}
         onChange={(event) => {
@@ -166,9 +157,9 @@ export function ActivityForm({
   const timeField = (id: string, label: string, value: string, set: (value: string) => void) => (
     <div className="field">
       <label htmlFor={id}>{label}</label>
-      <input
+      <TimeInput
         id={id}
-        type="time"
+        pickerLabel={`Escolher horário de ${label.toLowerCase()}`}
         required
         value={value}
         onChange={(event) => {
@@ -191,42 +182,14 @@ export function ActivityForm({
     </p>
   );
 
-  if (!compact)
-    return (
-      <section id="nova-atividade" className="activity-composer" aria-labelledby="activity-form-title">
-        <form onSubmit={submit}>
-          <header className="composer-head">
-            <h2 id="activity-form-title">Nova atividade</h2>
-            <p>A hora iniciada conta inteira. Ex.: 14:00 às 15:30 = 2 h.</p>
-          </header>
-          <div className="composer-row" data-row="main">
-            {templateField}
-            {descriptionField}
-          </div>
-          <div className="composer-row" data-row="time">
-            {dateField}
-            {modalityField}
-            {timeField("activity-start", "Entrada", start, setStart)}
-            {timeField("activity-end", "Saída", end, setEnd)}
-            {hoursPreview}
-            <button type="submit" className="primary-button" aria-label="Adicionar atividade">
-              <Plus size={18} aria-hidden="true" />
-              Adicionar
-            </button>
-          </div>
-          {errorMessage}
-        </form>
-      </section>
-    );
-
   return (
     <>
-      {mobileActionSlot && createPortal(
+      {actionSlot && createPortal(
         <button id="add-activity-trigger" type="button" className="primary-button" aria-label={hasDraft ? "Continuar atividade" : "Adicionar atividade"} onClick={() => setDialogOpen(true)}>
           <Plus size={18} aria-hidden="true" />
-          {hasDraft ? "Continuar" : "Adicionar"}
+          <span>{hasDraft ? "Continuar" : "Adicionar"}<span className="add-activity-suffix"> atividade</span></span>
         </button>,
-        mobileActionSlot,
+        actionSlot,
       )}
       <Modal isOpen={dialogOpen} onClose={() => setDialogOpen(false)} label="Adicionar atividade" variant="editor">
         <section id="nova-atividade" className="new-activity-dialog">

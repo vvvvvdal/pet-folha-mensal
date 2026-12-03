@@ -11,14 +11,21 @@ import {
   todayKey,
   weekdayShort,
 } from "@/lib/pet-calculator";
-import { Pencil, Trash2, ExternalLink, Paperclip, X, Eraser } from "lucide-react";
-import { formReportStatus } from "@/lib/form-report";
+import { Pencil, Trash2, Send, Check, TriangleAlert, Paperclip, X, Eraser, type LucideIcon } from "lucide-react";
+import { formReportStatus, type FormReportState } from "@/lib/form-report";
 import { normalizeName } from "@/lib/storage";
 import { ConfirmModal } from "./ConfirmModal";
 import { AttachmentSourceMenu, type AttachmentSource } from "./AttachmentSourceMenu";
 import { ProofChipSkeleton } from "./LoadingStates";
 import type { SummaryView } from "./StatsGrid";
 import "./frequency-redesign.css";
+
+/** One pill per activity: the Forms state is the button's own look, not a separate label. */
+const FORM_STATE_LOOK: Record<FormReportState, { icon: LucideIcon; text: string; title: string }> = {
+  Pendente: { icon: Send, text: "Forms", title: "Ainda não enviado ao Forms" },
+  Enviado: { icon: Check, text: "Enviado", title: "Enviado ao Forms" },
+  "Revisar envio": { icon: TriangleAlert, text: "Revisar", title: "A atividade mudou depois do envio. Revise no Forms" },
+};
 
 export type RecordsFilter = "all" | "pending" | "noproof";
 type Filter = RecordsFilter;
@@ -174,13 +181,16 @@ export function ActivityTable({
   );
   const formsCell = (activity: Activity) => {
     const state = formReportStatus(user, activity);
+    const look = FORM_STATE_LOOK[state];
+    const Icon = look.icon;
     return (
       <div className="record-forms">
-        <span className="report-state" data-state={state}>{state}</span>
-        <button className="report-launch" type="button"
+        <button className="report-launch" type="button" data-state={state}
           onClick={() => onPrepareForm?.(activity)}
-          aria-label={"Enviar ao Forms: " + cleanActivityDescription(activity.description)}>
-          Forms <ExternalLink size={14} aria-hidden="true" />
+          title={look.title}
+          aria-label={`Enviar ao Forms: ${cleanActivityDescription(activity.description)}. ${look.title}`}>
+          <Icon size={16} aria-hidden="true" />
+          {look.text}
         </button>
       </div>
     );

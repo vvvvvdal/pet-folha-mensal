@@ -191,7 +191,7 @@ export default function Home() {
   }, [activeTab]);
 
   const [sheetsOpen, setSheetsOpen] = useState(false);
-  const [mobileActivitySlot, setMobileActivitySlot] = useState<HTMLDivElement | null>(null);
+  const [activitySlot, setActivitySlot] = useState<HTMLDivElement | null>(null);
   const [showBlankTemplate, setShowBlankTemplate] = useState(false);
   const [reportingActivity, setReportingActivity] = useState<{
     profileId: string; monthKey: string; id: string;
@@ -1220,7 +1220,7 @@ export default function Home() {
                 <h1>{activeTab === "dashboard" ? "Frequência" : activeTab === "attachments" ? "Comprovantes" : "Folha"}</h1>
                 {activeTab === "dashboard" && <p>GAT {activeUser.gatNumber} · {activeUser.gatName || gats[activeUser.gatNumber]?.name || "PET"}</p>}
               </div>
-              {activeTab === "dashboard" && <div className="mobile-add-slot" ref={setMobileActivitySlot} />}
+              {activeTab === "dashboard" && <div className="add-activity-slot" ref={setActivitySlot} />}
             </div>
             <div className="workspace-overview-actions">
               <label className="workspace-month">
@@ -1275,7 +1275,7 @@ export default function Home() {
                   key={`${activeUser.id}-${monthKey}-${formRevision}`}
                   monthKey={monthKey}
                   onDirtyChange={setDraftDirty}
-                  mobileActionSlot={mobileActivitySlot}
+                  actionSlot={activitySlot}
                   onSave={handleSaveActivity}
                   defaultGatNumber={activeUser.gatNumber}
                   defaultGatName={

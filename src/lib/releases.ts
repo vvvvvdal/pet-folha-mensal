@@ -8,6 +8,9 @@ export const RELEASES = [
       "Avisos como “Atividades atualizadas” aparecem no canto da tela e somem sozinhos. Quando dá para desfazer, o botão fica no próprio aviso.",
       "No celular, o botão Drive fica no topo, como no computador, e abre as opções de baixo para cima.",
       "Em Conferir folha, as pendências do Forms levam direto à lista filtrada. No Forms, o lápis ao lado do nome abre o perfil para corrigir.",
+      "No computador, Adicionar atividade virou um botão no topo de Frequência e abre a mesma janela do celular. Os campos de horário ganharam um botão de relógio visível nos dois temas.",
+      "Na lista de registros, o botão do Forms mostra a situação: Forms quando falta enviar, Enviado em verde e Revisar quando a atividade mudou depois do envio.",
+      "A barra lateral fica parada enquanto a página rola. O rodapé traz a Política de privacidade e os novos Termos e condições.",
     ],
   },
   {

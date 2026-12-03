@@ -148,7 +148,10 @@ test("landing do PET pede login e explica a permissão do Drive", async ({ page 
   const login = page.getByRole("link", { name: "Fazer login com o Google" });
   await expect(login).toBeVisible();
   await expect(login).toHaveAttribute("href", "/api/google/login");
-  await expect(page.getByRole("link", { name: "Política de privacidade" })).toHaveAttribute("href", "/privacidade");
+  await expect(page.locator(".entry-privacy").getByRole("link", { name: "Política de privacidade" })).toHaveAttribute("href", "/privacidade");
+  const footer = page.getByRole("contentinfo");
+  await expect(footer.getByRole("link", { name: "Política de privacidade" })).toHaveAttribute("href", "/privacidade");
+  await expect(footer.getByRole("link", { name: "Termos e condições" })).toHaveAttribute("href", "/termos");
   await expect(page.getByText(/Se o Google mostrar a caixa do Drive/)).toBeVisible();
   const screenshot = page.getByRole("img", { name: /a caixa fica à direita/ });
   await expect(screenshot).toBeHidden();
@@ -418,7 +421,7 @@ test("PDF da folha é exportado separadamente e atualizado pelo mesmo ID", async
   await page.getByRole("button", { name: "Frequência", exact: true }).click();
   await page.getByRole("button", { name: /^Editar atividade:/ }).click();
   await page.getByLabel("Descrição da Atividade", { exact: true }).fill("Versão atualizada da atividade");
-  await page.getByRole("button", { name: "Salvar Alterações" }).click();
+  await page.getByRole("button", { name: "Salvar alterações" }).click();
   await page.getByRole("button", { name: "Folha", exact: true }).click();
   await saveToDrive();
   await expect.poll(() => drive.byProp("petFolha", "sheetPdf")[0]?.content).not.toBe(oldContent);

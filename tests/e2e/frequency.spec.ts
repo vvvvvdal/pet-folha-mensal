@@ -138,10 +138,8 @@ async function openProfile(page: Page) {
 }
 
 async function openActivityForm(page: Page) {
-  if ((page.viewportSize()?.width ?? 1440) < 900) {
-    if (!(await page.getByRole("dialog", { name: "Adicionar atividade", exact: true }).isVisible()))
-      await page.locator("#add-activity-trigger").click();
-  }
+  if (!(await page.getByRole("dialog", { name: "Adicionar atividade", exact: true }).isVisible()))
+    await page.locator("#add-activity-trigger").click();
   await expect(page.getByLabel("Atividade realizada", { exact: true })).toBeVisible();
 }
 
@@ -417,6 +415,11 @@ test("calendário usa o mesmo ícone e a cor da data na criação e na edição"
     const createPicker = create.getByRole("button", { name: "Abrir calendário" });
     await expect(createPicker.locator("svg")).toHaveClass(/\blucide-calendar\b/);
     await expect(createPicker.locator("svg")).toHaveCSS("stroke", await createDate.evaluate((input) => getComputedStyle(input).color));
+    for (const label of ["entrada", "saída"]) {
+      const clock = create.getByRole("button", { name: `Escolher horário de ${label}` });
+      await expect(clock.locator("svg")).toHaveClass(/\blucide-clock\b/);
+      await expect(clock.locator("svg")).toHaveCSS("stroke", await createDate.evaluate((input) => getComputedStyle(input).color));
+    }
     await createPicker.click();
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Enter");
@@ -1034,7 +1037,7 @@ test("comprovantes agrupados repetem as páginas e mantêm vínculos ao editar",
   await page.getByRole("button", { name: "Frequência", exact: true }).click();
   await page.getByRole("button", { name: "Editar atividade: Oficina de teste" }).click();
   await page.getByLabel("Descrição da Atividade", { exact: true }).fill("Oficina atualizada");
-  await page.getByRole("button", { name: "Salvar Alterações", exact: true }).click();
+  await page.getByRole("button", { name: "Salvar alterações", exact: true }).click();
   await openSheet(page);
   await expect(region).toContainText("Oficina atualizada");
   await page.getByRole("button", { name: "Frequência", exact: true }).click();
@@ -1063,7 +1066,7 @@ test("preparar Forms, confirmar envio, revisar edição e restaurar relatório",
   const panel = page.getByRole("dialog", { name: "Enviar ao Forms", exact: true });
   await expect(panel.getByLabel("E-mail para o formulário")).toHaveValue("");
   await panel.getByLabel("E-mail para o formulário").fill("teste@example.com");
-  await panel.getByLabel("Tipo de atividade no Forms").selectOption("Reunião Interna do seu GAT");
+  await panel.getByLabel("Tipo de atividade", { exact: true }).selectOption("Reunião Interna do seu GAT");
   await page.evaluate(() => {
     const original = Storage.prototype.setItem;
     Reflect.set(window, "restoreReportStorage", () => { Storage.prototype.setItem = original; });
@@ -1074,7 +1077,7 @@ test("preparar Forms, confirmar envio, revisar edição e restaurar relatório",
   });
   await panel.getByRole("button", { name: "Abrir Forms preenchido", exact: true }).click();
   await expect(panel.getByRole("alert")).toContainText("Não foi possível salvar");
-  await expect(panel.getByLabel("Tipo de atividade no Forms")).toHaveValue("Reunião Interna do seu GAT");
+  await expect(panel.getByLabel("Tipo de atividade", { exact: true })).toHaveValue("Reunião Interna do seu GAT");
   await expect(panel.getByLabel("E-mail para o formulário")).toHaveValue("teste@example.com");
   await page.evaluate(() => {
     const restore = Reflect.get(window, "restoreReportStorage");
@@ -1120,12 +1123,12 @@ test("preparar Forms, confirmar envio, revisar edição e restaurar relatório",
   await expect(page.getByText("Nenhuma pendência do Forms neste mês.", { exact: true })).toBeVisible();
   await filters.getByRole("button", { name: /^Todas/ }).click();
   await page.reload();
-  await expect(page.locator(".report-state:visible")).toHaveText("Enviado");
+  await expect(page.locator(".report-launch:visible")).toHaveAttribute("data-state", "Enviado");
   await page.getByRole("button", { name: /^Editar atividade:/ }).click();
   const edit = page.getByRole("dialog", { name: "Editar atividade", exact: true });
   await edit.getByLabel("Descrição da Atividade", { exact: true }).fill("Descrição alterada após envio");
   await edit.getByRole("button", { name: /Salvar/ }).click();
-  await expect(page.locator(".report-state:visible")).toHaveText("Revisar envio");
+  await expect(page.locator(".report-launch:visible")).toHaveAttribute("data-state", "Revisar envio");
 
   await page.evaluate(() => Object.defineProperty(window, "showSaveFilePicker", { configurable: true, value: undefined }));
   const pendingDownload = page.waitForEvent("download");
@@ -1136,9 +1139,9 @@ test("preparar Forms, confirmar envio, revisar edição e restaurar relatório",
   expect(backup.version).toBe("1.3");
   expect(backup.activities[0].formReport.confirmation.at).toBeTruthy();
   await restoreCopy(page, { ...backup, version: "1.1" });
-  await expect(page.locator(".report-state:visible")).toHaveText("Pendente");
+  await expect(page.locator(".report-launch:visible")).toHaveAttribute("data-state", "Pendente");
   await restoreCopy(page, backup);
-  await expect(page.locator(".report-state:visible")).toHaveText("Revisar envio");
+  await expect(page.locator(".report-launch:visible")).toHaveAttribute("data-state", "Revisar envio");
   await page.getByRole("button", { name: /^Enviar ao Forms:/ }).click();
   await panel.getByLabel("Revisar envio").uncheck();
   await expect(page.locator(".pet-toast-message", { hasText: "Marcado como pendente." })).toBeVisible();
@@ -1179,7 +1182,7 @@ test("Forms de eventos sugere a atividade e preserva ajustes manuais", async ({ 
   await launch.click();
   const panel = page.getByRole("dialog", { name: "Enviar ao Forms", exact: true });
   await panel.getByLabel("E-mail para o formulário").fill("teste@example.com");
-  await panel.getByLabel("Tipo de atividade no Forms").selectOption("Participação em eventos");
+  await panel.getByLabel("Tipo de atividade", { exact: true }).selectOption("Participação em eventos");
   await panel.getByLabel("Nome do evento").fill("Congresso");
   const detail = panel.getByLabel("Qual foi a atividade?");
   await expect(detail).toHaveValue("Mesa 13: PET-Saúde");

@@ -6,5 +6,11 @@
 .privacy-page ul { display: grid; gap: 8px; padding-left: 20px; list-style: disc; }
 .privacy-page a { color: var(--accent); text-underline-offset: 3px; }
 .privacy-page code { padding: 1px 6px; border-radius: 6px; background: var(--surface-raised); font-size: 14px; }
-.privacy-back a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; }
+.privacy-back a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-left: -10px; padding: 0 10px; border-radius: 10px; font-weight: 600; text-decoration: none; transition: background-color 160ms ease; }
+.privacy-back a:hover { background: var(--surface-raised); }
+.privacy-back svg { flex-shrink: 0; transition: transform 160ms ease; }
+.privacy-back a:hover svg { transform: translateX(-2px); }
+.privacy-back a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.privacy-related { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 15px; }
+@media (prefers-reduced-motion: reduce) { .privacy-back a, .privacy-back svg { transition: none; } }
 .privacy-updated { font-size: 14px; color: var(--muted); }

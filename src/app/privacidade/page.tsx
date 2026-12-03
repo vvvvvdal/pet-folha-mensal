@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import "./privacidade.css";
 
 export const metadata: Metadata = {
@@ -13,7 +14,7 @@ export default function PrivacyPage() {
   return (
     <main className="privacy-page">
       <article>
-        <p className="privacy-back"><Link href="/">← Voltar ao PET Folha</Link></p>
+        <p className="privacy-back"><Link href="/"><ArrowLeft size={18} aria-hidden="true" />Voltar ao PET Folha</Link></p>
         <h1>Política de privacidade</h1>
         <p className="privacy-updated">Atualizada em 26 de novembro de 2026.</p>
 
@@ -68,6 +69,7 @@ export default function PrivacyPage() {
           e no seu Drive, você mesmo controla a maior parte dessas ações. Para dúvidas, escreva para{" "}
           <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
         </p>
+        <p className="privacy-related">Veja também os <Link href="/termos">Termos e condições</Link>.</p>
       </article>
     </main>
   );

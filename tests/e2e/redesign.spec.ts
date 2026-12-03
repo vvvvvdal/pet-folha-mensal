@@ -285,14 +285,17 @@ test("aba Folha preserva rascunho ao cancelar a troca de seção", async ({ page
   await page.setViewportSize({ width: 1440, height: 1000 });
   await seedProfile(page);
   await page.goto("/");
+  await page.getByRole("button", { name: "Adicionar atividade", exact: true }).click();
   const description = page.getByLabel("Atividade realizada", { exact: true });
   await description.fill("Rascunho que deve continuar disponível");
   await page.getByLabel("Entrada", { exact: true }).fill("14:00");
+  await page.getByRole("button", { name: "Voltar à lista", exact: true }).click();
   await page.getByRole("button", { name: "Folha", exact: true }).click();
   const confirmation = page.getByRole("dialog", { name: "Atividade ainda não adicionada" });
   await expect(confirmation).toBeVisible();
   await confirmation.getByRole("button", { name: "Continuar editando" }).click();
   await expect(page.getByRole("button", { name: "Minhas folhas", exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Continuar atividade", exact: true }).click();
   await expect(description).toHaveValue("Rascunho que deve continuar disponível");
   await expect(page.getByLabel("Entrada", { exact: true })).toHaveValue("14:00");
   await expect(page.getByLabel("Mês da folha")).toHaveValue("2026-11");
@@ -313,8 +316,12 @@ test("navegação e menus cabem na tela e o perfil acompanha o rodapé", async (
       const sidebarBox = await sidebar.boundingBox();
       const footerBox = await footer.boundingBox();
       expect(sidebarBox!.width).toBe(width === 1440 ? 304 : 280);
-      expect(footerBox!.width).toBe(width);
-      expect(Math.abs(sidebarBox!.y + sidebarBox!.height - footerBox!.y)).toBeLessThanOrEqual(2);
+      // The sidebar runs the full height and stays put; the footer belongs to the content column.
+      expect(footerBox!.x).toBe(sidebarBox!.width);
+      expect(footerBox!.width).toBe(width - sidebarBox!.width);
+      const inner = await page.locator(".sidebar-inner").boundingBox();
+      expect(Math.abs(inner!.y)).toBeLessThanOrEqual(1);
+      expect(Math.abs(inner!.height - 900)).toBeLessThanOrEqual(1);
       await profile.click();
       const menu = page.locator("#profile-menu");
       const menuBox = await menu.boundingBox();

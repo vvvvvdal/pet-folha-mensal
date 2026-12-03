@@ -134,7 +134,7 @@ export function ProfileModal({
         <footer className="editor-foot">
           <div className="editor-actions">
             <button type="button" className="secondary-button" onClick={onClose}>Cancelar</button>
-            <button type="submit" className="primary-button"><Check size={18} aria-hidden="true" /> Salvar Alterações</button>
+            <button type="submit" className="primary-button"><Check size={18} aria-hidden="true" /> Salvar alterações</button>
           </div>
         </footer>
       </form>
