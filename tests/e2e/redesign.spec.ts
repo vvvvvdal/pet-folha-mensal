@@ -160,6 +160,23 @@ async function storedDescriptions(page: Page): Promise<string[]> {
   }, user.id);
 }
 
+test("aviso aparece no canto, sem sublinhado, e fecha no ×", async ({ page }) => {
+  await seedProfile(page);
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Frequência", exact: true })).toBeVisible();
+  await addRedesignActivity(page, "Atividade para o aviso");
+  const toast = page.locator(".pet-toast");
+  await expect(toast).toContainText("Atividade adicionada.");
+  const box = (await toast.boundingBox())!;
+  const viewport = page.viewportSize()!;
+  expect(box.y + box.height).toBeGreaterThan(viewport.height * 0.6);
+  expect(box.x + box.width).toBeGreaterThan(viewport.width - 40);
+  await expect(toast.getByRole("button", { name: "Desfazer", exact: true })).toHaveCSS("text-decoration-line", "none");
+  await toast.getByRole("button", { name: "Dispensar aviso" }).click();
+  await expect(toast).toHaveCount(0);
+  expect(await storedDescriptions(page)).toContain("Atividade para o aviso");
+});
+
 test("desfazer altera só a última atividade e expira ao mudar de seção", async ({ page }) => {
   await seedProfile(page);
   await page.goto("/");

@@ -180,10 +180,7 @@ export function ActivityForm({
     </div>
   );
   const hoursPreview = (
-    <div
-      className="hours-preview"
-      title="Cada hora do relógio iniciada conta. Ex.: 13h30 às 17h30 = 5h."
-    >
+    <div className="hours-preview">
       <span>Horas</span>
       <strong>{hours}h</strong>
     </div>

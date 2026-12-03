@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ChangeEvent } from "react";
+import { useToast } from "@/context/ToastContext";
 import { ChevronDown, Trash2, X, Paperclip, CircleAlert, ListFilter, Image as ImageIcon, FileText } from "lucide-react";
 import {
   prepareAttachmentFiles,
@@ -70,7 +71,7 @@ export function MonthlyAttachments({
   const [items, setItems] = useState<Attachment[] | null>(null);
   const [linkFilter, setLinkFilter] = useState<LinkFilter>("all");
   const [errors, setErrors] = useState<string[]>([]);
-  const [status, setStatus] = useState("");
+  const { toast } = useToast();
   const [attempt, setAttempt] = useState(0);
   const [drafts, setDrafts] = useState<Attachment[] | null>(null);
   const [reviewTargetId, setReviewTargetId] = useState<string | null>(null);
@@ -141,7 +142,6 @@ export function MonthlyAttachments({
       localBusy.current = true;
       onBusyChange(true);
       setPrepareProgress({ done: 0, total: files.length });
-      setStatus("");
       setErrors([]);
       try {
         const result = await prepareAttachmentFiles(files, (done, total) => {
@@ -198,7 +198,7 @@ export function MonthlyAttachments({
         setItems(await savePreparedAttachments({ profileId, monthKey }, batch));
         setDrafts(null);
         setReviewTargetId(null);
-        setStatus("Comprovantes salvos.");
+        toast("Comprovantes salvos.");
         onChange();
       } catch (error) {
         setReviewErrors([
@@ -227,7 +227,7 @@ export function MonthlyAttachments({
         ),
       );
       setEditing(null);
-      setStatus("Atividades atualizadas.");
+      toast("Atividades atualizadas.");
       onChange();
     } catch (error) {
       setLinkError(
@@ -251,10 +251,9 @@ export function MonthlyAttachments({
       return;
     onBusyChange(true);
     setErrors([]);
-    setStatus("");
     try {
       setItems(await removeAttachment({ profileId, monthKey }, item.id));
-      setStatus("Comprovante removido.");
+      toast("Comprovante removido.");
       onChange();
     } catch {
       setErrors(["Não foi possível remover o comprovante. Tente novamente."]);
@@ -501,11 +500,6 @@ export function MonthlyAttachments({
             );
           })}
         </ol>
-      )}
-      {status && (
-        <p role="status" className="attachment-status">
-          {status}
-        </p>
       )}
       {errors.length > 0 && (
         <div className="operation-notice" role="alert">

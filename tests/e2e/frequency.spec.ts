@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Locator, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
 const user = {
@@ -28,14 +28,30 @@ test.beforeEach(async ({ page }) => {
   await page.clock.install({ time: new Date("2026-11-02T15:00:00Z") });
 });
 
-async function downloadSheet(page: Page, trigger = page.getByRole("button", { name: "Baixar PDF", exact: true })) {
-  await trigger.click();
+async function openPdfMenu(page: Page) {
+  const button = page.getByRole("button", { name: "PDF", exact: true });
+  await expect(button).toBeEnabled({ timeout: 30_000 });
+  await button.click();
+  const menu = page.getByRole("region", { name: "Opções do PDF" });
+  await expect(menu.getByRole("link", { name: "Baixar PDF", exact: true })).toBeVisible({ timeout: 30_000 });
+  return menu;
+}
+
+/** Downloads from the PDF menu, or from the "PDF pronto" step when another flow opens it. */
+async function downloadSheet(page: Page, trigger?: Locator) {
   const result = page.getByRole("dialog", { name: "PDF pronto" });
+  let source: Locator;
+  if (trigger) {
+    await trigger.click();
+    source = result;
+  } else {
+    source = await openPdfMenu(page);
+  }
   const download = page.waitForEvent("download");
-  await result.getByRole("link", { name: "Baixar PDF", exact: true }).click();
+  await source.getByRole("link", { name: "Baixar PDF", exact: true }).click();
   const bytes = await readFile((await (await download).path())!);
   expect(bytes.subarray(0, 5).toString()).toBe("%PDF-");
-  await result.getByRole("button", { name: "Fechar" }).click();
+  if (trigger) await result.getByRole("button", { name: "Fechar" }).click();
   return bytes;
 }
 
@@ -740,27 +756,26 @@ test("mostra o tamanho real do PDF e atualiza a conferência ao trocar de mês",
   await add(page);
   await page.getByRole("button", { name: "Folha", exact: true }).click();
 
-  const measure = page.getByRole("button", { name: "Ver tamanho do PDF", exact: true });
   const size = page.locator(".print-checks").getByText(/^PDF · /);
-  const result = page.getByRole("dialog", { name: "PDF pronto" });
-  await measure.click();
-  await expect(size).toBeVisible();
-  await expect(result).toHaveCount(0);
-
-  await page.getByRole("button", { name: "Imprimir PDF", exact: true }).click();
-  await expect(result.locator(".pdf-result")).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(page.locator(".print-checks")).toContainText("Aparece ao abrir o menu PDF");
+  const menu = await openPdfMenu(page);
+  await expect(menu).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(menu.getByRole("button", { name: /^Imprimir/ }).or(menu.getByRole("link", { name: /imprimir/i }))).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Abrir em nova aba", exact: true })).toBeVisible();
   const download = page.waitForEvent("download");
-  await result.getByRole("link", { name: "Baixar PDF", exact: true }).click();
+  await menu.getByRole("link", { name: "Baixar PDF", exact: true }).click();
   const bytes = await readFile((await (await download).path())!);
   const mb = bytes.length / (1024 * 1024);
   const formatted = mb < 0.01 ? "< 0,01 MB" : `${mb.toFixed(2).replace(".", ",")} MB`;
-  await expect(result).toContainText(formatted);
-  await result.getByRole("button", { name: "Fechar" }).click();
   await expect(size).toHaveText(`PDF · ${formatted}`);
+  await page.getByRole("button", { name: "PDF", exact: true }).click();
+  await expect(menu).toContainText(formatted);
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
 
   await page.getByLabel("Mês da folha").selectOption("2026-10");
-  await expect(measure).toBeVisible();
   await expect(size).toHaveCount(0);
+  await expect(page.locator(".print-checks")).toContainText("Aparece ao abrir o menu PDF");
 });
 
 test("comprovantes opcionais persistem por mês e perfil e entram nos PDFs", async ({ page }) => {
@@ -1085,16 +1100,8 @@ test("preparar Forms, confirmar envio, revisar edição e restaurar relatório",
   expect(params.get("entry.1074022684")).toBe("não");
   expect(params.get("emailReceipt")).toBeNull();
   await expect(panel.getByRole("radiogroup", { name: "Receber cópia por e-mail?" })).toHaveCount(0);
-  await panel.getByRole("button", { name: "Copiar resumo", exact: true }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-copied-summary", /Atividade sintética[\s\S]*13:30 às 17:30/);
-  await page.evaluate(() => {
-    Object.defineProperty(navigator, "clipboard", {
-      configurable: true,
-      value: { writeText: async () => { throw new Error("Clipboard unavailable"); } },
-    });
-  });
-  await panel.getByRole("button", { name: "Copiar resumo", exact: true }).click();
-  await expect(panel.getByRole("alert")).toContainText("O resumo foi selecionado");
+  await expect(panel.getByRole("button", { name: "Copiar resumo" })).toHaveCount(0);
+  await expect(panel.getByText(/CAPTCHA/)).toHaveCount(0);
   await panel.getByRole("radio", { name: "Sim" }).first().check({ force: true });
   await panel.getByLabel("Quantas pessoas (só número)").fill("7");
   await panel.getByLabel("Tipo de atendimento ou procedimento").fill("Aferição de pressão");
@@ -1105,7 +1112,7 @@ test("preparar Forms, confirmar envio, revisar edição e restaurar relatório",
   expect(served.get("entry.2115801122")).toBe("7");
   expect(served.get("entry.1412130923")).toBe("Aferição de pressão");
   await panel.getByLabel("Já enviei").check();
-  await expect(panel.getByRole("status")).toHaveText("Marcado como enviado.");
+  await expect(page.locator(".pet-toast-message", { hasText: "Marcado como enviado." })).toBeVisible();
   await panel.getByRole("button", { name: "Fechar", exact: true }).click();
   const filters = page.getByRole("group", { name: "Filtrar registros" });
   await filters.getByRole("button", { name: /^Pendentes no Forms/ }).click();
@@ -1134,7 +1141,7 @@ test("preparar Forms, confirmar envio, revisar edição e restaurar relatório",
   await expect(page.locator(".report-state:visible")).toHaveText("Revisar envio");
   await page.getByRole("button", { name: /^Enviar ao Forms:/ }).click();
   await panel.getByLabel("Revisar envio").uncheck();
-  await expect(panel.getByRole("status")).toHaveText("Marcado como pendente.");
+  await expect(page.locator(".pet-toast-message", { hasText: "Marcado como pendente." })).toBeVisible();
   await panel.getByRole("button", { name: "Fechar", exact: true }).click();
   await page.getByLabel("Mês da folha").selectOption("2026-10");
   await expect(page.getByRole("button", { name: /^Enviar ao Forms:/ })).toHaveCount(0);
@@ -1145,8 +1152,8 @@ test("novidades na entrada mostram publicação e histórico nos dois temas", as
   const bell = page.locator('.entry-header button[aria-controls="entry-news"]');
   const panel = page.getByRole("region", { name: "Novidades", exact: true });
   await bell.click();
-  await expect(panel.getByRole("heading", { name: "PDF da folha, lembrete de entrega e atalho no celular" })).toBeVisible();
-  await expect(panel.getByText("26 de novembro de 2026").first()).toBeVisible();
+  await expect(panel.getByRole("heading", { name: "Menu do PDF, avisos no canto e Drive no celular" })).toBeVisible();
+  await expect(panel.getByText("3 de dezembro de 2026").first()).toBeVisible();
   for (const theme of ["light", "dark"]) {
     await page.evaluate((theme) => { document.documentElement.dataset.theme = theme; }, theme);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -1305,9 +1312,9 @@ test("prévia amplia e volta ao ajuste, e Ajuda mantém o tamanho", async ({ pag
   await expect.poll(async () => (await paper.boundingBox())!.width).toBeGreaterThan(fitted * 1.1);
   await preview.getByRole("button", { name: "Ajustar à tela" }).click();
   await expect.poll(async () => Math.abs((await paper.boundingBox())!.width - fitted)).toBeLessThan(1);
-  await expect(page.getByRole("button", { name: "Imprimir PDF", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "PDF", exact: true })).toBeVisible();
   await page.getByRole("group", { name: "Tipo de folha" }).getByRole("button", { name: "Modelo em branco" }).click();
-  await expect(page.getByRole("button", { name: "Imprimir PDF", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "PDF", exact: true })).toBeVisible();
 
   await page.locator(".footer-utilities").getByRole("button", { name: "Ajuda", exact: true }).click();
   const help = page.getByRole("dialog", { name: "Ajuda com sua folha" });

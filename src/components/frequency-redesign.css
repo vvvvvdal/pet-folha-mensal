@@ -58,7 +58,7 @@
 .records-search { flex: 1 1 224px; min-width: 0; max-width: 380px; }
 .records-modality { flex: 0 1 224px; min-width: 0; }
 .records-refine :is(input, select) { width: 100%; min-height: 44px; }
-.dashboard-shell .records-refine .text-button { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 8px; font-size: 14px; }
+.dashboard-shell .records-refine .text-button { font-size: 14px; }
 .dashboard-shell .records-refine .records-result { display: flex; align-items: center; min-height: 44px; margin-inline-start: auto; color: var(--muted); font-size: 14px; }
 .records-result:empty { position: absolute; }
 .dashboard-shell .records-v2 .records-empty { padding: 20px 24px; }

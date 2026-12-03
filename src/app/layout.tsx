@@ -25,6 +25,7 @@ export const metadata: Metadata = {
 };
 
 import { DialogProvider } from "@/context/DialogContext";
+import { ToastProvider } from "@/context/ToastContext";
 import { Analytics } from "@vercel/analytics/next";
 import { UpdateNotice } from "@/components/UpdateNotice";
 
@@ -59,7 +60,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen antialiased">
-        <DialogProvider>{children}</DialogProvider>
+        <ToastProvider><DialogProvider>{children}</DialogProvider></ToastProvider>
         <UpdateNotice />
         <Analytics />
       </body>

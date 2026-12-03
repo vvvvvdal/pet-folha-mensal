@@ -14,12 +14,10 @@
 .print-checks li[data-tone="done"] > svg { color: var(--accent); }
 .print-checks li[data-tone="warning"] > svg { color: var(--warning); }
 .print-checks strong { display: block; font-weight: 600; font-size: 14px; }
-.dashboard-shell .print-checks .text-button { min-height: 32px; padding: 0; color: var(--accent); font-size: 14px; }
-.dashboard-shell .print-checks .pdf-size-check .text-button { display: block; align-content: start; line-height: inherit; }
+.dashboard-shell .print-checks .text-button { min-height: 36px; margin-left: -12px; font-size: 14px; }
+.dashboard-shell .print-checks small { display: block; font-size: 13px; color: var(--muted); }
 .print-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .dashboard-shell .print-actions :is(.primary-button, .secondary-button) { min-height: 44px; justify-content: center; gap: 8px; padding: 8px 12px; font-size: 14px; }
-.dashboard-shell .print-progress { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
-.print-drive-link { justify-self: start; min-height: 44px; }
 
 .sheet-preview { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 10px; }
 .sheet-zoom { justify-self: end; }
@@ -42,16 +40,23 @@
 }
 .pet-dialog > .pdf-result {
   display: grid;
-  gap: 12px;
-  max-width: 440px;
-  padding: 24px;
+  gap: 16px;
+  width: min(420px, calc(100vw - 24px));
+  box-sizing: border-box;
+  padding: 20px;
   border: 1px solid var(--border);
   border-radius: 18px;
   background: var(--surface);
 }
-.pdf-result h2 { font-size: 21px; font-weight: 700; }
-.pdf-result p { color: var(--muted); overflow-wrap: anywhere; }
-.pdf-result :is(a, button) { min-height: 44px; justify-content: center; text-align: center; }
+.pdf-result-head { display: flex; align-items: flex-start; gap: 12px; }
+.pdf-result-head > svg { flex-shrink: 0; margin-top: 2px; color: var(--accent); }
+.pdf-result-head > div { flex: 1; min-width: 0; }
+.pdf-result h2 { font-size: 18px; font-weight: 700; }
+.pdf-result p { margin-top: 2px; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.pdf-result-head .icon-button { flex-shrink: 0; margin: -6px -6px 0 0; }
+.pdf-result-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.pdf-result-actions :is(a, button) { min-height: 44px; justify-content: center; gap: 8px; }
+@media (max-width: 480px) { .pdf-result-actions > * { flex: 1; } }
 .pdf-print-frame { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; }
 @media (max-width: 550px) {
   .sheet-view .sheet-mode-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
@@ -63,3 +68,23 @@
 @media (max-width: 899px) {
   html:has(.dashboard-shell) { scroll-padding-block: 84px calc(84px + env(safe-area-inset-bottom)); }
 }
+/* A pending check is itself the shortcut to the filtered list. */
+.dashboard-shell .print-checks .print-check-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  margin: -6px -8px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+}
+.print-check-link > svg { flex-shrink: 0; color: var(--muted); transition: transform 140ms ease; }
+.print-check-link:hover { background: var(--surface-raised); }
+.print-check-link:hover > svg { transform: translateX(2px); color: var(--accent); }
+.print-check-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .print-check-link > svg { transition: none; } }
+@media (max-width: 899px) { .dashboard-shell .print-checks .print-check-link { min-height: 44px; } }

@@ -5,7 +5,7 @@ import { DateInput } from "./DateInput";
 import React, { useState, useEffect } from "react";
 import { Activity, ModalityType, ActivityTemplate } from "@/types";
 import { calcPetHours, cleanActivityDescription } from "@/lib/pet-calculator";
-import { X } from "lucide-react";
+import { Trash2, X } from "lucide-react";
 import { useDialog } from "@/context/DialogContext";
 
 interface EditActivityModalProps {
@@ -114,10 +114,7 @@ export function EditActivityModal({
     <Modal isOpen={isOpen} onClose={onClose} label="Editar atividade" variant="editor">
       <form onSubmit={handleSubmit} className="editor-panel">
         <header className="editor-head">
-          <div>
-            <h2>Editar atividade</h2>
-            <p>Atualize os dados do registro antes de salvar.</p>
-          </div>
+          <h2>Editar atividade</h2>
           <button type="button" className="icon-button" onClick={onClose} aria-label="Fechar">
             <X size={20} aria-hidden="true" />
           </button>
@@ -190,10 +187,9 @@ export function EditActivityModal({
                 <span>Horas</span>
                 <strong>{previewHours}h</strong>
               </div>
-              <p className="field-hint">Cada hora do relógio iniciada conta para a carga horária.</p>
             </section>
           </div>
-          {onDelete && <button type="button" className="text-button editor-danger edit-delete-action" onClick={() => onDelete(activity.id)}>Excluir atividade</button>}
+          {onDelete && <button type="button" className="text-button edit-delete-action" data-tone="danger" onClick={() => onDelete(activity.id)}><Trash2 size={16} aria-hidden="true" />Excluir atividade</button>}
         </div>
         <footer className="editor-foot">
           <div className="editor-actions activity-editor-actions">

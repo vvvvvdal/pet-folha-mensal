@@ -171,7 +171,7 @@ export function ActivityChoices({
         )}
         {ids.length > 0 ? (
           <button type="button" className="attachment-edit" onClick={() => onChange([])}>
-            Limpar seleção
+            <X size={16} aria-hidden="true" />Limpar seleção
           </button>
         ) : (
           <p>Sem atividade selecionada. O arquivo ficará no final dos comprovantes.</p>
@@ -204,7 +204,7 @@ export function ActivityChoices({
       )}
       {ids.length > 0 ? (
         <button type="button" className="attachment-edit" onClick={() => onChange([])}>
-          Limpar seleção
+          <X size={16} aria-hidden="true" />Limpar seleção
         </button>
       ) : (
         <p>Sem atividade selecionada. O arquivo ficará no final dos comprovantes.</p>

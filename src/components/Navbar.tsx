@@ -180,6 +180,7 @@ export function Navbar(props: NavbarProps) {
           onBeforeToggle={(event) => { if (event.newState === "open") positionDrivePanel(); }}
           onToggle={(event) => setDriveOpen(event.newState === "open")}
         >
+          <span className="drive-grip" aria-hidden="true" />
           <a href={cloud.folderUrl} target="_blank" rel="noopener noreferrer" onClick={() => drivePanelRef.current?.hidePopover()}>
             <FolderOpen size={18} aria-hidden="true" />Abrir no Drive
           </a>

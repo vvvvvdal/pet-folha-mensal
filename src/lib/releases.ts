@@ -1,6 +1,16 @@
 // Dates are publication dates in São Paulo, not the build or the visitor's date.
 export const RELEASES = [
   {
+    date: "2026-12-03",
+    title: "Menu do PDF, avisos no canto e Drive no celular",
+    changes: [
+      "Na aba Folha, um só botão PDF reúne Baixar, Imprimir, Abrir em nova aba e Salvar no Drive. O nome e o tamanho do arquivo aparecem no topo do menu.",
+      "Avisos como “Atividades atualizadas” aparecem no canto da tela e somem sozinhos. Quando dá para desfazer, o botão fica no próprio aviso.",
+      "No celular, o botão Drive fica no topo, como no computador, e abre as opções de baixo para cima.",
+      "Em Conferir folha, as pendências do Forms levam direto à lista filtrada. No Forms, o lápis ao lado do nome abre o perfil para corrigir.",
+    ],
+  },
+  {
     date: "2026-11-26",
     title: "PDF da folha, lembrete de entrega e atalho no celular",
     changes: [

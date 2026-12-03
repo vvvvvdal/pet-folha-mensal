@@ -11,7 +11,7 @@ import {
   todayKey,
   weekdayShort,
 } from "@/lib/pet-calculator";
-import { Pencil, Trash2, ExternalLink, Paperclip } from "lucide-react";
+import { Pencil, Trash2, ExternalLink, Paperclip, X, Eraser } from "lucide-react";
 import { formReportStatus } from "@/lib/form-report";
 import { normalizeName } from "@/lib/storage";
 import { ConfirmModal } from "./ConfirmModal";
@@ -20,9 +20,13 @@ import { ProofChipSkeleton } from "./LoadingStates";
 import type { SummaryView } from "./StatsGrid";
 import "./frequency-redesign.css";
 
-type Filter = "all" | "pending" | "noproof";
+export type RecordsFilter = "all" | "pending" | "noproof";
+type Filter = RecordsFilter;
 
 interface ActivityTableProps {
+  /** Optional controlled filter, so other screens can open the list already filtered. */
+  filter?: RecordsFilter;
+  onFilterChange?: (filter: RecordsFilter) => void;
   activities: Activity[];
   totalHours: number;
   editingId: string | null;
@@ -117,9 +121,13 @@ export function ActivityTable({
   onOpenProofs,
   onQuickAttach,
   attachDisabled,
+  filter: filterProp,
+  onFilterChange,
 }: ActivityTableProps) {
   const [confirmClear, setConfirmClear] = useState(false);
-  const [filter, setFilter] = useState<Filter>("all");
+  const [ownFilter, setOwnFilter] = useState<Filter>("all");
+  const filter = filterProp ?? ownFilter;
+  const setFilter = (next: Filter) => { setOwnFilter(next); onFilterChange?.(next); };
   const [query, setQuery] = useState("");
   const [modality, setModality] = useState("");
   const modalities = [...new Set<string>(activities.map((activity) => activity.modality))];
@@ -239,7 +247,7 @@ export function ActivityTable({
                 setQuery("");
                 setModality("");
                 document.getElementById("records-search")?.focus();
-              }}>Limpar filtros</button>
+              }}><X size={16} aria-hidden="true" />Limpar filtros</button>
             )}
             <p className="records-result" role="status">
               {filtered ? `Mostrando ${visible.length} de ${activities.length} atividades` : ""}
@@ -346,8 +354,8 @@ export function ActivityTable({
           </div>
           <div className="records-total">
             <span>Total do mês <strong>{totalHours}h</strong></span>
-            <button className="text-button" onClick={() => setConfirmClear(true)}>
-              Limpar mês
+            <button type="button" className="text-button" data-tone="danger" onClick={() => setConfirmClear(true)}>
+              <Eraser size={16} aria-hidden="true" />Limpar mês
             </button>
           </div>
         </>

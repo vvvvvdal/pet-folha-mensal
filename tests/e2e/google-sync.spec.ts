@@ -290,7 +290,7 @@ test("folha que já estava no navegador é vinculada e enviada", async ({ page }
   await expect.poll(() => drive.byProp("petFolha", "month").map((file) => file.appProperties.monthKey)).toEqual(["2026-11"]);
 });
 
-test("os atalhos do Drive ficam no topo do desktop e na Conta do celular", async ({ page }, testInfo) => {
+test("os atalhos do Drive ficam no topo, no desktop e no celular", async ({ page }, testInfo) => {
   const drive = new FakeDrive();
   await seedLocal(page, { ...localProfile, googleSub: SUB }, "2026-11", [reuniao], { pet_folha_active_profile_id_v2: localProfile.id });
   await mockGoogle(page, drive, { authenticated: true });
@@ -313,7 +313,13 @@ test("os atalhos do Drive ficam no topo do desktop e na Conta do celular", async
     await expect(trigger).toBeFocused();
     await trigger.click();
   } else {
-    await expect(trigger).toBeHidden();
+    await trigger.click();
+    const menu = page.getByRole("region", { name: "Google Drive e cópias" });
+    await expect(menu.getByRole("link", { name: "Abrir no Drive" })).toBeVisible();
+    const box = await menu.boundingBox();
+    expect(box && box.x >= 0 && box.x + box.width <= page.viewportSize()!.width).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
     await toolbar.getByRole("button", { name: "Abrir Conta" }).click();
     await expect(page.getByRole("button", { name: "Abrir no Google Drive" })).toBeVisible();
   }
@@ -379,18 +385,33 @@ test("PDF da folha é exportado separadamente e atualizado pelo mesmo ID", async
   await page.goto("/");
   await expect.poll(() => drive.byProp("petFolha", "month").length).toBe(1);
   await page.getByRole("button", { name: "Folha", exact: true }).click();
-  const save = page.getByRole("button", { name: "Salvar PDF no Drive" });
+  const menuButton = page.getByRole("button", { name: "PDF", exact: true });
+  const menu = page.getByRole("region", { name: "Opções do PDF" });
+  const save = menu.getByRole("button", { name: "Salvar no Drive" });
+  const link = menu.getByRole("link", { name: "Abrir PDF no Drive" });
+  const openMenu = async () => {
+    if (!(await menu.isVisible())) {
+      await expect(menuButton).toBeEnabled({ timeout: 30_000 });
+      await menuButton.click();
+    }
+    await expect(save).toBeEnabled({ timeout: 30_000 });
+  };
+  const saveToDrive = async () => {
+    await openMenu();
+    await save.click();
+  };
   google.rejectNextPdf = true;
-  await save.click();
+  await saveToDrive();
   await expect(page.getByRole("dialog", { name: "Não foi possível salvar no Drive" })).toBeVisible();
   await page.getByRole("dialog", { name: "Não foi possível salvar no Drive" }).getByRole("button", { name: "Entendido" }).click();
-  const local = page.getByRole("dialog", { name: "PDF pronto" });
-  await expect(local.getByRole("link", { name: "Baixar PDF" })).toBeVisible();
-  await local.getByRole("button", { name: "Fechar", exact: true }).click();
+  await openMenu();
+  await expect(menu.getByRole("link", { name: "Baixar PDF" })).toBeVisible();
   expect(drive.byProp("petFolha", "sheetPdf")).toHaveLength(0);
-  await save.click();
-  const link = page.getByRole("link", { name: "Abrir PDF no Drive" });
+  await saveToDrive();
+  await expect(page.locator(".pet-toast-message", { hasText: "PDF salvo no Drive." })).toBeVisible();
+  await openMenu();
   await expect(link).toBeVisible();
+  await page.keyboard.press("Escape");
   const [first] = drive.byProp("petFolha", "sheetPdf");
   expect(first.content).toMatch(/^%PDF-/);
   const oldContent = first.content;
@@ -399,15 +420,21 @@ test("PDF da folha é exportado separadamente e atualizado pelo mesmo ID", async
   await page.getByLabel("Descrição da Atividade", { exact: true }).fill("Versão atualizada da atividade");
   await page.getByRole("button", { name: "Salvar Alterações" }).click();
   await page.getByRole("button", { name: "Folha", exact: true }).click();
-  await save.click();
+  await saveToDrive();
   await expect.poll(() => drive.byProp("petFolha", "sheetPdf")[0]?.content).not.toBe(oldContent);
   expect(drive.byProp("petFolha", "sheetPdf").map((item) => item.id)).toEqual([first.id]);
   expect(drive.byProp("petFolha", "month")).toHaveLength(1);
+  await openMenu();
   await expect(link).toHaveAttribute("href", `https://drive.google.com/file/d/${first.id}/view`);
+  await page.keyboard.press("Escape");
   await page.getByRole("group", { name: "Tipo de folha" }).getByRole("button", { name: "Modelo em branco", exact: true }).click();
+  await openMenu();
   await expect(link).toHaveCount(0);
-  await save.click();
+  await page.keyboard.press("Escape");
+  await saveToDrive();
+  await openMenu();
   await expect(link).toBeVisible();
+  await page.keyboard.press("Escape");
   const [blank] = drive.byProp("petFolha", "blankSheetPdf");
   expect(blank.name).toBe("PET Folha - Modelo em branco.pdf");
   expect(blank.appProperties.monthKey).toBeUndefined();
@@ -415,7 +442,7 @@ test("PDF da folha é exportado separadamente e atualizado pelo mesmo ID", async
   expect(blank.id).not.toBe(first.id);
   const blankModified = blank.modifiedTime;
   await page.getByLabel("Mês da folha").selectOption("2026-10");
-  await save.click();
+  await saveToDrive();
   await expect.poll(() => drive.byProp("petFolha", "blankSheetPdf")[0].modifiedTime).not.toBe(blankModified);
   expect(drive.byProp("petFolha", "blankSheetPdf").map((item) => item.id)).toEqual([blank.id]);
   expect(drive.byProp("petFolha", "sheetPdf").map((item) => item.id)).toEqual([first.id]);

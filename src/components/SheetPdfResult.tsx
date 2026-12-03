@@ -1,22 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { Download, ExternalLink, FileText, X } from "lucide-react";
 import { formatMegabytes } from "@/lib/attachments";
 import { Modal } from "./Modal";
 
-export type SheetPdfAction = "download" | "print";
+export type SheetPdfAction = "download";
 
-export function SheetPdfResult({ file, action, onClose }: {
+/** Download step for flows outside the Folha menu (the exit checklist): the tap here starts the download. */
+export function SheetPdfResult({ file, onClose }: {
   file: File;
-  action: SheetPdfAction;
+  action?: SheetPdfAction;
   onClose: () => void;
 }) {
   const [url, setUrl] = useState("");
-  const [printError, setPrintError] = useState(false);
-  const [frameReady, setFrameReady] = useState(false);
-  const frame = useRef<HTMLIFrameElement>(null);
-  const mobile = typeof navigator !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
-  const share = mobile && navigator.canShare?.({ files: [file] });
 
   useEffect(() => {
     const objectUrl = URL.createObjectURL(file);
@@ -27,41 +24,23 @@ export function SheetPdfResult({ file, action, onClose }: {
     };
   }, [file]);
 
-  function print() {
-    if (share) {
-      void navigator.share({ files: [file] }).catch((error: unknown) => {
-        if (!(error instanceof DOMException && error.name === "AbortError")) setPrintError(true);
-      });
-    } else {
-      try {
-        const preview = frame.current?.contentWindow;
-        if (!preview) throw new Error();
-        preview.focus();
-        preview.print();
-      } catch {
-        setPrintError(true);
-      }
-    }
-  }
-
   return (
     <Modal isOpen onClose={onClose} label="PDF pronto">
       <div className="pdf-result">
-        <h2>PDF pronto</h2>
-        <p>{file.name} · {formatMegabytes(file.size)}</p>
-        {action === "print" && (
-          <>
-            {mobile && <p>{share ? "No menu do celular, toque em Imprimir." : "Abra o PDF e escolha Imprimir no menu do navegador."}</p>}
-            {printError && <p role="alert">Abra o PDF e escolha Imprimir no menu do navegador.</p>}
-            {!mobile && url && !printError && <iframe ref={frame} src={url} title="Documento para impressão" tabIndex={-1} aria-hidden="true" className="pdf-print-frame" onLoad={() => setFrameReady(true)} />}
-            {(share || (!mobile && !printError)) && <button type="button" className="primary-button" onClick={print} disabled={!share && !frameReady}>Imprimir PDF</button>}
-          </>
+        <div className="pdf-result-head">
+          <FileText size={22} aria-hidden="true" />
+          <div>
+            <h2>PDF pronto</h2>
+            <p>{file.name} · {formatMegabytes(file.size)}</p>
+          </div>
+          <button type="button" className="icon-button" aria-label="Fechar" onClick={onClose}><X size={18} aria-hidden="true" /></button>
+        </div>
+        {url && (
+          <div className="pdf-result-actions">
+            <a href={url} target="_blank" rel="noopener" className="secondary-button"><ExternalLink size={16} aria-hidden="true" />Abrir</a>
+            <a href={url} download={file.name} className="primary-button"><Download size={16} aria-hidden="true" />Baixar PDF</a>
+          </div>
         )}
-        {url && <>
-          <a href={url} download={file.name} className={action === "download" ? "primary-button" : "secondary-button"}>Baixar PDF</a>
-          <a href={url} target="_blank" rel="noopener" className="secondary-button">Abrir PDF</a>
-        </>}
-        <button type="button" className="text-button" onClick={onClose}>Fechar</button>
       </div>
     </Modal>
   );

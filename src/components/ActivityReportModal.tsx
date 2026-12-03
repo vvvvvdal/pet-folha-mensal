@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ClipboardCopy, ExternalLink, X } from "lucide-react";
+import { useToast } from "@/context/ToastContext";
+import { ExternalLink, Pencil, X } from "lucide-react";
 import type { Activity, FormReport, UserProfile } from "@/types";
 import {
-  ACTIVITY_FORM_URL, FORM_ACTIVITY_TYPES, FORM_GROUPS, FORM_ROLES,
-  activitySummary, buildFormUrl, defaultFormReport, extraFieldsFor,
+  FORM_ACTIVITY_TYPES, FORM_GROUPS, FORM_ROLES,
+  buildFormUrl, defaultFormReport, extraFieldsFor,
   formReportStatus, formSnapshot, suggestActivityType, suggestEventActivity,
 } from "@/lib/form-report";
 import { cleanActivityDescription, formatDateBR } from "@/lib/pet-calculator";
@@ -53,11 +54,10 @@ export function ActivityReportModal({ activity, user, googleEmail, onClose, onEd
   const [role, setRole] = useState(initial.role);
   const [activityType, setActivityType] = useState(initial.activityType);
   const [extra, setExtra] = useState<Record<string, string>>(() => withDefaultDetail(initial.activityType, initial.extra ?? {}, activity));
-  const [message, setMessage] = useState("");
+  const { toast } = useToast();
   const [error, setError] = useState("");
   const [preparedUrl, setPreparedUrl] = useState("");
   const form = useRef<HTMLFormElement>(null);
-  const summary = useRef<HTMLTextAreaElement>(null);
   const served = extra.served === "sim" ? "sim" : "não";
   const declaration = extra.declaration === "sim" ? "sim" : "não";
   const typeFields = extraFieldsFor(activityType);
@@ -72,22 +72,9 @@ export function ActivityReportModal({ activity, user, googleEmail, onClose, onEd
 
   const setExtraValue = (key: string, value: string) => setExtra((current) => ({ ...current, [key]: value }));
 
-  async function copySummary() {
-    try {
-      await navigator.clipboard.writeText(activitySummary(activity));
-      setMessage("Resumo copiado.");
-      setError("");
-    } catch {
-      summary.current?.focus();
-      summary.current?.select();
-      setError("A cópia automática está indisponível. O resumo foi selecionado para você copiar.");
-    }
-  }
-
   // Valida, grava o preparo e devolve o link; null se algo impediu.
   function persist(confirm: boolean | "keep"): string | null {
     setError("");
-    setMessage("");
     const updatedUser = { ...user, email: email.trim() };
     // Keep the legacy receipt answer when saving old reports so their confirmations remain comparable.
     const visible = new Set([...typeFields.map((field) => field.key), "served", "declaration",
@@ -130,13 +117,13 @@ export function ActivityReportModal({ activity, user, googleEmail, onClose, onEd
       return;
     }
     tab.opener = null;
-    setMessage("Confira os dados no Forms, resolva o CAPTCHA e envie.");
+    toast({ id: "activity", tone: "info", message: "Confira os dados no Forms, resolva o CAPTCHA e envie." });
   }
 
   function toggleSent(sent: boolean) {
     if (!sent) {
       if (activity.formReport && onSave({ ...activity.formReport, confirmation: undefined })) {
-        setMessage("Marcado como pendente.");
+        toast({ id: "activity", message: "Marcado como pendente." });
         setError("");
       } else {
         setError("Não foi possível remover a confirmação. Tente novamente.");
@@ -144,7 +131,7 @@ export function ActivityReportModal({ activity, user, googleEmail, onClose, onEd
       return;
     }
     if (form.current && !form.current.reportValidity()) return;
-    if (persist(true)) setMessage("Marcado como enviado.");
+    if (persist(true)) toast({ id: "activity", message: "Marcado como enviado." });
   }
 
   const state = formReportStatus(user, activity);
@@ -202,7 +189,9 @@ export function ActivityReportModal({ activity, user, googleEmail, onClose, onEd
             <div className="editor-fields">
               <div className="fm-who">
                 <strong>{user.name}</strong>
-                <button type="button" className="text-button" onClick={onEditProfile}>Corrigir nome no perfil</button>
+                <button type="button" className="icon-button fm-edit-name" onClick={onEditProfile} aria-label="Corrigir nome no perfil" title="Corrigir nome no perfil">
+                  <Pencil size={16} aria-hidden="true" />
+                </button>
               </div>
               <div className="pair-fields">
                 <div className="field">
@@ -242,20 +231,16 @@ export function ActivityReportModal({ activity, user, googleEmail, onClose, onEd
                 </div>
               </>
             )}
-              <button className="text-button fm-copy" type="button" onClick={() => void copySummary()}>
-                <ClipboardCopy size={16} aria-hidden="true" /> Copiar resumo
-              </button>
             </div>
           </section>
           </div>
-          <textarea ref={summary} className="sr-only" readOnly tabIndex={-1} aria-hidden="true" value={activitySummary(activity)} />
-          <p className="fm-note">
-            O CAPTCHA e o anexo do certificado (curso EAD) ficam no Google.{" "}
-            <a href={preparedUrl || ACTIVITY_FORM_URL} target="_blank" rel="noopener noreferrer" className="text-button">
-              {preparedUrl ? "Abrir o link preparado" : "Abrir formulário original"}
-            </a>
-          </p>
-          {message && <p role="status" className="fm-message">{message}</p>}
+          {preparedUrl && (
+            <p className="fm-note">
+              <a href={preparedUrl} target="_blank" rel="noopener noreferrer" className="inline-link">
+                Abrir o link preparado<ExternalLink size={14} aria-hidden="true" />
+              </a>
+            </p>
+          )}
           {error && <p role="alert" className="operation-notice">{error}</p>}
         </div>
         <footer className="editor-foot fm-foot">

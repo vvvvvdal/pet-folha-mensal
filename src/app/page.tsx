@@ -56,17 +56,16 @@ import { formReportStatus } from "@/lib/form-report";
 import { SavedSheets } from "@/components/SavedSheets";
 import "@/components/print-panel.css";
 import { Navbar, AccountScreen, MobileNavigation, type WorkspaceTab } from "@/components/Navbar";
-import { Toast } from "@/components/Toast";
+import { useToast } from "@/context/ToastContext";
 import { ProfileModal } from "@/components/ProfileModal";
 import { AdminModal } from "@/components/AdminModal";
 import { StatsGrid, useSummaryView } from "@/components/StatsGrid";
 import { ActivityForm } from "@/components/ActivityForm";
 import { ActivityReportModal } from "@/components/ActivityReportModal";
-import { ActivityTable } from "@/components/ActivityTable";
+import { ActivityTable, type RecordsFilter } from "@/components/ActivityTable";
 import { AttachmentReviewModal } from "@/components/AttachmentReviewModal";
 import type { AttachmentSource } from "@/components/AttachmentSourceMenu";
 import {
-  InlineSpinner,
   OperationProgressModal,
   WorkspaceSkeleton,
   StartSkeleton,
@@ -74,6 +73,7 @@ import {
 } from "@/components/LoadingStates";
 import { EditActivityModal } from "@/components/EditActivityModal";
 import { SheetPdfResult, type SheetPdfAction } from "@/components/SheetPdfResult";
+import { PdfMenu } from "@/components/PdfMenu";
 import { SheetPreview } from "@/components/SheetPreview";
 import { OfficialSheet } from "@/components/OfficialSheet";
 import { MonthlyAttachments } from "@/components/MonthlyAttachments";
@@ -85,14 +85,14 @@ import { HelpModal } from "@/components/Help";
 import {
   Calendar,
   CalendarDays,
-  CloudUpload,
   CircleAlert,
   CircleCheck,
-  Download,
   FileText,
   Paperclip,
-  Printer,
   ArrowLeft,
+  ChevronRight,
+  Check,
+  Undo2,
 } from "lucide-react";
 import { useDialog } from "@/context/DialogContext";
 import { FirstEntry } from "@/components/FirstEntry";
@@ -179,6 +179,17 @@ export default function Home() {
     };
   }, [activeTab]);
 
+  // "N pendentes no Forms" in the sheet panel lands on the filtered list, not on the top of Frequência.
+  const scrollToRecords = useRef(false);
+  useEffect(() => {
+    if (activeTab !== "dashboard" || !scrollToRecords.current) return;
+    const frame = requestAnimationFrame(() => {
+      scrollToRecords.current = false;
+      document.querySelector(".activity-list")?.scrollIntoView({ block: "start", behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [activeTab]);
+
   const [sheetsOpen, setSheetsOpen] = useState(false);
   const [mobileActivitySlot, setMobileActivitySlot] = useState<HTMLDivElement | null>(null);
   const [showBlankTemplate, setShowBlankTemplate] = useState(false);
@@ -192,14 +203,16 @@ export default function Home() {
   const printInProgress = useRef(false);
   const currentPdfScope = useRef<object>(null);
   const cachedPdf = useRef<{ scope: object; blank: boolean; file: File } | null>(null);
-  const [pdfSize, setPdfSize] = useState<{ scope: object; blank: boolean; bytes: number } | null>(null);
+  // Last PDF prepared for the menu, kept while the sheet it was made from stays the same.
+  const [readyPdf, setReadyPdf] = useState<{ scope: object; blank: boolean; file: File; partial: boolean } | null>(null);
+  const [menuProgress, setMenuProgress] = useState<{ done: number; total: number } | null>(null);
   const [pdfResult, setPdfResult] = useState<{ file: File; action: SheetPdfAction } | null>(null);
   const [savedPdf, setSavedPdf] = useState<{ month: string | null; sub: string; url: string } | null>(null);
   const [period, setPeriod] = useState(() => getSubmissionPeriod());
   const [, refreshSubmission] = useState(0);
+  const [recordsFilter, setRecordsFilter] = useState<RecordsFilter>("all");
   const [undoActivity, setUndoActivity] = useState<{ before: Activity[]; after: string; profileId: string; month: string } | null>(null);
-  const [toastRevision, setToastRevision] = useState(0);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const { toast, setAction: setToastAction } = useToast();
 
   const [summaryView, setSummaryView] = useSummaryView();
   const [attachmentState, setAttachmentState] = useState<{ key: string; items: Attachment[] | null } | null>(null);
@@ -279,9 +292,8 @@ export default function Home() {
   const pdfScope = useMemo(() => ({
     activeUser, monthKey, showBlankTemplate, activities, attachmentsRevision, syncSub,
   }), [activeUser, monthKey, showBlankTemplate, activities, attachmentsRevision, syncSub]);
-  const measuredPdf = pdfSize?.scope === pdfScope && pdfSize.blank === showBlankTemplate
-    ? formatMegabytes(pdfSize.bytes)
-    : null;
+  const currentPdf = readyPdf?.scope === pdfScope && readyPdf.blank === showBlankTemplate ? readyPdf : null;
+  const measuredPdf = currentPdf && !currentPdf.partial ? formatMegabytes(currentPdf.file.size) : null;
   useEffect(() => {
     currentPdfScope.current = pdfScope;
     cachedPdf.current = null;
@@ -344,10 +356,9 @@ export default function Home() {
     }
   }, [monthKey]);
 
-  const showToast = (msg: string) => {
+  const showToast = (msg: string, id?: string) => {
     setUndoActivity(null);
-    setToastRevision((revision) => revision + 1);
-    setToastMessage(msg);
+    toast({ message: msg, id });
   };
 
   const handleSelectProfile = (user: UserProfile) => {
@@ -421,7 +432,7 @@ export default function Home() {
       setHasChanges(true);
       sync.schedule(monthKey);
       setStorageError("");
-      showToast(message);
+      showToast(message, "activity");
       return true;
     } catch {
       setStorageError(
@@ -430,6 +441,17 @@ export default function Home() {
       return false;
     }
   };
+
+  // "Desfazer" stays on the activity notice only while the list still matches the saved change.
+  const undoAvailable = Boolean(undoActivity && activeUser && undoActivity.profileId === activeUser.id &&
+    undoActivity.month === monthKey && JSON.stringify(activities) === undoActivity.after);
+  const undoLast = useRef<() => void>(() => {});
+  useEffect(() => {
+    undoLast.current = () => { if (undoActivity) persistActivities(undoActivity.before, "Última alteração desfeita."); };
+  });
+  useEffect(() => {
+    setToastAction("activity", undoAvailable ? { label: "Desfazer", onClick: () => undoLast.current() } : undefined);
+  }, [undoAvailable, setToastAction]);
 
   const handleSaveProfile = (updated: UserProfile) => {
     try {
@@ -573,7 +595,7 @@ export default function Home() {
       setEditingActivity(null);
   };
 
-  const exportSheet = async (action: SheetPdfAction | "drive" | "size", blank = showBlankTemplate): Promise<boolean> => {
+  const exportSheet = async (action: SheetPdfAction | "drive" | "prepare", blank = showBlankTemplate): Promise<boolean> => {
     if (currentPdfScope.current !== pdfScope || !activeUser || printInProgress.current || (!blank && attachmentsBusy) || importInProgress.current)
       return false;
     if (action === "drive" && (!syncUser || !syncSub)) return false;
@@ -588,9 +610,10 @@ export default function Home() {
         const { createSheetPdf } = await import("@/lib/sheet-pdf");
         let partial = false;
         file = await createSheetPdf(activeUser, monthKey, activities, blank,
-          (done, total) => setPrintProgress({ done, total }),
+          (done, total) => (action === "prepare" ? setMenuProgress : setPrintProgress)({ done, total }),
           async () => {
             setPrintProgress(null);
+            setMenuProgress(null);
             partial = await confirm({
               title: "Gerar PDF só com a folha?",
               message: "Não foi possível incluir os comprovantes deste mês.",
@@ -600,15 +623,11 @@ export default function Home() {
             });
             return partial;
           });
-        if (file && stillCurrent() && !partial) {
-          cachedPdf.current = { scope: pdfScope, blank, file };
-          setPdfSize({ scope: pdfScope, blank, bytes: file.size });
+        if (file && stillCurrent()) {
+          if (!partial) cachedPdf.current = { scope: pdfScope, blank, file };
+          setReadyPdf({ scope: pdfScope, blank, file, partial });
         }
-        if (file && stillCurrent() && partial && (action === "drive" || action === "size")) {
-          // Keep the partial PDF available without caching or saving it to Drive.
-          setPdfResult({ file, action: "download" });
-          return false;
-        }
+        if (file && stillCurrent() && partial && action === "drive") return false;
       }
       if (!file) return false;
       if (!stillCurrent()) throw new Error("A folha mudou durante o preparo. Tente novamente.");
@@ -627,10 +646,9 @@ export default function Home() {
             message: error instanceof Error ? error.message : "Tente novamente.",
             variant: "warning",
           });
-          if (stillCurrent()) setPdfResult({ file, action: "download" });
           return false;
         }
-      } else if (action === "download" || action === "print") {
+      } else if (action === "download") {
         setPdfResult({ file, action });
       }
       return true;
@@ -645,6 +663,7 @@ export default function Home() {
       printInProgress.current = false;
       setPreparingPrint(false);
       setPrintProgress(null);
+      setMenuProgress(null);
     }
   };
 
@@ -942,7 +961,6 @@ export default function Home() {
           />
         )}
         <FeedbackModal isOpen={isFeedbackModalOpen} onClose={() => setIsFeedbackModalOpen(false)} />
-        {toastMessage && <Toast key={toastRevision} message={toastMessage} onClose={() => setToastMessage(null)} />}
       </>
     );
   }
@@ -985,8 +1003,6 @@ export default function Home() {
           onClose={() => setIsFeedbackModalOpen(false)}
         />
 
-        {/* Toast Notificação */}
-        {toastMessage && <Toast key={toastRevision} message={toastMessage} onClose={() => setToastMessage(null)} />}
       </>
     );
   }
@@ -1136,6 +1152,11 @@ export default function Home() {
       }
     }
   };
+  const openPendingForms = async () => {
+    setRecordsFilter("pending");
+    scrollToRecords.current = true;
+    await changeTab("dashboard");
+  };
   const openProofs = async (activity: Activity) => {
     if (!(await confirmDraft())) return;
     setDraftDirty(false);
@@ -1278,6 +1299,8 @@ export default function Home() {
                   monthKey={monthKey}
                   view={summaryView}
                   proofCounts={proofCounts}
+                  filter={recordsFilter}
+                  onFilterChange={setRecordsFilter}
                   proofsLoading={!attachmentsLoaded}
                   onOpenProofs={(activity) => void openProofs(activity)}
                   onQuickAttach={(activity, source) => chooseQuickAttach(activity.id, source)}
@@ -1332,17 +1355,18 @@ export default function Home() {
                       <p className="print-paper">A4 horizontal</p>
                     </div>
                     <div className="print-actions">
-                      <button type="button" className="primary-button" disabled={preparingPrint || (!showBlankTemplate && attachmentsBusy)} onClick={() => void exportSheet("download")}>
-                        <Download size={18} aria-hidden="true" />Baixar PDF
-                      </button>
-                      <button type="button" className="secondary-button" disabled={preparingPrint || (!showBlankTemplate && attachmentsBusy)} onClick={() => void exportSheet("print")}>
-                        <Printer size={18} aria-hidden="true" />Imprimir PDF
-                      </button>
-                      {syncUser && (
-                        <button type="button" className="secondary-button" disabled={preparingPrint || (!showBlankTemplate && attachmentsBusy)} onClick={() => void exportSheet("drive")}>
-                          <CloudUpload size={18} aria-hidden="true" />Salvar PDF no Drive
-                        </button>
-                      )}
+                      <PdfMenu
+                        file={currentPdf?.file ?? null}
+                        partial={currentPdf?.partial}
+                        preparing={preparingPrint}
+                        progress={menuProgress}
+                        disabled={preparingPrint || (!showBlankTemplate && attachmentsBusy)}
+                        onPrepare={() => void exportSheet("prepare")}
+                        drive={syncUser ? {
+                          onSave: () => void exportSheet("drive"),
+                          savedUrl: savedPdf?.month === (showBlankTemplate ? null : monthKey) && savedPdf.sub === syncSub ? savedPdf.url : undefined,
+                        } : undefined}
+                      />
                     </div>
                   </div>
                   {!showBlankTemplate && (
@@ -1355,12 +1379,14 @@ export default function Home() {
                       </li>
                       <li data-tone={formsPending ? "warning" : "done"}>
                         {formsPending ? <CircleAlert size={20} aria-hidden="true" /> : <CircleCheck size={20} aria-hidden="true" />}
-                        <span>
-                          <strong>{formsPending ? `${formsPending} ${formsPending === 1 ? "atividade pendente" : "atividades pendentes"} no Forms` : "Forms em dia"}</strong>
-                          {formsPending ? (
-                            <button type="button" className="text-button" onClick={() => void changeTab("dashboard")}>Ver pendências</button>
-                          ) : null}
-                        </span>
+                        {formsPending ? (
+                          <button type="button" className="print-check-link" onClick={() => void openPendingForms()}>
+                            {formsPending} {formsPending === 1 ? "atividade pendente" : "atividades pendentes"} no Forms
+                            <ChevronRight size={16} aria-hidden="true" />
+                          </button>
+                        ) : (
+                          <span><strong>Forms em dia</strong></span>
+                        )}
                       </li>
                       <li data-tone={attachmentItems?.length ? "done" : "neutral"}>
                         <Paperclip size={20} aria-hidden="true" />
@@ -1382,9 +1408,7 @@ export default function Home() {
                           {measuredPdf ? (
                             <strong>PDF · {measuredPdf}</strong>
                           ) : (
-                            <button type="button" className="text-button" disabled={preparingPrint || attachmentsBusy} onClick={() => void exportSheet("size")}>
-                              Ver tamanho do PDF
-                            </button>
+                            <><strong>Tamanho do PDF</strong><small>Aparece ao abrir o menu PDF</small></>
                           )}
                         </span>
                       </li>
@@ -1394,16 +1418,12 @@ export default function Home() {
                           <strong>{selectedStatus === "sent" ? "Entrega marcada como enviada" : `Entrega até ${formatShortDate(deadline)}`}</strong>
                           {monthKey < period.current && activities.length > 0 && !(showSubmissionReminder && monthKey === period.previous) && (
                             <button type="button" className="text-button" onClick={() => void respondToSubmission(monthKey, selectedStatus !== "sent")}>
-                              {selectedStatus === "sent" ? "Desfazer confirmação" : "Marcar como enviada"}
+                              {selectedStatus === "sent" ? <><Undo2 size={16} aria-hidden="true" />Desfazer confirmação</> : <><Check size={16} aria-hidden="true" />Marcar como enviada</>}
                             </button>
                           )}
                         </span>
                       </li>
                     </ul>
-                  )}
-                  {preparingPrint && <p className="print-progress" aria-live="polite"><InlineSpinner size={16} /> Preparando PDF…</p>}
-                  {savedPdf?.month === (showBlankTemplate ? null : monthKey) && savedPdf.sub === syncSub && (
-                    <a href={savedPdf.url} target="_blank" rel="noopener" className="text-button print-drive-link">Abrir PDF no Drive</a>
                   )}
                 </aside>
 
@@ -1591,10 +1611,6 @@ export default function Home() {
             onClose={() => setIsFeedbackModalOpen(false)}
           />
 
-          {/* Toast Notificação Minimalista */}
-          {toastMessage && <Toast key={toastRevision} message={toastMessage} onClose={() => { setToastMessage(null); setUndoActivity(null); }} onUndo={undoActivity && undoActivity.profileId === activeUser.id && undoActivity.month === monthKey && JSON.stringify(activities) === undoActivity.after ? () => {
-            persistActivities(undoActivity.before, "Última alteração desfeita.");
-          } : undefined} />}
         </main>
 
         <SiteFooter

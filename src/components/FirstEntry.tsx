@@ -7,6 +7,7 @@ import { getProfileMonths, getStoredProfiles, registerProfile, saveProfiles } fr
 import { listRemoteMonths, pullMonth, type RemoteMonth } from "@/lib/drive-sync";
 import type { GoogleSession } from "@/lib/google-session";
 import { initials } from "./Navbar";
+import { LogOut, Upload } from "lucide-react";
 import { DriveMonthsSkeleton, InlineSpinner } from "./LoadingStates";
 import "./google-sync.css";
 
@@ -224,7 +225,7 @@ export function FirstEntry({ session, localProfiles, gats, roles, onDone, onSign
               </div>
               <div>
                 <p className="first-entry-note">Já tem uma cópia de segurança? Importe o arquivo para recuperar o mês e enviá-lo ao Drive.</p>
-                <button type="button" className="text-button" disabled={importing} onClick={() => fileInput.current?.click()}>Importar uma cópia .json</button>
+                <button type="button" className="text-button" disabled={importing} onClick={() => fileInput.current?.click()}><Upload size={16} aria-hidden="true" />Importar uma cópia .json</button>
                 <input
                   ref={fileInput}
                   type="file"
@@ -249,7 +250,7 @@ export function FirstEntry({ session, localProfiles, gats, roles, onDone, onSign
         </div>
 
         <footer className="first-entry-foot">
-          <button type="button" className="text-button" disabled={importing || Boolean(progress)} onClick={onSignOut}>Entrou com a conta errada? Sair</button>
+          <button type="button" className="text-button" data-tone="neutral" disabled={importing || Boolean(progress)} onClick={onSignOut}><LogOut size={16} aria-hidden="true" />Entrou com a conta errada? Sair</button>
           <div>
             {step === "drive" && (
               <button type="button" className="primary-button" disabled={Boolean(progress)} aria-busy={Boolean(progress)} onClick={() => void restoreFromDrive()}>

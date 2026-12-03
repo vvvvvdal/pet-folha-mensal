@@ -376,9 +376,9 @@ test("anexo direto na aba Frequência, opção de 1ª página em PDF e compress�
   expect(coverPdf.firstPageOnly).toBe(true);
 
   await page.getByRole("button", { name: "Folha", exact: true }).filter({ visible: true }).click();
-  await page.getByRole("button", { name: "Baixar PDF", exact: true }).click();
-  const result = page.getByRole("dialog", { name: "PDF pronto" });
-  await expect(result).toBeVisible();
+  await page.getByRole("button", { name: "PDF", exact: true }).click();
+  const result = page.getByRole("region", { name: "Opções do PDF" });
+  await expect(result.getByRole("link", { name: "Baixar PDF" })).toBeVisible({ timeout: 30_000 });
   const download = page.waitForEvent("download");
   await result.getByRole("link", { name: "Baixar PDF" }).click();
   const bytes = await readFile((await (await download).path())!);
