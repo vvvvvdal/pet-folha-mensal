@@ -50,7 +50,7 @@ export function UpdateNotice() {
   return (
     <div className="update-notice screen-only" role="status">
       <RefreshCw size={18} aria-hidden="true" />
-      <p>Há uma versão nova do PET Folha. Atualize para usar o login com Google e o PDF mais recente.</p>
+      <p>Há uma versão nova do PET Folha. Atualize para ver as novidades.</p>
       <div>
         <button type="button" className="update-notice-later" onClick={() => setDismissed(true)}>Agora não</button>
         <button type="button" className="primary-button" onClick={() => window.location.reload()}>Atualizar</button>
