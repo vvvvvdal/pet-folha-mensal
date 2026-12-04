@@ -55,7 +55,7 @@
 - [x] Preservar relatórios na cópia 1.2, lendo cópias antigas como pendentes.
 - [x] Mostrar novidades com data de publicação e histórico expansível na entrada.
 - [x] Conferir o Forms com acesso de editor (04/12/2026), casar o nome do perfil com a lista fechada de "Nome completo" e criar a [conferência mensal](docs/forms-conferencia-mensal.md).
-- [ ] Instalar o Apps Script da conferência mensal na conta da UFG com acesso de editor.
+- [x] Instalar o Apps Script da conferência mensal na conta da UFG com acesso de editor (04/12/2026, 34 itens de referência, todo dia 20 às 9h).
 
 - [ ] Avaliar futura reformulação do Forms para reunir atividades em um envio, condicionada à definição do fluxo pela coordenação e ao acesso de edição.
 

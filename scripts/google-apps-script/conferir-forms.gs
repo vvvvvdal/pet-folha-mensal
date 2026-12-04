@@ -23,8 +23,8 @@ function instalar() {
     .filter((gatilho) => gatilho.getHandlerFunction() === "conferirForms")
     .forEach((gatilho) => ScriptApp.deleteTrigger(gatilho));
   ScriptApp.newTrigger("conferirForms").timeBased().onMonthDay(DIA_DO_MES).atHour(9).create();
-  Logger.log("Referência guardada com %s itens. Conferência agendada para todo dia %s.",
-    estrutura.length, DIA_DO_MES);
+  Logger.log("Referência guardada com " + estrutura.length + " itens. Conferência agendada para todo dia " +
+    DIA_DO_MES + ".");
 }
 
 /** Roda sozinha todo mês. Também pode ser rodada à mão para conferir na hora. */
@@ -53,7 +53,7 @@ function conferirForms() {
 function aceitarMudancas() {
   const estrutura = lerEstrutura();
   PropertiesService.getScriptProperties().setProperty(CHAVE, JSON.stringify(estrutura));
-  Logger.log("Nova referência guardada com %s itens.", estrutura.length);
+  Logger.log("Nova referência guardada com " + estrutura.length + " itens.");
 }
 
 function lerEstrutura() {
