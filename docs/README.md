@@ -15,6 +15,7 @@ Este diretório concentra a documentação técnica, arquitetural e normativa da
 4. **[CONTRIBUTING.md](../CONTRIBUTING.md)**: Guia de colaboração, convenções Git, Conventional Commits e gates de aceitação.
 5. **[AGENTS.md](../AGENTS.md)**: Contrato de execução para agentes de inteligência artificial.
 6. **[entrega-2-login-google-drive.md](entrega-2-login-google-drive.md)**: Plano do login com Google obrigatório e da cópia automática no Google Drive.
+7. **[forms-conferencia-mensal.md](forms-conferencia-mensal.md)**: Conferência mensal da estrutura do Forms de atividades (Apps Script) e o que fazer quando ele muda.
 
 ---
 

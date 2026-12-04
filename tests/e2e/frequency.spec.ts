@@ -1102,6 +1102,9 @@ test("preparar Forms, confirmar envio, revisar edição e restaurar relatório",
   expect(params.get("entry.1781993657")).toBe("não");
   expect(params.get("entry.1074022684")).toBe("não");
   expect(params.get("emailReceipt")).toBeNull();
+  // "Participante sintético" is not on the Forms name list: the person picks it once.
+  expect(params.has("entry.1358311658")).toBe(false);
+  await panel.getByLabel("Seu nome na lista do Forms").selectOption("Raquel Paes Alves");
   await expect(panel.getByRole("radiogroup", { name: "Receber cópia por e-mail?" })).toHaveCount(0);
   await expect(panel.getByRole("button", { name: "Copiar resumo" })).toHaveCount(0);
   await expect(panel.getByText(/CAPTCHA/)).toHaveCount(0);
@@ -1112,6 +1115,7 @@ test("preparar Forms, confirmar envio, revisar edição e restaurar relatório",
   const served = new URL((await panel.getByRole("link", { name: "Abrir o link preparado", exact: true }).getAttribute("href"))!).searchParams;
   expect(served.get("emailReceipt")).toBeNull();
   expect(served.get("entry.1781993657")).toBe("sim");
+  expect(served.get("entry.1358311658")).toBe("Raquel Paes Alves");
   expect(served.get("entry.2115801122")).toBe("7");
   expect(served.get("entry.1412130923")).toBe("Aferição de pressão");
   await panel.getByLabel("Já enviei").check();

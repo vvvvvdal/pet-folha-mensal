@@ -1,4 +1,5 @@
 import { isFormReport } from "./form-report";
+import { FORM_NAMES } from "./form-names";
 import type { BackupAttachment } from "./attachments";
 import {
   Activity,
@@ -733,6 +734,8 @@ export function inspectUserData(jsonStr: string): RestoreResult {
   if (typeof profile.email === "string") user.email = profile.email;
   if (typeof profile.googleSub === "string" && /^[\w.-]{1,128}$/.test(profile.googleSub))
     user.googleSub = profile.googleSub;
+  if (typeof profile.formName === "string" && FORM_NAMES.includes(profile.formName))
+    user.formName = profile.formName;
   return {
     success: true,
     code: "RESTORED",

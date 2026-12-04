@@ -9,6 +9,7 @@ import {
   buildFormUrl, defaultFormReport, extraFieldsFor,
   formReportStatus, formSnapshot, suggestActivityType, suggestEventActivity,
 } from "@/lib/form-report";
+import { FORM_NAMES, matchFormName } from "@/lib/form-names";
 import { cleanActivityDescription, formatDateBR } from "@/lib/pet-calculator";
 import { Modal } from "./Modal";
 
@@ -50,6 +51,9 @@ export function ActivityReportModal({ activity, user, googleEmail, onClose, onEd
   const initial = { ...saved, activityType: saved.activityType || suggestActivityType(activity.description) };
   const reportEmail = user.email || googleEmail || "";
   const [email, setEmail] = useState(reportEmail);
+  // "Nome completo" is a closed list in the Forms; ask only when the profile name is not on it.
+  const listedName = matchFormName(user.name);
+  const [formName, setFormName] = useState(user.formName && FORM_NAMES.includes(user.formName) ? user.formName : "");
   const [group, setGroup] = useState(initial.group);
   const [role, setRole] = useState(initial.role);
   const [activityType, setActivityType] = useState(initial.activityType);
@@ -75,7 +79,10 @@ export function ActivityReportModal({ activity, user, googleEmail, onClose, onEd
   // Valida, grava o preparo e devolve o link; null se algo impediu.
   function persist(confirm: boolean | "keep"): string | null {
     setError("");
-    const updatedUser = { ...user, email: email.trim() };
+    const updatedUser: UserProfile = {
+      ...user, email: email.trim(),
+      ...(!listedName && formName && { formName }),
+    };
     // Keep the legacy receipt answer when saving old reports so their confirmations remain comparable.
     const visible = new Set([...typeFields.map((field) => field.key), "served", "declaration",
       "receipt", ...(served === "sim" ? ["servedCount", "servedKind"] : [])]);
@@ -95,8 +102,8 @@ export function ActivityReportModal({ activity, user, googleEmail, onClose, onEd
     }
     if (confirm === true)
       report.confirmation = { at: new Date().toISOString(), snapshot: formSnapshot(updatedUser, activity, report) };
-    if (updatedUser.email !== user.email && !onSaveProfile(updatedUser)) {
-      setError("Não foi possível salvar o e-mail. Seu preenchimento continua aqui.");
+    if ((updatedUser.email !== user.email || updatedUser.formName !== user.formName) && !onSaveProfile(updatedUser)) {
+      setError("Não foi possível salvar sua identificação. Seu preenchimento continua aqui.");
       return null;
     }
     if (!onSave(report)) {
@@ -206,11 +213,24 @@ export function ActivityReportModal({ activity, user, googleEmail, onClose, onEd
             <h3>Identificação</h3>
             <div className="editor-fields">
               <div className="fm-who">
-                <strong>{user.name}</strong>
+                <strong>{listedName ?? user.name}</strong>
                 <button type="button" className="icon-button fm-edit-name" onClick={onEditProfile} aria-label="Corrigir nome no perfil" title="Corrigir nome no perfil">
                   <Pencil size={16} aria-hidden="true" />
                 </button>
               </div>
+              {!listedName && (
+                <div className="field">
+                  <label htmlFor="report-form-name">Seu nome na lista do Forms</label>
+                  <select id="report-form-name" value={formName} aria-describedby="report-form-name-hint"
+                    onChange={(event) => setFormName(event.target.value)}>
+                    <option value="">Selecione</option>
+                    {FORM_NAMES.map((option) => <option key={option}>{option}</option>)}
+                  </select>
+                  <p id="report-form-name-hint" className="field-hint">
+                    O Forms só aceita nomes desta lista. Se o seu não estiver nela, fale com a coordenação.
+                  </p>
+                </div>
+              )}
               <div className="pair-fields">
                 <div className="field">
                   <label htmlFor="report-group">GAT</label>

@@ -553,7 +553,8 @@ test("preparo do Forms codifica as opções oficiais e a confirmação acompanha
     activityType: "Reunião Interna do seu GAT",
   };
   const url = new URL(forms.buildFormUrl(user, sampleActivity, report));
-  assert.equal(url.searchParams.get("entry.1358311658"), user.name);
+  // Fora da lista fechada do Forms, o nome fica para a pessoa escolher.
+  assert.equal(url.searchParams.has("entry.1358311658"), false);
   assert.equal(url.searchParams.get("entry.333612427"), sampleActivity.date);
   assert.equal(url.searchParams.get("entry.1810741336"), "OUTUBRO/2026");
   assert.equal(url.searchParams.get("entry.1919744864"), "GT 4");
@@ -573,6 +574,35 @@ test("preparo do Forms codifica as opções oficiais e a confirmação acompanha
   assert.equal(forms.formReportStatus({ ...user, email: "outro@example.com" }, activity), "Revisar envio");
   assert.throws(() => forms.buildFormUrl(user, activity, { ...report, activityType: "Opção inexistente" }));
   assert.throws(() => forms.buildFormUrl({ ...user, email: "" }, activity, report));
+});
+
+test("nome do perfil vira a opção exata da lista do Forms", () => {
+  const { matchFormName, FORM_NAMES } = load("./src/lib/form-names.ts");
+  const forms = load("./src/lib/form-report.ts");
+  assert.equal(FORM_NAMES.length, 63);
+  assert.equal(new Set(FORM_NAMES).size, FORM_NAMES.length);
+  assert.equal(matchFormName("Felipe Gonçalves Vidal"), "Felipe Gonçalves Vidal");
+  assert.equal(matchFormName("  felipe   goncalves VIDAL "), "Felipe Gonçalves Vidal");
+  assert.equal(matchFormName("Felipe Vidal"), "Felipe Gonçalves Vidal");
+  assert.equal(matchFormName("Heloiza Sant’ana Pereira"), "Heloiza Sant'ana Pereira");
+  assert.equal(matchFormName("Marco Antonio Piza Ferrari Silva"), "Marco Antônio Piza Ferrari e Silva");
+  assert.equal(matchFormName("Gabriela Silva"), "Gabriela dos Santos Silva");
+  // Sobrenome final diferente, nome curto ou desconhecido: nada é marcado no Forms.
+  assert.equal(matchFormName("Gabriela Santos"), null);
+  assert.equal(matchFormName("Felipe"), null);
+  assert.equal(matchFormName("Pessoa de Teste"), null);
+
+  const user = { ...sampleUser, email: "teste@example.com", name: "felipe vidal" };
+  const report = { ...forms.defaultFormReport(user), activityType: "Reunião Interna do seu GAT" };
+  const name = (profile) => new URL(forms.buildFormUrl(profile, sampleActivity, report)).searchParams.get("entry.1358311658");
+  assert.equal(name(user), "Felipe Gonçalves Vidal");
+  const unlisted = { ...user, name: "Pessoa de Teste" };
+  assert.equal(name(unlisted), null);
+  assert.equal(name({ ...unlisted, formName: "Raquel Paes Alves" }), "Raquel Paes Alves");
+  assert.equal(name({ ...unlisted, formName: "Nome fora da lista" }), null);
+  // O nome escolhido não entra na confirmação: escolher não muda o status das atividades enviadas.
+  assert.equal(forms.formSnapshot(unlisted, sampleActivity, report),
+    forms.formSnapshot({ ...unlisted, formName: "Raquel Paes Alves" }, sampleActivity, report));
 });
 
 test("o link de eventos também preenche Qual foi a atividade?", () => {

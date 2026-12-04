@@ -100,6 +100,8 @@ export interface UserProfile {
   gatName?: string;
   /** Google account (`sub`) linked to this profile; its Drive keeps the monthly copies. */
   googleSub?: string;
+  /** Name picked from the Forms "Nome completo" list when the profile name does not match it. */
+  formName?: string;
   createdAt: string;
 }
 

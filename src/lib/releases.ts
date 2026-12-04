@@ -1,6 +1,14 @@
 // Dates are publication dates in São Paulo, not the build or the visitor's date.
 export const RELEASES = [
   {
+    date: "2026-12-04",
+    title: "Seu nome já chega marcado no Forms",
+    changes: [
+      "No Forms, “Nome completo” agora é uma lista. O app encontra o seu nome nela mesmo sem acento ou com nome abreviado.",
+      "Se o nome do perfil não estiver na lista, a janela do Forms pede para você escolher o seu uma vez. A escolha fica guardada.",
+    ],
+  },
+  {
     date: "2026-12-03",
     title: "Menu do PDF, avisos no canto e Drive no celular",
     changes: [

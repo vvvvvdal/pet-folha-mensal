@@ -1,7 +1,14 @@
 import type { Activity, FormReport, UserProfile } from "@/types";
 import { cleanActivityDescription, formatDateBR, getMonthYearLabel } from "./pet-calculator";
+import { FORM_NAMES, matchFormName } from "./form-names";
 
-// First-stage fields checked against the responder form on 07/11/2026.
+/** The exact option of the Forms name list for this profile, or null to leave it for the person. */
+export function formNameFor(user: UserProfile): string | null {
+  return matchFormName(user.name) ??
+    (user.formName && FORM_NAMES.includes(user.formName) ? user.formName : null);
+}
+
+// Fields, options and section paths checked against the responder form on 04/12/2026.
 export const ACTIVITY_FORM_URL =
   "https://docs.google.com/forms/d/e/1FAIpQLSeX_QoKztpaSkO70-FUnZ9nOvkXhOueRjC-RH08Ktveliowxw/viewform";
 
@@ -166,12 +173,12 @@ export function buildFormUrl(user: UserProfile, activity: Activity, report: Form
   url.searchParams.set("usp", "pp_url");
   url.searchParams.set("emailAddress", user.email!);
   const answers = {
-    group: report.group, name: user.name, role: report.role,
+    group: report.group, name: formNameFor(user) ?? "", role: report.role,
     date: activity.date, month: getMonthYearLabel(monthKey).toLocaleUpperCase("pt-BR"),
     activityType: report.activityType,
   };
   for (const key of Object.keys(FORM_FIELDS) as (keyof typeof FORM_FIELDS)[])
-    url.searchParams.set(FORM_FIELDS[key], answers[key]);
+    if (answers[key]) url.searchParams.set(FORM_FIELDS[key], answers[key]);
   // Etapas seguintes: modalidade, carga, horários, atendimento e declaração.
   const modality = FORM_MODALITIES[activity.modality];
   if (modality) url.searchParams.set("entry.1054891050", modality);
