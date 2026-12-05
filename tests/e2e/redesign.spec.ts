@@ -278,12 +278,19 @@ test("janelas usam largura coerente e cabem na tela", async ({ page }) => {
   const feedbackBox = await feedback.boundingBox();
   expect(feedbackBox).not.toBeNull();
   expect(feedbackBox!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
-  if (page.viewportSize()!.width >= 900) {
-    expect(feedbackBox!.width).toBeCloseTo(profileBox!.width, 0);
-    const contents = await feedback.locator(":scope > div").boundingBox();
-    expect(contents!.width).toBeCloseTo(feedbackBox!.width, 0);
-  }
+  // Short notices use the compact 420px width, like confirmations and "PDF pronto".
+  const contents = await feedback.locator(":scope > div").boundingBox();
+  expect(contents!.width).toBeCloseTo(Math.min(420, feedbackBox!.width), 0);
   await page.keyboard.press("Escape");
+  if (page.viewportSize()!.width >= 900) {
+    // Short choices ("Antes de sair") use the 560px width.
+    await page.locator(".profile-trigger").click();
+    await page.getByRole("menuitem", { name: "Sair" }).click();
+    const exit = page.getByRole("dialog", { name: "Antes de sair" });
+    await expect(exit).toBeVisible();
+    expect((await exit.locator(".editor-panel").boundingBox())!.width).toBeCloseTo(560, 0);
+    await page.keyboard.press("Escape");
+  }
 });
 
 test("fechar atividade preenchida pergunta antes de descartar", async ({ page }) => {

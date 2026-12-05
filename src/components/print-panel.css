@@ -41,7 +41,7 @@
 .pet-dialog > .pdf-result {
   display: grid;
   gap: 16px;
-  width: min(420px, calc(100vw - 24px));
+  width: min(var(--dialog-width-sm), calc(100vw - 24px));
   box-sizing: border-box;
   padding: 20px;
   border: 1px solid var(--border);

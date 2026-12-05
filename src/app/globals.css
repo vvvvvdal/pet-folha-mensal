@@ -2548,6 +2548,14 @@ select optgroup {
   max-width: var(--dialog-width);
   margin-inline: auto;
 }
+/* Three dialog widths: 720px for forms and long reading, 560px for short choices
+   (Antes de sair, conflict), 420px for confirmations and single-action notices. */
+@media (min-width: 900px) {
+  .pet-dialog-editor > .editor-panel.editor-md { max-width: var(--dialog-width-md); }
+}
+/* Element-qualified so they beat the shared `.pet-dialog > :is(div,section)` width in interface.css. */
+.pet-dialog > div.dialog-sm { width: min(var(--dialog-width-sm), 100%); max-width: 100%; }
+.pet-dialog > section.sync-conflict { width: min(var(--dialog-width-md), 100%); margin-inline: auto; }
 .editor-head {
   display: flex;
   align-items: flex-start;

@@ -14,7 +14,7 @@ export function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
   if (!isOpen) return null;
   return (
     <Modal isOpen={isOpen} onClose={onClose} label="Avaliação e sugestões">
-      <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-6">
+      <div className="dialog-sm rounded-2xl border border-line bg-surface p-6">
         <div className="flex items-center justify-between gap-4 mb-4">
           <h2 className="text-lg font-semibold">Avaliação e sugestões</h2>
           <button className="icon-button" onClick={onClose} aria-label="Fechar">

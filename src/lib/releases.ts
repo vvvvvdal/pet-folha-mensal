@@ -12,6 +12,7 @@ export const RELEASES = [
       "No computador, o menu Meu perfil abre acima da linha da barra lateral.",
       "Menos linhas na tela: o topo não tem mais linha e o rodapé saiu de dentro do app. Avaliar fica no menu do perfil e na Conta; Privacidade, Termos e Projeto ficam no fim da Ajuda.",
       "No celular, tocar no ícone do Drive mostra quando foi a última cópia, como “Salvo no Drive · há 20 h”.",
+      "Janelas curtas, como Avaliar e Antes de sair, ficaram mais estreitas, do tamanho das confirmações.",
     ],
   },
   {

@@ -1,5 +1,5 @@
 :root {
-  --dialog-width:720px;
+  --dialog-width:720px;--dialog-width-sm:420px;--dialog-width-md:560px;
   --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:24px; --space-6:32px; --space-7:40px; --space-8:48px; --space-9:64px; --space-10:80px;
   --radius-sm:8px; --radius-md:12px; --radius-lg:16px; --radius-xl:24px; --radius-2xl:32px; --radius-pill:999px;
   --control-sm:44px; --control-md:48px; --control-lg:56px;

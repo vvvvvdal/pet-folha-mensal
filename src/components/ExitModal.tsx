@@ -45,7 +45,7 @@ function CloudExit({ isOpen, onClose, onDownloadPdf, userName, cloud }: ExitModa
   }
   return (
     <Modal isOpen={isOpen} onClose={onClose} label="Sair da conta" variant="editor">
-      <section className="editor-panel editor-narrow">
+      <section className="editor-panel editor-narrow editor-md">
         <header className="editor-head">
           <div>
             <h2>Sair da conta</h2>
@@ -139,7 +139,7 @@ function Conclusion({
   }
   return (
     <Modal isOpen={isOpen} onClose={onClose} label="Antes de sair" variant="editor">
-      <section className="editor-panel editor-narrow">
+      <section className="editor-panel editor-narrow editor-md">
         <header className="editor-head">
           <div>
             <h2>Antes de sair</h2>

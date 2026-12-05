@@ -8,7 +8,7 @@ Na tela de **Frequência** no computador, o resumo do mês (com alternância **M
 
 Na aba **Folha**, o painel **Antes de imprimir** substitui a barra antiga de botões, reunindo horas do mês, pendências do Forms, páginas de comprovantes e o prazo do 1º dia útil (orientando o envio conforme cada GAT, sem fixar e-mail único), com ação principal **Imprimir ou salvar PDF** (ou **Baixar modelo em PDF** no modo em branco). Em contêineres com 1300 px ou mais, o painel fica ao lado da prévia A4; abaixo disso, fica acima dela sem rolagem horizontal da página.
 
-As janelas operacionais (**Editar atividade**, **Enviar ao Forms**, **Conferir comprovantes** e **Minhas folhas**) usam `editor-panel` com superfície opaca (`--surface`), cabeçalho fixo e rolagem no corpo. No celular, ocupam a folha inferior. A prévia de impressão e o gerenciamento dos comprovantes ficam em abas próprias.
+As janelas operacionais (**Editar atividade**, **Enviar ao Forms**, **Conferir comprovantes** e **Minhas folhas**) usam `editor-panel` com superfície opaca (`--surface`), cabeçalho fixo e rolagem no corpo. No celular, ocupam a folha inferior. No computador, as janelas seguem três larguras: 720 px para formulários e leitura longa (atividade, Forms, perfil, comprovantes, Minhas folhas, Ajuda, Configurações), 560 px para escolhas curtas (**Antes de sair**, **Sair da conta**, conflito de versões) e 420 px para confirmações e avisos de uma ação (**Avaliação e sugestões**, **PDF pronto**). A prévia de impressão e o gerenciamento dos comprovantes ficam em abas próprias.
 
 ## Identidade, temas e tipografia
 

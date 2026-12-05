@@ -2,7 +2,7 @@
 .pet-dialog > .confirm-dialog {
   display: grid;
   gap: 8px;
-  width: min(420px, 100%);
+  width: min(var(--dialog-width-sm), 100%);
   padding: 24px;
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
