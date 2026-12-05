@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { CloudAlert, CloudCheck, CloudOff, RefreshCw } from "lucide-react";
+import { CloudAlert, CloudCheck, CloudOff, CloudUpload, RefreshCw } from "lucide-react";
 import type { DriveSync } from "@/lib/use-drive-sync";
 import { GOOGLE_LOGIN_URL } from "@/lib/google-session";
 import { InlineSpinner } from "./LoadingStates";
@@ -30,30 +30,35 @@ export function SyncStatus({ sync }: { sync: Pick<DriveSync, "status" | "pending
     return (
       <span className="sync-status" data-state="reauth">
         <span className="sync-status-text">Cópia no Drive parada</span>
-        <a className="secondary-button sync-reconnect" href={GOOGLE_LOGIN_URL} aria-label="Reconectar ao Google">Reconectar<span className="sync-reconnect-suffix"> ao Google</span></a>
+        <a className="secondary-button sync-reconnect" href={GOOGLE_LOGIN_URL} aria-label="Cópia no Drive parada. Reconectar ao Google" title="Cópia no Drive parada. Toque para reconectar">
+          <CloudAlert className="sync-phone-icon" size={20} aria-hidden="true" />
+          <span className="sync-reconnect-label">Reconectar<span className="sync-reconnect-suffix"> ao Google</span></span>
+        </a>
       </span>
     );
 
+  // Phones show only the icon: while sending, a blue cloud inside a spinning ring.
+  const sending = (
+    <>
+      <InlineSpinner size={18} />
+      <CloudUpload className="sync-phone-icon" size={20} aria-hidden="true" />
+    </>
+  );
   const labels: Record<string, { icon: ReactNode; text: string }> = {
-    syncing: { icon: <InlineSpinner size={18} />, text: "Enviando para o Drive…" },
-    pending: { icon: <InlineSpinner size={18} />, text: pending ? "Alterações aguardando envio" : "Enviando para o Drive…" },
+    syncing: { icon: sending, text: "Enviando para o Drive…" },
+    pending: { icon: sending, text: pending ? "Alterações aguardando envio" : "Enviando para o Drive…" },
     offline: { icon: <CloudOff size={18} aria-hidden="true" />, text: pending ? `Sem conexão · ${pending} ${pending === 1 ? "mês vai" : "meses vão"} quando voltar` : "Sem conexão" },
     error: { icon: <CloudAlert size={18} aria-hidden="true" />, text: "Falha ao enviar" },
     saved: { icon: <CloudCheck size={18} aria-hidden="true" />, text: lastSynced ? `Salvo no Drive · ${relative(lastSynced, now)}` : "Google Drive conectado" },
     idle: { icon: <CloudCheck size={18} aria-hidden="true" />, text: lastSynced ? `Salvo no Drive · ${relative(lastSynced, now)}` : "Google Drive conectado" },
   };
   const { icon, text } = labels[status] ?? labels.idle;
-  // On phones the Drive menu sits right beside it, so a healthy sync shows only the cloud icon.
-  const short = status === "saved" || status === "idle" ? "" :
-    status === "syncing" || status === "pending" ? "Enviando" :
-    status === "offline" ? "Offline" : "Falha";
   return (
-    <span className="sync-status" data-state={status} role="status" title={status === "error" ? sync.error : undefined}>
+    <span className="sync-status" data-state={status} role="status" title={status === "error" && sync.error ? `${text}: ${sync.error}` : text}>
       {icon}
       <span className="sync-status-text">{text}</span>
-      {short && <span className="sync-status-short" aria-hidden="true">{short}</span>}
       {status === "error" && (
-        <button type="button" className="sync-retry" aria-label="Tentar enviar de novo" onClick={() => void sync.flush()}>
+        <button type="button" className="sync-retry" aria-label="Falha ao enviar. Tentar de novo" onClick={() => void sync.flush()}>
           <RefreshCw size={16} aria-hidden="true" />
         </button>
       )}

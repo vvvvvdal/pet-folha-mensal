@@ -391,12 +391,11 @@ export default function Home() {
   const confirmDraft = async () => {
     if (!draftDirty) return true;
     const discard = await confirm({
-      title: "Atividade ainda não adicionada",
-      message:
-        "O formulário tem alterações. Deseja descartá-las para continuar?",
-      confirmText: "Descartar preenchimento",
+      title: "Descartar atividade?",
+      message: "O que você preencheu será perdido.",
+      confirmText: "Descartar",
       cancelText: "Continuar editando",
-      variant: "warning",
+      variant: "danger",
     });
     if (discard) {
       setDraftDirty(false);
@@ -483,10 +482,10 @@ export default function Home() {
       if (result.existingUser) {
         const user = result.existingUser;
         const resume = await confirm({
-          title: "Sua folha já está neste navegador",
+          title: "Continuar com a folha deste navegador?",
           message: `${user.name} · ${user.role} · GAT ${user.gatNumber}. Você pode continuar com este perfil e escolher o mês, sem precisar do arquivo anterior.`,
           confirmText: "Continuar com este perfil",
-          cancelText: "Voltar",
+          cancelText: "Cancelar",
           variant: "info",
         });
         if (resume) handleSelectProfile(user);
@@ -556,11 +555,11 @@ export default function Home() {
     if (!activeUser) return;
     const act = activities.find((a) => a.id === id);
     const confirmed = await confirm({
-      title: "Excluir Atividade?",
+      title: "Excluir atividade?",
       message: act
-        ? `Deseja realmente remover o registro "${cleanActivityDescription(act.description)}" de ${formatDateBR(act.date)} (${act.hours}h)?`
-        : "Deseja realmente remover esta atividade da sua folha mensal?",
-      confirmText: "Sim, excluir",
+        ? `“${cleanActivityDescription(act.description)}”, de ${formatDateBR(act.date)} (${act.hours}h), sai da folha deste mês.`
+        : "A atividade sai da folha deste mês.",
+      confirmText: "Excluir",
       cancelText: "Cancelar",
       variant: "danger",
     });
@@ -618,7 +617,7 @@ export default function Home() {
               title: "Gerar PDF só com a folha?",
               message: "Não foi possível incluir os comprovantes deste mês.",
               confirmText: "Gerar só a folha",
-              cancelText: "Voltar",
+              cancelText: "Cancelar",
               variant: "warning",
             });
             return partial;
@@ -809,7 +808,7 @@ export default function Home() {
       const accepted = await confirm({
         title: "Restaurar esta cópia?",
         message: `${preview.user!.name} · ${getMonthYearLabel(preview.monthKey!)} · ${preview.activities!.length} atividades. ${contents} ${existing ? "Os dados deste perfil e deste mês serão substituídos pela cópia. Os outros meses serão preservados." : "O perfil e os registros desta cópia serão adicionados neste navegador."}${syncUser || firstGoogleAccount ? " O mês será enviado à pasta PET Folha do seu Drive." : ""}`,
-        confirmText: "Restaurar cópia",
+        confirmText: "Restaurar",
         cancelText: "Cancelar",
         variant: "warning",
       });
@@ -1103,9 +1102,9 @@ export default function Home() {
         title: "Descartar arquivos selecionados?",
         message:
           "Os arquivos desta seleção ainda não foram salvos. Os comprovantes já salvos serão mantidos.",
-        confirmText: "Descartar seleção",
+        confirmText: "Descartar",
         cancelText: "Continuar conferindo",
-        variant: "warning",
+        variant: "danger",
       }))
     )
       return;

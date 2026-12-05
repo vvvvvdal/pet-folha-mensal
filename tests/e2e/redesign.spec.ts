@@ -150,7 +150,7 @@ async function addRedesignActivity(page: Page, description: string) {
   await page.getByLabel("Data", { exact: true }).fill("2026-11-12");
   await page.getByLabel("Entrada", { exact: true }).fill("14:00");
   await page.getByLabel("Saída", { exact: true }).fill("15:30");
-  await page.getByRole("button", { name: "Adicionar atividade", exact: true }).filter({ visible: true }).click();
+  await page.getByRole("dialog", { name: "Adicionar atividade", exact: true }).getByRole("button", { name: "Adicionar atividade", exact: true }).click();
 }
 
 async function storedDescriptions(page: Page): Promise<string[]> {
@@ -281,25 +281,37 @@ test("janelas usam largura coerente e cabem na tela", async ({ page }) => {
   await page.keyboard.press("Escape");
 });
 
-test("aba Folha preserva rascunho ao cancelar a troca de seção", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 1000 });
+test("fechar atividade preenchida pergunta antes de descartar", async ({ page }) => {
   await seedProfile(page);
   await page.goto("/");
-  await page.getByRole("button", { name: "Adicionar atividade", exact: true }).click();
-  const description = page.getByLabel("Atividade realizada", { exact: true });
+  const trigger = page.locator("#add-activity-trigger");
+  await trigger.click();
+  const form = page.getByRole("dialog", { name: "Adicionar atividade", exact: true });
+  const description = form.getByLabel("Atividade realizada", { exact: true });
   await description.fill("Rascunho que deve continuar disponível");
-  await page.getByLabel("Entrada", { exact: true }).fill("14:00");
-  await page.getByRole("button", { name: "Voltar à lista", exact: true }).click();
-  await page.getByRole("button", { name: "Folha", exact: true }).click();
-  const confirmation = page.getByRole("dialog", { name: "Atividade ainda não adicionada" });
+  await form.getByLabel("Entrada", { exact: true }).fill("14:00");
+
+  await form.getByRole("button", { name: "Fechar atividade", exact: true }).click();
+  const confirmation = page.getByRole("dialog", { name: "Descartar atividade?" });
   await expect(confirmation).toBeVisible();
-  await confirmation.getByRole("button", { name: "Continuar editando" }).click();
-  await expect(page.getByRole("button", { name: "Minhas folhas", exact: true })).toHaveCount(0);
-  await page.getByRole("button", { name: "Continuar atividade", exact: true }).click();
+  await expect(confirmation.getByRole("button", { name: "Continuar editando", exact: true })).toBeFocused();
+  await confirmation.getByRole("button", { name: "Continuar editando", exact: true }).click();
+  await expect(confirmation).toBeHidden();
   await expect(description).toHaveValue("Rascunho que deve continuar disponível");
-  await expect(page.getByLabel("Entrada", { exact: true })).toHaveValue("14:00");
-  await expect(page.getByLabel("Mês da folha")).toHaveValue("2026-11");
-  await expect(page.getByRole("heading", { name: "Frequência", exact: true })).toBeVisible();
+  await expect(form.getByLabel("Entrada", { exact: true })).toHaveValue("14:00");
+
+  await form.getByRole("button", { name: "Voltar à lista", exact: true }).click();
+  await confirmation.getByRole("button", { name: "Descartar", exact: true }).click();
+  await expect(form).toBeHidden();
+  await expect(trigger).toHaveText(/Adicionar/);
+  await trigger.click();
+  await expect(description).toHaveValue("");
+  await expect(form.getByLabel("Entrada", { exact: true })).toHaveValue("");
+
+  // Nothing filled: closes without asking.
+  await form.getByRole("button", { name: "Fechar atividade", exact: true }).click();
+  await expect(form).toBeHidden();
+  await expect(confirmation).toHaveCount(0);
 });
 
 test("navegação e menus cabem na tela e o perfil acompanha o rodapé", async ({ page }, testInfo) => {

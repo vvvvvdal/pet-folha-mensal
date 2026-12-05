@@ -23,6 +23,11 @@ export default defineConfig({
       name: "mobile",
       use: { ...devices["iPhone 13"], defaultBrowserType: "chromium" },
     },
+    // Real WebKit for iPhone-only layout bugs (date and time inputs). Needs the system
+    // libraries from `sudo npx playwright install-deps webkit`, so it runs only with PW_WEBKIT=1.
+    ...(process.env.PW_WEBKIT
+      ? [{ name: "iphone", testMatch: /fields\.spec\.ts/, use: { ...devices["iPhone 13"] } }]
+      : []),
   ],
   webServer: {
     command:

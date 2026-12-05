@@ -59,8 +59,10 @@ export function Navbar(props: NavbarProps) {
     const tabs = sidebarTabsRef.current;
     if (!trigger || !menu || !tabs || !trigger.getClientRects().length) return false;
     const rect = trigger.getBoundingClientRect();
+    // Opens above the divider line of the profile block, not over it.
+    const block = trigger.closest(".sidebar-profile")?.getBoundingClientRect() ?? rect;
     const top = Math.max(12, tabs.getBoundingClientRect().bottom + 8);
-    const bottom = Math.max(12, window.innerHeight - rect.top + 8);
+    const bottom = Math.max(12, window.innerHeight - block.top + 8);
     const availableHeight = window.innerHeight - top - bottom;
     if (availableHeight < 60) return false;
     menu.style.setProperty("--profile-left", `${rect.left}px`);
@@ -180,7 +182,6 @@ export function Navbar(props: NavbarProps) {
           onBeforeToggle={(event) => { if (event.newState === "open") positionDrivePanel(); }}
           onToggle={(event) => setDriveOpen(event.newState === "open")}
         >
-          <span className="drive-grip" aria-hidden="true" />
           <a href={cloud.folderUrl} target="_blank" rel="noopener noreferrer" onClick={() => drivePanelRef.current?.hidePopover()}>
             <FolderOpen size={18} aria-hidden="true" />Abrir no Drive
           </a>
@@ -202,7 +203,7 @@ export function MobileNavigation({ activeTab, onTabChange }: Pick<NavbarProps, "
     <nav className="mobile-tabbar" aria-label="Seções da folha no celular">
       {tabs.map(({ value, label, Icon }) => (
         <button key={value} type="button" aria-pressed={activeTab === value} onClick={() => onTabChange(value)}>
-          <Icon size={22} aria-hidden="true" />
+          <span className="tab-icon"><Icon size={22} strokeWidth={activeTab === value ? 2.4 : 2} aria-hidden="true" /></span>
           <span>{label}</span>
         </button>
       ))}

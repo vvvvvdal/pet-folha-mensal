@@ -176,9 +176,9 @@ export function MonthlyAttachments({
         title: "Descartar arquivos selecionados?",
         message:
           "Os arquivos desta seleção ainda não foram salvos. Os comprovantes já salvos serão mantidos.",
-        confirmText: "Descartar seleção",
+        confirmText: "Descartar",
         cancelText: "Continuar conferindo",
-        variant: "warning",
+        variant: "danger",
       }))
     )
       return;
@@ -244,7 +244,7 @@ export function MonthlyAttachments({
       !(await confirm({
         title: "Remover comprovante?",
         message: `O arquivo “${item.name}” será removido de todas as atividades deste mês.`,
-        confirmText: "Remover arquivo",
+        confirmText: "Remover",
         variant: "danger",
       }))
     )

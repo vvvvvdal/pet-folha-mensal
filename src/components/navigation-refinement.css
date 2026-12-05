@@ -47,32 +47,26 @@ html[data-theme="dark"] :is(.news-popover, .profile-popover, .backup-popover, .d
   border-color: var(--accent);
   color: var(--accent);
 }
-.drive-grip { display: none; }
 @media (max-width: 899px) {
-  /* Same Drive menu as desktop: compact button on top, options in a sheet from the bottom. */
   .app-topbar .desktop-drive { flex-shrink: 0; min-height: 44px; gap: 5px; padding: 0 10px; font-size: 14px; }
-  .app-top-actions .sync-status:not(:has(.sync-status-short)) { width: 44px; padding: 0; justify-content: center; }
-  .app-top-actions .sync-status:not(:has(.sync-status-short)) .sync-status-text {
-    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
-  }
+  /* Every menu opened from the top bar drops down under it, full width: Drive, Cópia and Novidades.
+     Forms and the PDF menu, opened from lower on the screen, still rise from the bottom. */
   .drive-popover {
-    inset: auto 0 0 0;
-    width: 100%;
-    max-height: 85dvh;
-    padding: 8px 12px calc(12px + env(safe-area-inset-bottom));
-    box-sizing: border-box;
-    border-width: 1px 0 0;
-    border-radius: 24px 24px 0 0;
+    inset: var(--drive-top, 76px) 12px auto 12px;
+    width: auto;
+    max-height: calc(100dvh - var(--drive-top, 76px) - 12px);
+    padding: 8px;
+    border-radius: 20px;
   }
-  .drive-popover::backdrop { background: rgb(0 0 0 / 40%); }
-  .drive-grip { display: block; width: 40px; height: 4px; margin: 4px auto 8px; border-radius: 999px; background: var(--border); }
-  .drive-popover > :is(a, button) { min-height: 56px; gap: 12px; font-size: 16px; }
+  .backup-popover { inset: 76px 12px auto 12px; width: auto; }
+  :is(.drive-popover, .backup-popover)::backdrop { background: linear-gradient(to bottom, transparent 72px, #0005 72px); pointer-events: none; }
+  .drive-popover > :is(a, button) { min-height: 52px; gap: 12px; font-size: 16px; }
   .drive-popover > :is(a, button) > svg { color: var(--accent); }
 }
 @media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
-  .drive-popover:popover-open { animation: drive-sheet-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  html :is(.drive-popover, .backup-popover, .news-popover):popover-open { animation: top-menu-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 }
-@keyframes drive-sheet-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes top-menu-in { from { transform: translateY(-8px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media print { .drive-popover { display: none !important; } }
 @media (min-width: 900px) {
   .dashboard-shell { --sidebar-width: 280px; grid-template-columns: var(--sidebar-width) minmax(0, 1fr); }
@@ -119,20 +113,13 @@ html[data-theme="dark"] :is(.news-popover, .profile-popover, .backup-popover, .d
   }
   .mobile-account-trigger .avatar { width: 30px; height: 30px; font-size: 12px; }
   .mobile-account-trigger:hover { background: var(--surface-raised); }
-  .app-top-actions .sync-status:has(.sync-status-short) .sync-status-text {
-    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
-  }
-  .app-top-actions .sync-status { white-space: nowrap; }
 }
-@media (min-width: 900px) { .sync-status-short { display: none; } }
 @media (max-width: 380px) {
   .dashboard-shell .app-topbar { gap: 8px; padding-inline: 12px; }
   .app-topbar .app-top-actions { gap: 6px; }
   .app-topbar .mobile-copy { gap: 5px; padding-inline: 7px; }
   .app-topbar :is(.mobile-copy, .desktop-drive) > svg:first-child { display: none; }
   .app-topbar .desktop-drive { padding-inline: 7px; }
-  .app-topbar .sync-reconnect { padding-inline: 7px; }
-  .app-topbar .sync-reconnect-suffix { display: none; }
 }
 
 .edit-delete-action { margin: 16px 0 0 -12px; }
@@ -162,4 +149,54 @@ html[data-theme="dark"] :is(.news-popover, .profile-popover, .backup-popover, .d
 @keyframes mobile-editor-enter {
   from { opacity: 0.75; transform: translateY(18px); }
   to { opacity: 1; transform: none; }
+}
+
+/* Bottom navigation on phones: label always visible (Apple HIG, NN/g), active tab marked by a pill behind the icon. */
+@media (max-width: 899px) {
+  .dashboard-shell .mobile-tabbar button {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    min-height: 56px; border-radius: 12px; color: var(--muted); font-size: 14px; font-weight: 500; line-height: 18px;
+  }
+  .mobile-tabbar .tab-icon { position: relative; display: grid; place-items: center; width: 56px; height: 32px; }
+  .mobile-tabbar .tab-icon::before {
+    content: ""; position: absolute; inset: 0; border-radius: 999px; background: transparent;
+    transition: background-color 150ms ease;
+  }
+  .mobile-tabbar .tab-icon > svg { position: relative; }
+  .dashboard-shell .mobile-tabbar button[aria-pressed="true"] { color: var(--accent); font-weight: 600; }
+  .mobile-tabbar button[aria-pressed="true"] .tab-icon::before { background: var(--primary-soft); }
+  .mobile-tabbar button:not([aria-pressed="true"]):active .tab-icon::before { background: color-mix(in srgb, var(--foreground) 8%, transparent); }
+}
+@media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+  .mobile-tabbar button[aria-pressed="true"] .tab-icon::before { animation: tab-pill-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+}
+@keyframes tab-pill-in { from { transform: scaleX(0.5); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Touch feedback on phones and tablets: no grey flash, no double-tap delay, a short press state. */
+@media (hover: none) {
+  .dashboard-shell :is(button, a, select, summary, label[for]) { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .dashboard-shell :is(.primary-button, .secondary-button, .icon-button, .report-launch, .list-filters button):active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .pet-dialog :is(.primary-button, .secondary-button):active:not(:disabled) { transform: scale(0.97); }
+  :is(.drive-popover > :is(a, button), .backup-popover > button, .account-card > button, .profile-popover [role="menuitem"]):active {
+    background: var(--surface-raised);
+  }
+}
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  .dashboard-shell :is(.primary-button, .secondary-button, .icon-button, .report-launch, .list-filters button),
+  .pet-dialog :is(.primary-button, .secondary-button) { transition: transform 120ms ease, background-color 120ms ease; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-shell :is(.primary-button, .secondary-button, .icon-button, .report-launch, .list-filters button):active,
+  .pet-dialog :is(.primary-button, .secondary-button):active { transform: none; }
+}
+
+/* Editor sheets on phones: a grip on the header, which can be dragged down to close (Modal.tsx). */
+@media (max-width: 899px) {
+  .pet-dialog-editor .editor-head { position: relative; touch-action: none; }
+  .pet-dialog-editor .editor-head::before {
+    content: ""; position: absolute; top: 8px; left: 50%; width: 36px; height: 4px; margin-left: -18px;
+    border-radius: 999px; background: var(--border);
+  }
 }

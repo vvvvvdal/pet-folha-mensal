@@ -79,7 +79,7 @@ test("revisão mantém lote temporário, permite descartar e salva vínculos por
   await expect(review).toBeVisible();
   expect(await persisted(page)).toEqual([]);
   await review.getByRole("button", { name: "Cancelar", exact: true }).click();
-  await confirm.getByRole("button", { name: "Descartar seleção" }).click();
+  await confirm.getByRole("button", { name: "Descartar", exact: true }).click();
   await expect(review).toHaveCount(0);
   expect(await persisted(page)).toEqual([]);
 

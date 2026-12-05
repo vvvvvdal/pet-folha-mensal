@@ -247,7 +247,7 @@ test("primeiro acesso importa o JSON, envia ao Drive e distingue o e-mail dos re
   });
   const confirm = page.getByRole("dialog", { name: "Restaurar esta cópia?" });
   await expect(confirm.getByText(/O mês será enviado à pasta PET Folha/)).toBeVisible();
-  await confirm.getByRole("button", { name: "Restaurar cópia" }).click();
+  await confirm.getByRole("button", { name: "Restaurar", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Frequência", exact: true })).toBeVisible();
   await expect.poll(() => drive.byProp("petFolha", "month").length).toBe(1);
   const copy = JSON.parse(drive.byProp("petFolha", "month")[0].content!);

@@ -143,9 +143,16 @@ async function openActivityForm(page: Page) {
   await expect(page.getByLabel("Atividade realizada", { exact: true })).toBeVisible();
 }
 
+// Closing a filled form asks "Descartar atividade?"; tests that just leave the form discard it.
 async function closeActivityForm(page: Page) {
   const close = page.getByRole("button", { name: "Fechar atividade", exact: true });
-  if (await close.isVisible()) await close.click();
+  if (!(await close.isVisible())) return;
+  await close.click();
+  const form = page.getByRole("dialog", { name: "Adicionar atividade", exact: true });
+  const discard = page.getByRole("dialog", { name: "Descartar atividade?" });
+  await expect.poll(async () => (await discard.isVisible()) || !(await form.isVisible())).toBe(true);
+  if (await discard.isVisible()) await discard.getByRole("button", { name: "Descartar", exact: true }).click();
+  await expect(form).toBeHidden();
 }
 
 async function add(page: Page, description = "Atividade sintética") {
@@ -157,6 +164,7 @@ async function add(page: Page, description = "Atividade sintética") {
     .getByLabel("Atividade realizada", { exact: true })
     .fill(description);
   await page
+    .getByRole("dialog", { name: "Adicionar atividade", exact: true })
     .getByRole("button", { name: "Adicionar atividade", exact: true })
     .click();
   await expect(page.locator(".summary-tile:first-child .summary-figure strong")).toHaveText("5");
@@ -211,7 +219,7 @@ test("perfil repetido retoma sem arquivo e preserva meses anteriores", async ({
     .getByRole("button", { name: "Abrir minha folha", exact: true })
     .click();
   await expect(
-    page.getByText("Sua folha já está neste navegador", { exact: true }),
+    page.getByText("Continuar com a folha deste navegador?", { exact: true }),
   ).toBeVisible();
   await page
     .getByRole("button", { name: "Continuar com este perfil", exact: true })
@@ -271,8 +279,8 @@ test("lançar, editar, exportar, restaurar, imprimir e excluir", async ({
     page.getByText("Restaurar esta cópia?", { exact: true }),
   ).toBeVisible();
   await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "Restaurar cópia", exact: true })
+    .getByRole("dialog", { name: "Restaurar esta cópia?" })
+    .getByRole("button", { name: "Restaurar", exact: true })
     .click();
   await expect(
     page.getByText("Cópia restaurada. Confira o mês e os registros.", {
@@ -292,12 +300,12 @@ test("lançar, editar, exportar, restaurar, imprimir e excluir", async ({
     .getByRole("button", { name: "Frequência", exact: true })
     .click();
   await page.getByRole("button", { name: /^Excluir atividade:/ }).click();
-  await page.getByRole("button", { name: "Sim, excluir", exact: true }).click();
+  await page.getByRole("dialog", { name: "Excluir atividade?" }).getByRole("button", { name: "Excluir", exact: true }).click();
   await expect(page.locator(".summary-tile:first-child .summary-figure strong")).toHaveText("0");
   expect(errors).toEqual([]);
 });
 
-test("erro de cópia e cancelamento preservam dados; formulário não some ao trocar de mês", async ({
+test("erro de cópia e cancelamento preservam dados; fechar sem querer não apaga o formulário", async ({
   page,
 }) => {
   await create(page);
@@ -324,9 +332,9 @@ test("erro de cópia e cancelamento preservam dados; formulário não some ao tr
   await page
     .getByLabel("Atividade realizada", { exact: true })
     .fill("Rascunho mantido");
-  await closeActivityForm(page);
-  await page.getByLabel("Mês da folha").selectOption("2026-10");
+  await page.getByRole("button", { name: "Fechar atividade", exact: true }).click();
   await page
+    .getByRole("dialog", { name: "Descartar atividade?" })
     .getByRole("button", { name: "Continuar editando", exact: true })
     .click();
   await expect(
@@ -538,6 +546,7 @@ test("falha de gravação mantém formulário e permite tentar novamente", async
     };
   });
   await page
+    .getByRole("dialog", { name: "Adicionar atividade", exact: true })
     .getByRole("button", { name: "Adicionar atividade", exact: true })
     .click();
   await expect(page.locator(".operation-notice[role=alert]")).toContainText(
@@ -554,6 +563,7 @@ test("falha de gravação mantém formulário e permite tentar novamente", async
     restore();
   });
   await page
+    .getByRole("dialog", { name: "Adicionar atividade", exact: true })
     .getByRole("button", { name: "Adicionar atividade", exact: true })
     .click();
   await expect(page.locator(".summary-tile:first-child .summary-figure strong")).toHaveText("5");
@@ -750,7 +760,7 @@ async function restoreCopy(page: Page, data: object, inputLabel = "Restaurar có
     buffer: Buffer.from(JSON.stringify(data)),
   });
   const dialog = page.getByRole("dialog", { name: "Restaurar esta cópia?" });
-  await dialog.getByRole("button", { name: "Restaurar cópia", exact: true }).click();
+  await dialog.getByRole("button", { name: "Restaurar", exact: true }).click();
   await expect(page.getByText("Gravando registros neste navegador", { exact: true })).toHaveCount(0);
 }
 
@@ -831,7 +841,7 @@ test("comprovantes opcionais persistem por mês e perfil e entram nos PDFs", asy
   await confirmation.getByRole("button", { name: "Cancelar", exact: true }).click();
   await expect(removePhoto).toBeFocused();
   await removePhoto.click();
-  await confirmation.getByRole("button", { name: "Remover arquivo", exact: true }).click();
+  await confirmation.getByRole("button", { name: "Remover", exact: true }).click();
   await expect(proofs(page).getByRole("button", { name: "Visualizar foto.png em outra aba" })).toHaveCount(0);
   await expect(proofs(page).getByRole("button", { name: "Visualizar relatorio.pdf em outra aba" })).toBeVisible();
 
@@ -907,7 +917,7 @@ test("cópias com comprovantes levam os originais e a restauração reverte falh
   await review.getByRole("button", { name: "Salvar comprovantes" }).click();
   await expect(review.getByRole("alert")).not.toBeEmpty();
   await review.getByRole("button", { name: "Cancelar", exact: true }).click();
-  await page.getByRole("dialog", { name: "Descartar arquivos selecionados?" }).getByRole("button", { name: "Descartar seleção" }).click();
+  await page.getByRole("dialog", { name: "Descartar arquivos selecionados?" }).getByRole("button", { name: "Descartar", exact: true }).click();
   await expect(proofs(page).getByRole("button", { name: "Visualizar foto.png em outra aba" })).toBeVisible();
   await expect(proofs(page).getByRole("button", { name: "Visualizar nao-salvo.png em outra aba" })).toHaveCount(0);
 
@@ -1042,7 +1052,7 @@ test("comprovantes agrupados repetem as páginas e mantêm vínculos ao editar",
   await expect(region).toContainText("Oficina atualizada");
   await page.getByRole("button", { name: "Frequência", exact: true }).click();
   await page.getByRole("button", { name: "Excluir atividade: Oficina atualizada" }).click();
-  await page.getByRole("button", { name: "Sim, excluir" }).click();
+  await page.getByRole("dialog", { name: "Excluir atividade?" }).getByRole("button", { name: "Excluir", exact: true }).click();
   await openSheet(page);
   await expect(region).toContainText("35 de 60 páginas");
   await expect(region.getByRole("list", { name: "Atividades vinculadas" }).first()).toContainText("Atualização do site");
@@ -1050,7 +1060,7 @@ test("comprovantes agrupados repetem as páginas e mantêm vínculos ao editar",
 
   await page.getByRole("button", { name: "Frequência", exact: true }).click();
   await page.getByRole("button", { name: /^Excluir atividade: Atualização do site/ }).click();
-  await page.getByRole("button", { name: "Sim, excluir" }).click();
+  await page.getByRole("dialog", { name: "Excluir atividade?" }).getByRole("button", { name: "Excluir", exact: true }).click();
   await openSheet(page);
   await expect(region.getByRole("list", { name: "Atividades vinculadas" })).toHaveCount(0);
   await expect(region.getByRole("listitem").filter({
@@ -1202,19 +1212,15 @@ test("Forms de eventos sugere a atividade e preserva ajustes manuais", async ({ 
   await expect(detail).toHaveValue("Mesa 13 e debate");
 });
 
-test("sino de novidades preserva rascunho e guarda leitura", async ({ page }, testInfo) => {
+test("sino de novidades guarda leitura", async ({ page }, testInfo) => {
   await create(page);
   const bell = page.getByRole("button", { name: "Novidades", exact: true });
   const panel = page.getByRole("region", { name: "Novidades", exact: true });
-  await openActivityForm(page);
-  await page.getByLabel("Atividade realizada", { exact: true }).fill("Rascunho preservado");
-  await closeActivityForm(page);
   await expect(bell.locator(".news-dot")).toBeVisible();
   await bell.press("Enter");
   await expect(panel.getByRole("heading", { name: "PDF da folha, lembrete de entrega e atalho no celular" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(bell).toBeFocused();
-  await expect(page.getByLabel("Atividade realizada", { exact: true })).toHaveValue("Rascunho preservado");
   await page.reload();
   await expect(bell.locator(".news-dot")).toHaveCount(0);
   await openSheet(page);
@@ -1257,14 +1263,11 @@ test("Conta retorna à aba de origem e devolve o foco ao avatar", async ({ page 
   const editor = page.getByRole("dialog", { name: "Adicionar atividade", exact: true });
   await expect(editor.locator(".new-activity-dialog")).toHaveCSS("animation-name", "mobile-editor-enter");
   const description = page.getByLabel("Atividade realizada", { exact: true });
-  await description.fill("Rascunho ao abrir a Conta");
+  await description.fill("Rascunho descartado");
   await closeActivityForm(page);
   await expect(page.locator("#add-activity-trigger")).toBeFocused();
-  await avatar.click();
-  await page.getByRole("button", { name: "Continuar editando", exact: true }).click();
-  await expect(account).toHaveCount(0);
   await openActivityForm(page);
-  await expect(description).toHaveValue("Rascunho ao abrir a Conta");
+  await expect(description).toHaveValue("");
 });
 
 test("tutorial de instalação na Conta e rodapé junto à barra móvel", async ({ page, request }, testInfo) => {

@@ -1,6 +1,18 @@
 // Dates are publication dates in São Paulo, not the build or the visitor's date.
 export const RELEASES = [
   {
+    date: "2026-12-05",
+    title: "Celular mais fluido e confirmações iguais em todo o app",
+    changes: [
+      "No iPhone, Data, Entrada e Saída cabem na tela e não se sobrepõem mais.",
+      "Ao fechar Adicionar atividade com algo preenchido, o app pergunta se você quer descartar. “Continuar editando” volta ao formulário.",
+      "Todas as confirmações seguem o mesmo padrão: uma pergunta, o efeito em uma frase e o botão com o nome da ação, como Excluir ou Limpar mês.",
+      "No topo do celular, o envio ao Drive aparece só como uma nuvem azul girando, sem texto em cima da logo. Drive, Cópia e Novidades abrem logo abaixo do topo.",
+      "A barra inferior ganhou um destaque na aba ativa. As janelas que sobem de baixo fecham ao arrastar o topo para baixo.",
+      "No computador, o menu Meu perfil abre acima da linha da barra lateral.",
+    ],
+  },
+  {
     date: "2026-12-04",
     title: "Seu nome já chega marcado no Forms",
     changes: [

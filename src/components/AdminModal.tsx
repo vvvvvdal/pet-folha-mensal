@@ -268,8 +268,8 @@ export function AdminModal({
 
   const handleDeleteRole = async (roleToDelete: string) => {
     const ok = await confirm({
-      title: "Excluir Função",
-      message: `Deseja realmente excluir a função "${roleToDelete}"?`,
+      title: "Excluir função?",
+      message: `A função “${roleToDelete}” sai da lista.`,
       confirmText: "Excluir",
       variant: "danger",
     });
@@ -376,8 +376,8 @@ export function AdminModal({
 
   const handleDeleteGat = async (gatNum: string) => {
     const ok = await confirm({
-      title: "Excluir GAT",
-      message: `Deseja realmente excluir o GAT ${gatNum}?`,
+      title: "Excluir GAT?",
+      message: `O GAT ${gatNum} sai da lista.`,
       confirmText: "Excluir",
       variant: "danger",
     });
@@ -448,8 +448,8 @@ export function AdminModal({
 
   const handleDeleteTemplate = async (id: string, name?: string) => {
     const ok = await confirm({
-      title: "Excluir Modelo",
-      message: `Deseja realmente excluir o modelo de atividade "${name || "selecionado"}"?`,
+      title: "Excluir modelo?",
+      message: `O modelo “${name || "selecionado"}” sai da lista.`,
       confirmText: "Excluir",
       variant: "danger",
     });
@@ -462,10 +462,10 @@ export function AdminModal({
 
   const handleResetTemplates = async () => {
     const ok = await confirm({
-      title: "Restaurar Modelos",
-      message: "Deseja restaurar os modelos padrão do Ministério da Saúde?",
+      title: "Restaurar modelos?",
+      message: "A lista volta aos modelos padrão do Ministério da Saúde. Os modelos que você criou ou mudou saem.",
       confirmText: "Restaurar",
-      variant: "warning",
+      variant: "danger",
     });
     if (ok) {
       saveTemplates(DEFAULT_TEMPLATES);

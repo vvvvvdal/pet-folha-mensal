@@ -49,10 +49,29 @@ html[data-theme="dark"] .google-button:hover { background: #1f1f20; }
 .dashboard-shell .sync-reconnect { min-height: 44px; border-color: var(--danger); color: var(--danger); font-size: 14px; }
 .sync-retry { display: inline-grid; place-items: center; width: 32px; height: 32px; margin-right: -8px; border-radius: 999px; color: inherit; }
 .sync-retry:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.sync-phone-icon { display: none; }
 @media (max-width: 899px) {
-  .sync-status { max-width: 52vw; padding-inline: 12px; }
-  .sync-status-text { overflow: hidden; text-overflow: ellipsis; }
-  .sync-status[data-state="reauth"] .sync-status-text { display: none; }
+  /* Phones: one 44px round icon per state, like the green check when saved. The text stays for screen readers. */
+  .sync-status { position: relative; flex-shrink: 0; justify-content: center; width: 44px; height: 44px; padding: 0; gap: 0; }
+  .sync-status :is(.sync-status-text, .sync-reconnect-label) {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .sync-status .pet-spinner { display: none; }
+  .sync-status:is([data-state="syncing"], [data-state="pending"]) .sync-phone-icon { display: block; }
+  .sync-status:is([data-state="syncing"], [data-state="pending"])::after {
+    content: ""; position: absolute; inset: 2px; border: 2px solid transparent; border-top-color: currentColor; border-right-color: currentColor;
+    border-radius: 50%; animation: pet-spin 900ms linear infinite;
+  }
+  .sync-status .sync-retry { position: absolute; inset: 0; width: auto; height: auto; margin: 0; }
+  .sync-status .sync-retry > svg { display: none; }
+  .dashboard-shell .sync-status .sync-reconnect {
+    width: 44px; min-width: 0; padding: 0; justify-content: center; border-radius: 999px;
+    border-color: transparent; background: var(--warning-soft); color: var(--warning);
+  }
+  .sync-reconnect .sync-phone-icon { display: block; }
+}
+@media (max-width: 899px) and (prefers-reduced-motion: reduce) {
+  .sync-status:is([data-state="syncing"], [data-state="pending"])::after { animation: none; border-color: color-mix(in srgb, currentColor 35%, transparent); }
 }
 
 /* Conflito entre aparelhos */

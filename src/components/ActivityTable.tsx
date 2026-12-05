@@ -14,7 +14,7 @@ import {
 import { Pencil, Trash2, Send, Check, TriangleAlert, Paperclip, X, Eraser, type LucideIcon } from "lucide-react";
 import { formReportStatus, type FormReportState } from "@/lib/form-report";
 import { normalizeName } from "@/lib/storage";
-import { ConfirmModal } from "./ConfirmModal";
+import { useDialog } from "@/context/DialogContext";
 import { AttachmentSourceMenu, type AttachmentSource } from "./AttachmentSourceMenu";
 import { ProofChipSkeleton } from "./LoadingStates";
 import type { SummaryView } from "./StatsGrid";
@@ -131,7 +131,16 @@ export function ActivityTable({
   filter: filterProp,
   onFilterChange,
 }: ActivityTableProps) {
-  const [confirmClear, setConfirmClear] = useState(false);
+  const { confirm } = useDialog();
+  async function confirmClearMonth() {
+    const clear = await confirm({
+      title: "Limpar o mês?",
+      message: `As ${activities.length} atividades de ${monthLabel} saem da folha. Os outros meses continuam. Se quiser guardar, salve uma cópia antes.`,
+      confirmText: "Limpar mês",
+      variant: "danger",
+    });
+    if (clear) onClearMonth();
+  }
   const [ownFilter, setOwnFilter] = useState<Filter>("all");
   const filter = filterProp ?? ownFilter;
   const setFilter = (next: Filter) => { setOwnFilter(next); onFilterChange?.(next); };
@@ -364,24 +373,12 @@ export function ActivityTable({
           </div>
           <div className="records-total">
             <span>Total do mês <strong>{totalHours}h</strong></span>
-            <button type="button" className="text-button" data-tone="danger" onClick={() => setConfirmClear(true)}>
+            <button type="button" className="text-button" data-tone="danger" onClick={() => void confirmClearMonth()}>
               <Eraser size={16} aria-hidden="true" />Limpar mês
             </button>
           </div>
         </>
       )}
-      <ConfirmModal
-        isOpen={confirmClear}
-        onClose={() => setConfirmClear(false)}
-        onConfirm={() => {
-          onClearMonth();
-          setConfirmClear(false);
-        }}
-        title="Limpar atividades deste mês?"
-        message={`As ${activities.length} atividades de ${monthLabel} serão removidas. Os outros meses serão preservados. Salve uma cópia antes de continuar.`}
-        confirmLabel="Limpar mês"
-        isDestructive
-      />
     </section>
   );
 }

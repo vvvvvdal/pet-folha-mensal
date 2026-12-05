@@ -12,6 +12,7 @@ import {
 import { Plus, X } from "lucide-react";
 import { DateInput, TimeInput } from "./DateInput";
 import { Modal } from "./Modal";
+import { useDialog } from "@/context/DialogContext";
 import "./frequency-redesign.css";
 
 interface ActivityFormProps {
@@ -46,6 +47,7 @@ export function ActivityForm({
   const [templateId, setTemplateId] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [hasDraft, setHasDraft] = useState(false);
+  const { confirm } = useDialog();
   useEffect(() => {
     if (error) document.getElementById("activity-error")?.scrollIntoView({ block: "nearest" });
   }, [error]);
@@ -56,6 +58,34 @@ export function ActivityForm({
     setHasDraft(true);
     onDirtyChange?.(true);
     setError("");
+  }
+  function clearDraft() {
+    setDate(getDefaultActivityDate(monthKey));
+    setStart("");
+    setEnd("");
+    setModality("Síncrona virtual");
+    setDescription("");
+    setTemplateId("");
+    setError("");
+    setHasDraft(false);
+    onDirtyChange?.(false);
+  }
+  // Closing with something filled asks first, like discarding a draft in Mail or Calendar.
+  async function requestClose() {
+    if (!hasDraft) {
+      setDialogOpen(false);
+      return;
+    }
+    const discard = await confirm({
+      title: "Descartar atividade?",
+      message: "O que você preencheu será perdido.",
+      confirmText: "Descartar",
+      cancelText: "Continuar editando",
+      variant: "danger",
+    });
+    if (!discard) return;
+    clearDraft();
+    setDialogOpen(false);
   }
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -185,13 +215,13 @@ export function ActivityForm({
   return (
     <>
       {actionSlot && createPortal(
-        <button id="add-activity-trigger" type="button" className="primary-button" aria-label={hasDraft ? "Continuar atividade" : "Adicionar atividade"} onClick={() => setDialogOpen(true)}>
+        <button id="add-activity-trigger" type="button" className="primary-button" aria-label="Adicionar atividade" onClick={() => setDialogOpen(true)}>
           <Plus size={18} aria-hidden="true" />
-          <span>{hasDraft ? "Continuar" : "Adicionar"}<span className="add-activity-suffix"> atividade</span></span>
+          <span>Adicionar<span className="add-activity-suffix"> atividade</span></span>
         </button>,
         actionSlot,
       )}
-      <Modal isOpen={dialogOpen} onClose={() => setDialogOpen(false)} label="Adicionar atividade" variant="editor">
+      <Modal isOpen={dialogOpen} onClose={() => void requestClose()} label="Adicionar atividade" variant="editor">
         <section id="nova-atividade" className="new-activity-dialog">
           <form onSubmit={submit} className="editor-panel activity-entry">
             <header className="editor-head">
@@ -199,7 +229,7 @@ export function ActivityForm({
                 <h2 id="activity-form-title">Adicionar atividade</h2>
                 <p>Atividades de {monthKey.split("-").reverse().join("/")}</p>
               </div>
-              <button type="button" className="icon-button" onClick={() => setDialogOpen(false)} aria-label="Fechar atividade">
+              <button type="button" className="icon-button" onClick={() => void requestClose()} aria-label="Fechar atividade">
                 <X size={20} aria-hidden="true" />
               </button>
             </header>
@@ -217,7 +247,7 @@ export function ActivityForm({
               {errorMessage}
             </div>
             <footer className="editor-foot activity-editor-actions">
-              <button type="button" className="secondary-button" aria-label="Voltar à lista" onClick={() => setDialogOpen(false)}>Voltar</button>
+              <button type="button" className="secondary-button" aria-label="Voltar à lista" onClick={() => void requestClose()}>Voltar</button>
               <button type="submit" className="primary-button" aria-label="Adicionar atividade">Adicionar</button>
             </footer>
           </form>

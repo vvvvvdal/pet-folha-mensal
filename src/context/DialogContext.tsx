@@ -8,7 +8,8 @@ import React, {
   useCallback,
   useRef,
 } from "react";
-import { AlertTriangle, Info, CheckCircle2, Trash2, X } from "lucide-react";
+import { AlertTriangle, Info, CheckCircle2, Trash2 } from "lucide-react";
+import "./confirm-dialog.css";
 
 export type DialogVariant = "danger" | "warning" | "info" | "success";
 
@@ -53,7 +54,7 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
           setDialog({
             isOpen: true,
             type: "confirm",
-            title: isDelete ? "Confirmar Exclusão" : "Confirmação",
+            title: isDelete ? "Excluir?" : "Confirmar?",
             message: options,
             confirmText: isDelete ? "Excluir" : "Confirmar",
             cancelText: "Cancelar",
@@ -124,96 +125,35 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const renderIcon = () => {
-    switch (dialog.variant) {
-      case "danger":
-        return (
-          <div className="size-11 rounded-2xl bg-[#DE3831]/10 text-danger border border-[#DE3831]/20 flex items-center justify-center shrink-0">
-            <Trash2 className="size-5" />
-          </div>
-        );
-      case "warning":
-        return (
-          <div className="size-11 rounded-2xl bg-amber-500/10 text-warning border border-amber-500/20 flex items-center justify-center shrink-0">
-            <AlertTriangle className="size-5" />
-          </div>
-        );
-      case "success":
-        return (
-          <div className="size-11 rounded-2xl bg-accent/10 text-accent  border border-accent/20 flex items-center justify-center shrink-0">
-            <CheckCircle2 className="size-5" />
-          </div>
-        );
-      default:
-        return (
-          <div className="size-11 rounded-2xl bg-[#00A3E0]/10 text-info border border-info/20 flex items-center justify-center shrink-0">
-            <Info className="size-5" />
-          </div>
-        );
-    }
-  };
+  const Icon =
+    dialog.variant === "danger" ? Trash2 :
+    dialog.variant === "warning" ? AlertTriangle :
+    dialog.variant === "success" ? CheckCircle2 : Info;
 
   return (
     <DialogContext.Provider value={{ confirm, alert }}>
       {children}
 
       {dialog.isOpen && (
-        <Modal
-          isOpen={dialog.isOpen}
-          onClose={handleCancel}
-          label={dialog.title || "Confirmação"}
-        >
-          <div
-            className="w-full max-w-md rounded-3xl border border-line bg-surface p-6 shadow-[var(--page-shadow)] transition-all"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Header */}
-            <div className="flex items-start justify-between gap-3 mb-4">
-              <div className="flex items-center gap-3">
-                {renderIcon()}
-                <div>
-                  <h3 className="text-base sm:text-lg font-bold text-ink">
-                    {dialog.title}
-                  </h3>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={handleCancel}
-                className="icon-button dialog-close"
-                aria-label="Fechar"
-                title="Fechar"
-              >
-                <X size={18} aria-hidden="true" />
-              </button>
-            </div>
-
-            {/* Mensagem */}
-            <div className="text-xs sm:text-sm text-body leading-relaxed mb-6 whitespace-pre-line pl-1">
-              {dialog.message}
-            </div>
-
-            {/* Ações */}
-            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-line">
+        <Modal isOpen={dialog.isOpen} onClose={handleCancel} label={dialog.title || "Confirmação"}>
+          {/* One pattern for every confirmation: question as title, the action's verb on the main
+              button, and the safe choice first in the DOM so it gets the initial focus. */}
+          <div className="confirm-dialog" data-variant={dialog.variant} role="document">
+            <span className="confirm-dialog-icon" aria-hidden="true"><Icon size={22} /></span>
+            <h2>{dialog.title}</h2>
+            <p>{dialog.message}</p>
+            <div className="confirm-dialog-actions">
               {dialog.type === "confirm" && (
-                <button
-                  type="button"
-                  onClick={handleCancel}
-                  className="px-4 py-2.5 rounded-xl border border-line hover:border-line bg-canvas hover:bg-raised text-xs font-semibold text-body hover:text-ink cursor-pointer transition-colors"
-                >
+                <button type="button" className="secondary-button" onClick={handleCancel}>
                   {dialog.cancelText || "Cancelar"}
                 </button>
               )}
               <button
                 type="button"
+                className={dialog.variant === "danger" && dialog.type === "confirm" ? "primary-button danger-button" : "primary-button"}
                 onClick={handleConfirm}
-                className={`px-5 py-2.5 rounded-xl text-xs font-bold cursor-pointer transition-all flex items-center gap-1.5 text-white ${
-                  dialog.variant === "danger"
-                    ? "bg-[#DE3831] hover:bg-[#b82a24] shadow-[var(--page-shadow)]"
-                    : "bg-primary hover:bg-[var(--primary-hover)] shadow-[var(--page-shadow)]"
-                }`}
               >
-                <span>{dialog.confirmText || "Confirmar"}</span>
+                {dialog.confirmText || "Confirmar"}
               </button>
             </div>
           </div>

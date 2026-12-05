@@ -34,13 +34,25 @@ Use os tokens locais para superfícies, bordas e estados. Combine cor e texto pa
 
 Botões têm texto ou nome acessível, estado de foco visível e alvo de pelo menos 44 × 44 px, inclusive ações só com ícone. A ação principal tem destaque; ações secundárias e destrutivas conservam hierarquia distinta. Avisos descrevem o resultado conhecido e orientam o próximo passo, sem afirmar que o navegador concluiu um salvamento que não pode confirmar. Falhas preservam o preenchimento quando possível.
 
-`Modal` usa `dialog` nativo, nome acessível, contenção e retorno de foco e fechamento por Escape. Confirmações de ações destrutivas explicam o efeito. `Frame`, `FrameHeader` e `FramePanel` agrupam conteúdo; `SegmentedControl` usa grupo e botões com `aria-pressed`, em `src/components/ui/access-controls.tsx`. Reutilize os componentes e tokens existentes antes de criar variantes.
+`Modal` usa `dialog` nativo, nome acessível, contenção e retorno de foco e fechamento por Escape. Confirmações de ações destrutivas explicam o efeito.
+
+Toda confirmação usa `confirm()` de `DialogContext`, com a mesma regra:
+- **Título**: uma pergunta com o objeto ("Excluir atividade?", "Limpar o mês?").
+- **Mensagem**: o efeito em uma frase.
+- **Botão principal**: o verbo da ação (Excluir, Descartar, Limpar mês, Remover, Restaurar), nunca "Sim" ou "OK". Em vermelho quando destrói algo.
+- **Botão seguro**: "Cancelar", exceto em rascunho, onde vira "Continuar editando" ou "Continuar conferindo". Vem primeiro no DOM e recebe o foco.
+- **Layout**: no celular, os botões ficam empilhados em largura total, com a ação em cima.
+
+Fechar **Adicionar atividade** com algo preenchido (X, Voltar, Escape ou arrastar) pergunta "Descartar atividade?". Não há rascunho guardado depois de fechar. `Frame`, `FrameHeader` e `FramePanel` agrupam conteúdo; `SegmentedControl` usa grupo e botões com `aria-pressed`, em `src/components/ui/access-controls.tsx`. Reutilize os componentes e tokens existentes antes de criar variantes.
 
 ## Layout e interação
 
 - Em larguras pequenas, priorize a ordem de leitura e deixe conteúdo e ações quebrarem linha. A prévia da folha pode rolar dentro da própria região.
 - Em espaço amplo, agrupe campos relacionados na faixa **Nova atividade** acima da lista completa do mês. Data, chegada e saída pedem larguras menores que a descrição. No celular, o botão fixo abre a folha inferior e os registros seguem em cartões.
 - Use **Frequência**, **Folha** e **Comprovantes** no menu lateral (computador) e na barra inferior (celular). Mês, perfil e GAT dão contexto. Conta abre pelo avatar; o menu do perfil reúne identificação, meses, tema, ajuda e saída.
+- Na barra inferior, cada aba mostra ícone e nome. A aba ativa ganha uma pílula atrás do ícone. Apple HIG e NN/g pedem rótulo visível; o Material aceita só ícones apenas quando o significado é óbvio, e Folha e Comprovantes não são.
+- No celular, todo menu aberto por um botão do topo (Drive, Cópia, Novidades) desce logo abaixo do cabeçalho. Formulários e o menu do PDF, que nascem da parte de baixo da tela, sobem como folha inferior. Folhas de edição fecham ao arrastar o cabeçalho para baixo.
+- No topo do celular, o status do Drive é só um ícone redondo: ✓ verde salvo, nuvem azul com anel girando enviando, âmbar sem conexão ou com login vencido, vermelho em falha (tocar tenta de novo). O texto fica para leitores de tela e no `title`.
 - Mantenha o sino de **Novidades** na entrada e na aplicação. Use popover nativo ancorado ao sino, sem ×: sino alterna, clique fora e Escape fecham. Marcador de leitura compartilhado no navegador; novidades não vistas completas e histórico expansível.
 - Mantenha rótulos visíveis, erros próximos ao campo, ordem de teclado lógica e o preenchimento em caso de erro. Apresente o cálculo PET antes de incluir a atividade.
 - Em listas compactas, use a informação necessária para identificar cada item e deixe detalhes extensos quebrarem linha. A seleção múltipla oferece um resumo no item e a lista completa no diálogo.
