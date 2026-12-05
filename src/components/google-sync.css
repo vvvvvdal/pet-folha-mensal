@@ -49,7 +49,7 @@ html[data-theme="dark"] .google-button:hover { background: #1f1f20; }
 .dashboard-shell .sync-reconnect { min-height: 44px; border-color: var(--danger); color: var(--danger); font-size: 14px; }
 .sync-retry { display: inline-grid; place-items: center; width: 32px; height: 32px; margin-right: -8px; border-radius: 999px; color: inherit; }
 .sync-retry:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
-.sync-phone-icon { display: none; }
+.sync-phone-icon, .sync-phone-trigger { display: none; }
 @media (max-width: 899px) {
   /* Phones: one 44px round icon per state, like the green check when saved. The text stays for screen readers. */
   .sync-status { position: relative; flex-shrink: 0; justify-content: center; width: 44px; height: 44px; padding: 0; gap: 0; }
@@ -62,13 +62,28 @@ html[data-theme="dark"] .google-button:hover { background: #1f1f20; }
     content: ""; position: absolute; inset: 2px; border: 2px solid transparent; border-top-color: currentColor; border-right-color: currentColor;
     border-radius: 50%; animation: pet-spin 900ms linear infinite;
   }
-  .sync-status .sync-retry { position: absolute; inset: 0; width: auto; height: auto; margin: 0; }
-  .sync-status .sync-retry > svg { display: none; }
+  /* The whole round icon is a button: it opens the bubble with the full status (and "Tentar de novo" on failure). */
+  .sync-status .sync-retry { display: none; }
+  .sync-status .sync-phone-trigger { display: block; position: absolute; inset: 0; min-height: 0; border-radius: 999px; background: transparent; }
+  .sync-status .sync-phone-trigger:active { background: color-mix(in srgb, currentColor 14%, transparent); }
+  .sync-popover {
+    position: fixed; inset: var(--sync-top, 72px) var(--sync-right, 12px) auto auto; margin: 0;
+    display: none; max-width: min(320px, calc(100vw - 24px)); padding: 12px 14px;
+    border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--foreground);
+    box-shadow: 0 12px 36px rgb(0 0 0 / 18%);
+  }
+  .sync-popover:popover-open { display: grid; gap: 8px; }
+  .screen-only .sync-popover p { font-size: 15px; font-weight: 600; line-height: 1.4; }
+  .screen-only .sync-popover small { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+  .sync-popover .secondary-button { justify-content: center; min-height: 44px; }
   .dashboard-shell .sync-status .sync-reconnect {
     width: 44px; min-width: 0; padding: 0; justify-content: center; border-radius: 999px;
     border-color: transparent; background: var(--warning-soft); color: var(--warning);
   }
   .sync-reconnect .sync-phone-icon { display: block; }
+}
+@media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+  .sync-popover:popover-open { animation: top-menu-in 160ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 }
 @media (max-width: 899px) and (prefers-reduced-motion: reduce) {
   .sync-status:is([data-state="syncing"], [data-state="pending"])::after { animation: none; border-color: color-mix(in srgb, currentColor 35%, transparent); }

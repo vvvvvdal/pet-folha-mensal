@@ -70,12 +70,12 @@ html[data-theme="dark"] :is(.news-popover, .profile-popover, .backup-popover, .d
 @media print { .drive-popover { display: none !important; } }
 @media (min-width: 900px) {
   .dashboard-shell { --sidebar-width: 280px; grid-template-columns: var(--sidebar-width) minmax(0, 1fr); }
-  /* The sidebar runs the full height, beside the footer too, so it never scrolls away; the footer belongs to the content column. */
+  /* The sidebar runs the full height and never scrolls away with the content. */
   .dashboard-shell .app-sidebar { grid-row: 1 / -1; position: relative; height: auto; max-height: none; padding: 0; }
-  .dashboard-shell .sidebar-inner { position: sticky; top: 0; height: 100dvh; max-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px; padding: 32px 20px 20px; overflow-y: auto; overscroll-behavior: contain; }
+  .dashboard-shell .sidebar-inner { position: sticky; top: 0; height: 100dvh; max-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px; padding: 0 20px 20px; overflow-y: auto; overscroll-behavior: contain; }
+  /* The logo sits in the same 88px band as the top bar, so both read as one row. */
+  .dashboard-shell .sidebar-inner > .brand:first-child { display: flex; min-height: 88px; margin-bottom: -16px; }
   .dashboard-shell .sidebar-profile { position: sticky; bottom: 20px; background: var(--surface); }
-  .dashboard-shell > .site-footer { grid-column: 2; }
-  .dashboard-shell > .site-footer .footer-inner { max-width: none; padding-inline: 32px; }
   .dashboard-shell .profile-popover {
     left: var(--profile-left, 16px);
     right: auto;
@@ -96,7 +96,6 @@ html[data-theme="dark"] :is(.news-popover, .profile-popover, .backup-popover, .d
 @media (min-width: 900px) and (max-width: 1199px) {
   .dashboard-shell .sidebar-inner { padding-inline: 16px; }
   .dashboard-shell .app-topbar { padding-inline: 20px; }
-  .dashboard-shell > .site-footer .footer-inner { padding-inline: 24px; }
 }
 @media (min-width: 1200px) {
   .dashboard-shell { --sidebar-width: 304px; }
@@ -108,7 +107,7 @@ html[data-theme="dark"] :is(.news-popover, .profile-popover, .backup-popover, .d
 @media (max-width: 899px) {
   .app-top-actions .mobile-account-trigger {
     width: auto; min-height: 44px; padding: 4px 7px; gap: 5px;
-    align-items: center; border: 1px solid var(--border); border-radius: 12px;
+    align-items: center; border: 1px solid var(--control-border); border-radius: 12px;
     background: var(--surface); color: var(--foreground); font-weight: 600;
   }
   .mobile-account-trigger .avatar { width: 30px; height: 30px; font-size: 12px; }
@@ -151,26 +150,41 @@ html[data-theme="dark"] :is(.news-popover, .profile-popover, .backup-popover, .d
   to { opacity: 1; transform: none; }
 }
 
-/* Bottom navigation on phones: label always visible (Apple HIG, NN/g), active tab marked by a pill behind the icon. */
+/* Bottom navigation on phones: a floating capsule over the content, like current iOS and Android apps
+   (WhatsApp, Instagram). Labels stay visible (Apple HIG, NN/g); the active tab gets its own capsule. */
 @media (max-width: 899px) {
+  .dashboard-shell .mobile-tabbar {
+    --tabbar-gap: max(12px, env(safe-area-inset-bottom));
+    bottom: var(--tabbar-gap);
+    gap: 4px;
+    margin: 0 12px var(--tabbar-gap);
+    padding: 6px;
+    border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    box-shadow: 0 8px 28px rgb(0 0 0 / 16%), 0 1px 3px rgb(0 0 0 / 8%);
+  }
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .dashboard-shell .mobile-tabbar {
+      background: color-mix(in srgb, var(--surface) 72%, transparent);
+      -webkit-backdrop-filter: blur(20px) saturate(1.6);
+      backdrop-filter: blur(20px) saturate(1.6);
+    }
+  }
+  html[data-theme="dark"] .dashboard-shell .mobile-tabbar { box-shadow: 0 8px 28px rgb(0 0 0 / 45%); }
   .dashboard-shell .mobile-tabbar button {
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-    min-height: 56px; border-radius: 12px; color: var(--muted); font-size: 14px; font-weight: 500; line-height: 18px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-height: 56px; border-radius: 999px; color: var(--muted); font-size: 14px; font-weight: 500; line-height: 18px;
+    transition: background-color 150ms ease, color 150ms ease;
   }
-  .mobile-tabbar .tab-icon { position: relative; display: grid; place-items: center; width: 56px; height: 32px; }
-  .mobile-tabbar .tab-icon::before {
-    content: ""; position: absolute; inset: 0; border-radius: 999px; background: transparent;
-    transition: background-color 150ms ease;
-  }
-  .mobile-tabbar .tab-icon > svg { position: relative; }
-  .dashboard-shell .mobile-tabbar button[aria-pressed="true"] { color: var(--accent); font-weight: 600; }
-  .mobile-tabbar button[aria-pressed="true"] .tab-icon::before { background: var(--primary-soft); }
-  .mobile-tabbar button:not([aria-pressed="true"]):active .tab-icon::before { background: color-mix(in srgb, var(--foreground) 8%, transparent); }
+  .mobile-tabbar .tab-icon { display: grid; place-items: center; height: 26px; }
+  .dashboard-shell .mobile-tabbar button[aria-pressed="true"] { background: var(--primary-soft); color: var(--accent); font-weight: 600; }
+  .mobile-tabbar button:not([aria-pressed="true"]):active { background: color-mix(in srgb, var(--foreground) 8%, transparent); }
 }
 @media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
-  .mobile-tabbar button[aria-pressed="true"] .tab-icon::before { animation: tab-pill-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .dashboard-shell .mobile-tabbar button[aria-pressed="true"] { animation: tab-pill-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 }
-@keyframes tab-pill-in { from { transform: scaleX(0.5); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes tab-pill-in { from { background-color: transparent; transform: scale(0.92); } to { transform: none; } }
 
 /* Touch feedback on phones and tablets: no grey flash, no double-tap delay, a short press state. */
 @media (hover: none) {
@@ -199,4 +213,11 @@ html[data-theme="dark"] :is(.news-popover, .profile-popover, .backup-popover, .d
     content: ""; position: absolute; top: 8px; left: 50%; width: 36px; height: 4px; margin-left: -18px;
     border-radius: 999px; background: var(--border);
   }
+}
+
+/* Phones: the sticky top bar has no line; a soft shadow appears only once the page scrolls under it. */
+@media (max-width: 899px) {
+  .dashboard-shell .app-topbar { transition: box-shadow 150ms ease; }
+  .dashboard-shell[data-scrolled] .app-topbar { box-shadow: 0 1px 0 var(--border), 0 6px 16px rgb(0 0 0 / 6%); }
+  html[data-theme="dark"] .dashboard-shell[data-scrolled] .app-topbar { box-shadow: 0 1px 0 var(--border), 0 6px 16px rgb(0 0 0 / 30%); }
 }

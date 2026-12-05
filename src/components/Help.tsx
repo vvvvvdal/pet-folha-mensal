@@ -134,6 +134,21 @@ export function HelpModal({
           </button>
         </div>
         {isInstallGuide ? <HomeScreenGuide /> : <div className="help-panel-scroll"><FAQ google={google} /></div>}
+        {!isInstallGuide && (
+          // Inside the app there is no footer: project, legal pages and credits live here.
+          <footer className="help-about">
+            <nav aria-label="Sobre o PET Folha">
+              <a href="https://github.com/vvvvvdal/pet-folha-mensal" target="_blank" rel="noreferrer">Projeto</a>
+              <a href="/privacidade">Política de privacidade</a>
+              <a href="/termos">Termos e condições</a>
+            </nav>
+            <p>
+              © {new Date().getFullYear()} PET-Saúde Clima · <a href="https://www.linkedin.com/in/vvvvvdal/" target="_blank" rel="noreferrer">Felipe Vidal</a>
+              {" e "}
+              <a href="https://www.linkedin.com/in/robert-taveira/" target="_blank" rel="noreferrer">Robert Taveira</a>
+            </p>
+          </footer>
+        )}
       </div>
     </Modal>
   );

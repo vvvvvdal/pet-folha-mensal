@@ -1291,9 +1291,10 @@ test("tutorial de instalação na Conta e rodapé junto à barra móvel", async 
   await nav.getByRole("button", { name: "Folha" }).click();
   await expect(page.getByRole("heading", { name: "Folha", exact: true })).toBeVisible();
   await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
-  const footer = page.locator(".dashboard-shell > .site-footer");
-  const [footerBox, navBox] = await Promise.all([footer.boundingBox(), nav.boundingBox()]);
-  expect(Math.abs(footerBox!.y + footerBox!.height - navBox!.y)).toBeLessThanOrEqual(1);
+  // No footer inside the app: the content ends right above the floating bar, never behind it.
+  await expect(page.locator(".dashboard-shell .site-footer")).toHaveCount(0);
+  const [mainBox, navBox] = await Promise.all([page.locator(".workspace-main").boundingBox(), nav.boundingBox()]);
+  expect(mainBox!.y + mainBox!.height).toBeLessThanOrEqual(navBox!.y + 1);
   expect(navBox!.y + navBox!.height).toBeLessThanOrEqual(page.viewportSize()!.height + 1);
 
   await page.getByRole("button", { name: "Abrir Conta" }).click();
@@ -1326,9 +1327,30 @@ test("prévia amplia e volta ao ajuste, e Ajuda mantém o tamanho", async ({ pag
   await page.getByRole("group", { name: "Tipo de folha" }).getByRole("button", { name: "Modelo em branco" }).click();
   await expect(page.getByRole("button", { name: "PDF", exact: true })).toBeVisible();
 
-  await page.locator(".footer-utilities").getByRole("button", { name: "Ajuda", exact: true }).click();
+  // Help, feedback and the legal links moved from the footer to the profile menu (desktop) or Conta (phone).
+  async function openFromAccount(name: string) {
+    const avatar = page.getByRole("button", { name: "Abrir Conta" });
+    if (await avatar.isVisible()) {
+      await avatar.click();
+      await page.getByRole("button", { name, exact: true }).click();
+    } else {
+      await page.locator(".profile-trigger").click();
+      await page.getByRole("menuitem", { name, exact: true }).click();
+    }
+  }
+  await openFromAccount("Avaliar o PET Folha");
+  const feedback = page.getByRole("dialog", { name: "Avaliação e sugestões" });
+  await expect(feedback).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(feedback).toBeHidden();
+  const back = page.getByRole("button", { name: "Voltar", exact: true });
+  if (await back.isVisible()) await back.click();
+  await openFromAccount("Ajuda e suporte");
   const help = page.getByRole("dialog", { name: "Ajuda com sua folha" });
   await expect(help).toBeVisible();
+  const about = help.getByRole("navigation", { name: "Sobre o PET Folha" });
+  await expect(about.getByRole("link", { name: "Política de privacidade" })).toHaveAttribute("href", "/privacidade");
+  await expect(about.getByRole("link", { name: "Termos e condições" })).toHaveAttribute("href", "/termos");
   const before = (await help.boundingBox())!;
   await help.getByText("Como as horas são calculadas?", { exact: true }).click();
   await help.getByText("Como coloco o PET Folha na tela inicial?", { exact: true }).click();

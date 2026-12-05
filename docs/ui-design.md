@@ -50,9 +50,15 @@ Fechar **Adicionar atividade** com algo preenchido (X, Voltar, Escape ou arrasta
 - Em larguras pequenas, priorize a ordem de leitura e deixe conteúdo e ações quebrarem linha. A prévia da folha pode rolar dentro da própria região.
 - Em espaço amplo, agrupe campos relacionados na faixa **Nova atividade** acima da lista completa do mês. Data, chegada e saída pedem larguras menores que a descrição. No celular, o botão fixo abre a folha inferior e os registros seguem em cartões.
 - Use **Frequência**, **Folha** e **Comprovantes** no menu lateral (computador) e na barra inferior (celular). Mês, perfil e GAT dão contexto. Conta abre pelo avatar; o menu do perfil reúne identificação, meses, tema, ajuda e saída.
-- Na barra inferior, cada aba mostra ícone e nome. A aba ativa ganha uma pílula atrás do ícone. Apple HIG e NN/g pedem rótulo visível; o Material aceita só ícones apenas quando o significado é óbvio, e Folha e Comprovantes não são.
+- A barra inferior flutua sobre o conteúdo, como nos apps atuais (WhatsApp, Instagram): é uma cápsula afastada 12 px das bordas, com fundo translúcido desfocado e sombra. Cada aba mostra ícone e nome, e a aba ativa ganha uma cápsula própria. Apple HIG e NN/g pedem rótulo visível; o Material aceita só ícones apenas quando o significado é óbvio, e Folha e Comprovantes não são.
 - No celular, todo menu aberto por um botão do topo (Drive, Cópia, Novidades) desce logo abaixo do cabeçalho. Formulários e o menu do PDF, que nascem da parte de baixo da tela, sobem como folha inferior. Folhas de edição fecham ao arrastar o cabeçalho para baixo.
 - No topo do celular, o status do Drive é só um ícone redondo: ✓ verde salvo, nuvem azul com anel girando enviando, âmbar sem conexão ou com login vencido, vermelho em falha (tocar tenta de novo). O texto fica para leitores de tela e no `title`.
+- **Poucas linhas na moldura.** Só ficam a divisória vertical da barra lateral e a linha do perfil dentro dela. O topo tem a cor da página e não tem linha; no celular, como fica fixo, ganha uma sombra fina só quando o conteúdo rola por baixo. Separação entre blocos vem de espaço e de cartões; linhas só dentro de listas e tabelas.
+- **Sem rodapé depois do login** (como Linear, Notion, Gmail). A página inicial mantém o rodapé com Privacidade e Termos. Dentro do app:
+  - "Avaliar o PET Folha" fica no menu do perfil e na Conta;
+  - Projeto, Privacidade, Termos e créditos ficam na faixa "Sobre", no fim da Ajuda;
+  - Modelo em branco fica na aba Folha.
+- No celular, o ícone de status do Drive é um botão. Tocar abre um balão com o mesmo texto do computador ("Salvo no Drive · há 20 h") e, se falhou, "Tentar de novo". É o padrão da nuvem do Google Docs.
 - Mantenha o sino de **Novidades** na entrada e na aplicação. Use popover nativo ancorado ao sino, sem ×: sino alterna, clique fora e Escape fecham. Marcador de leitura compartilhado no navegador; novidades não vistas completas e histórico expansível.
 - Mantenha rótulos visíveis, erros próximos ao campo, ordem de teclado lógica e o preenchimento em caso de erro. Apresente o cálculo PET antes de incluir a atividade.
 - Em listas compactas, use a informação necessária para identificar cada item e deixe detalhes extensos quebrarem linha. A seleção múltipla oferece um resumo no item e a lista completa no diálogo.

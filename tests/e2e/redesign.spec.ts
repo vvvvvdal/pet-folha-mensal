@@ -267,7 +267,12 @@ test("janelas usam largura coerente e cabem na tela", async ({ page }) => {
   expect(profileBox!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   if (page.viewportSize()!.width >= 900) expect(profileBox!.width).toBeCloseTo(720, 0);
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Avaliar", exact: true }).click();
+  // No footer inside the app: "Avaliar o PET Folha" lives in Conta (phone) and in the profile menu (desktop).
+  if (await avatar.isVisible()) await page.getByRole("button", { name: "Avaliar o PET Folha", exact: true }).click();
+  else {
+    await page.locator(".profile-trigger").click();
+    await page.getByRole("menuitem", { name: "Avaliar o PET Folha" }).click();
+  }
   const feedback = page.getByRole("dialog", { name: "Avaliação e sugestões" });
   await expect(feedback).toBeVisible();
   const feedbackBox = await feedback.boundingBox();
@@ -314,7 +319,7 @@ test("fechar atividade preenchida pergunta antes de descartar", async ({ page })
   await expect(confirmation).toHaveCount(0);
 });
 
-test("navegação e menus cabem na tela e o perfil acompanha o rodapé", async ({ page }, testInfo) => {
+test("navegação e menus cabem na tela e a barra lateral fica parada", async ({ page }, testInfo) => {
   await seedProfile(page);
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Frequência", exact: true })).toBeVisible();
@@ -322,15 +327,17 @@ test("navegação e menus cabem na tela e o perfil acompanha o rodapé", async (
     for (const width of [1000, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       const sidebar = page.locator(".app-sidebar");
-      const footer = page.locator(".dashboard-shell > .site-footer");
       const profile = page.locator(".profile-trigger");
-      await footer.scrollIntoViewIfNeeded();
+      await expect(page.locator(".dashboard-shell .site-footer")).toHaveCount(0);
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+      // The top bar has no line and the logo shares its 88px band.
+      await expect(page.locator(".app-topbar")).toHaveCSS("border-bottom-width", "0px");
+      const brand = await page.locator(".sidebar-inner > .brand > :first-child").boundingBox();
+      const topbar = await page.locator(".app-topbar").boundingBox();
+      expect(Math.abs((brand!.y + brand!.height / 2) - (topbar!.y + topbar!.height / 2))).toBeLessThanOrEqual(2);
+      await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
       const sidebarBox = await sidebar.boundingBox();
-      const footerBox = await footer.boundingBox();
       expect(sidebarBox!.width).toBe(width === 1440 ? 304 : 280);
-      // The sidebar runs the full height and stays put; the footer belongs to the content column.
-      expect(footerBox!.x).toBe(sidebarBox!.width);
-      expect(footerBox!.width).toBe(width - sidebarBox!.width);
       const inner = await page.locator(".sidebar-inner").boundingBox();
       expect(Math.abs(inner!.y)).toBeLessThanOrEqual(1);
       expect(Math.abs(inner!.height - 900)).toBeLessThanOrEqual(1);
@@ -341,7 +348,8 @@ test("navegação e menus cabem na tela e o perfil acompanha o rodapé", async (
       expect(menuBox!.x).toBeCloseTo(triggerBox!.x, 0);
       expect(menuBox!.width).toBeCloseTo(triggerBox!.width, 0);
       expect(menuBox!.y + menuBox!.height).toBeLessThanOrEqual(triggerBox!.y);
-      expect(menuBox!.height).toBeLessThanOrEqual(270);
+      // Five actions plus the theme switch; still fits between the tabs and the profile at 900px tall.
+      expect(menuBox!.height).toBeLessThanOrEqual(320);
       await expect(menu.getByRole("menuitem", { name: "Meu perfil" })).toBeFocused();
       await page.keyboard.press("Escape");
       await expect(profile).toBeFocused();
@@ -358,6 +366,13 @@ test("navegação e menus cabem na tela e o perfil acompanha o rodapé", async (
     await expect(page.locator("#profile-menu")).toBeHidden();
   } else {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+    // The sticky top bar only gets a shadow once content scrolls under it.
+    const shell = page.locator(".dashboard-shell");
+    await expect(shell).not.toHaveAttribute("data-scrolled");
+    await page.evaluate(() => window.scrollTo({ top: 200, behavior: "instant" }));
+    await expect(shell).toHaveAttribute("data-scrolled", "");
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await expect(shell).not.toHaveAttribute("data-scrolled");
   }
 });
 

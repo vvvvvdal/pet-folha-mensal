@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { CloudAlert, CloudCheck, CloudOff, CloudUpload, RefreshCw } from "lucide-react";
 import type { DriveSync } from "@/lib/use-drive-sync";
 import { GOOGLE_LOGIN_URL } from "@/lib/google-session";
@@ -53,15 +53,50 @@ export function SyncStatus({ sync }: { sync: Pick<DriveSync, "status" | "pending
     idle: { icon: <CloudCheck size={18} aria-hidden="true" />, text: lastSynced ? `Salvo no Drive · ${relative(lastSynced, now)}` : "Google Drive conectado" },
   };
   const { icon, text } = labels[status] ?? labels.idle;
+  const detail = status === "error" && sync.error ? `${text}: ${sync.error}` : text;
+  // Only the text is the live region, so the phone bubble (same text) is not announced twice.
   return (
-    <span className="sync-status" data-state={status} role="status" title={status === "error" && sync.error ? `${text}: ${sync.error}` : text}>
+    <span className="sync-status" data-state={status} title={detail}>
       {icon}
-      <span className="sync-status-text">{text}</span>
+      <span className="sync-status-text" role="status">{text}</span>
       {status === "error" && (
         <button type="button" className="sync-retry" aria-label="Falha ao enviar. Tentar de novo" onClick={() => void sync.flush()}>
           <RefreshCw size={16} aria-hidden="true" />
         </button>
       )}
+      <SyncDetails text={text} error={status === "error" ? sync.error : undefined} onRetry={status === "error" ? () => void sync.flush() : undefined} />
     </span>
+  );
+}
+
+/** Phones show only the icon; tapping it opens a small bubble with the same text as the desktop pill (like the cloud in Google Docs). */
+function SyncDetails({ text, error, onRetry }: { text: string; error?: string; onRetry?: () => void }) {
+  const id = useId();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  function place() {
+    const trigger = triggerRef.current;
+    const panel = panelRef.current;
+    if (!trigger || !panel) return;
+    const rect = trigger.getBoundingClientRect();
+    panel.style.setProperty("--sync-top", `${rect.bottom + 8}px`);
+    panel.style.setProperty("--sync-right", `${Math.max(12, window.innerWidth - rect.right)}px`);
+  }
+  return (
+    <>
+      <button ref={triggerRef} type="button" className="sync-phone-trigger" popoverTarget={id} aria-expanded={open} aria-controls={id} aria-label={`${text}. Ver detalhes`} />
+      <div ref={panelRef} id={id} popover="auto" className="sync-popover" role="dialog" aria-label="Cópia no Drive"
+        onBeforeToggle={(event) => { if (event.newState === "open") place(); }}
+        onToggle={(event) => setOpen(event.newState === "open")}>
+        <p>{text}</p>
+        {error && <small>{error}</small>}
+        {onRetry && (
+          <button type="button" className="secondary-button" onClick={() => { panelRef.current?.hidePopover(); onRetry(); }}>
+            <RefreshCw size={16} aria-hidden="true" />Tentar de novo
+          </button>
+        )}
+      </div>
+    </>
   );
 }

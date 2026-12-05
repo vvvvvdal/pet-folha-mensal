@@ -80,7 +80,6 @@ import { MonthlyAttachments } from "@/components/MonthlyAttachments";
 import { LandingPage } from "@/components/LandingPage";
 import { ExitModal } from "@/components/ExitModal";
 import { FeedbackModal } from "@/components/FeedbackModal";
-import { SiteFooter } from "@/components/SiteFooter";
 import { HelpModal } from "@/components/Help";
 import {
   Calendar,
@@ -103,6 +102,16 @@ import { driveFolderUrl, forgetAccountState, markMonthDirty, saveSheetPdf } from
 import { useDriveSync } from "@/lib/use-drive-sync";
 import { createMonthBackup, removeMonthAttachments } from "@/lib/month-backup";
 import { removeProfileFromDevice } from "@/lib/storage";
+
+// Phones: the top bar only shows its shadow once content scrolls under it (no re-render per scroll).
+// A callback ref runs when the shell actually mounts, which can be after the profile loads.
+function watchShellScroll(shell: HTMLDivElement | null) {
+  if (!shell) return;
+  const update = () => shell.toggleAttribute("data-scrolled", window.scrollY > 4);
+  update();
+  window.addEventListener("scroll", update, { passive: true });
+  return () => window.removeEventListener("scroll", update);
+}
 
 export default function Home() {
   const { alert, confirm } = useDialog();
@@ -1177,7 +1186,7 @@ export default function Home() {
 
   return (
     <>
-      <div className="screen-only dashboard-shell">
+      <div ref={watchShellScroll} className="screen-only dashboard-shell">
         {/* Header Superior Fixo com Blur */}
         <Navbar
           user={activeUser}
@@ -1248,7 +1257,7 @@ export default function Home() {
           </div>
 
           {activeTab === "dashboard" && <StatsGrid totalHours={totalHours} activitiesCount={activities.length} targetHours={32} activities={activities} monthKey={monthKey} formsPending={formsPending} view={summaryView} onViewChange={setSummaryView} />}
-          {activeTab === "account" && <AccountScreen user={activeUser} googlePicture={googlePicture} googleEmail={syncUser ? google?.email : undefined} onBack={() => void changeTab(accountReturnTab.current, true)} onProfile={() => setIsProfileModalOpen(true)} onHelp={() => setHelpTopic("general")} onInstall={() => setHelpTopic("install")} onAdmin={() => setIsAdminModalOpen(true)} onExit={openConclusion} onRestore={() => document.querySelector<HTMLInputElement>('input[aria-label="Restaurar cópia de segurança"]')?.click()} onDownload={syncUser ? () => void handleExportBackup() : undefined} onOpenDrive={syncUser && syncSub ? () => window.open(driveFolderUrl(syncSub), "_blank", "noopener") : undefined} />}
+          {activeTab === "account" && <AccountScreen user={activeUser} googlePicture={googlePicture} googleEmail={syncUser ? google?.email : undefined} onBack={() => void changeTab(accountReturnTab.current, true)} onProfile={() => setIsProfileModalOpen(true)} onHelp={() => setHelpTopic("general")} onInstall={() => setHelpTopic("install")} onAdmin={() => setIsAdminModalOpen(true)} onFeedback={() => setIsFeedbackModalOpen(true)} onExit={openConclusion} onRestore={() => document.querySelector<HTMLInputElement>('input[aria-label="Restaurar cópia de segurança"]')?.click()} onDownload={syncUser ? () => void handleExportBackup() : undefined} onOpenDrive={syncUser && syncSub ? () => window.open(driveFolderUrl(syncSub), "_blank", "noopener") : undefined} />}
           {sheetsOpen && (
             <SavedSheets
               profileId={activeUser.id}
@@ -1612,17 +1621,6 @@ export default function Home() {
 
         </main>
 
-        <SiteFooter
-          compact
-          onBlankSheet={async () => {
-            if (!(await confirmDraft())) return;
-            setShowBlankTemplate(true);
-            setActiveTab("official");
-            window.scrollTo({ top: 0, behavior: "instant" });
-          }}
-          onHelp={() => setHelpTopic("general")}
-          onFeedback={() => setIsFeedbackModalOpen(true)}
-        />
         <MobileNavigation activeTab={activeTab} onTabChange={(tab) => void changeTab(tab)} />
         <HelpModal google={Boolean(syncUser)} topic={helpTopic ?? undefined} isOpen={helpTopic !== null} onClose={() => setHelpTopic(null)} />
       </div>
