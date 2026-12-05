@@ -493,7 +493,9 @@ test("temas, larguras, controles e retorno de foco", async ({
               (element) =>
                 element.getBoundingClientRect().width &&
                 element.getBoundingClientRect().height &&
-                !element.closest(".official-sheet"),
+                !element.closest(".official-sheet") &&
+                // Bottom tab labels use 12px like Material 3 and WhatsApp (agreed exception).
+                !element.closest(".mobile-tabbar"),
             )
             .filter(
               (element) => parseFloat(getComputedStyle(element).fontSize) < 14,

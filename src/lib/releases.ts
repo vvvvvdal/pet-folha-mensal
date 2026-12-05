@@ -8,7 +8,7 @@ export const RELEASES = [
       "Ao fechar Adicionar atividade com algo preenchido, o app pergunta se você quer descartar. “Continuar editando” volta ao formulário.",
       "Todas as confirmações seguem o mesmo padrão: uma pergunta, o efeito em uma frase e o botão com o nome da ação, como Excluir ou Limpar mês.",
       "No topo do celular, o envio ao Drive aparece só como uma nuvem azul girando, sem texto em cima da logo. Drive, Cópia e Novidades abrem logo abaixo do topo.",
-      "A barra inferior agora flutua sobre a tela, como nos apps de hoje, e destaca a aba ativa. As janelas que sobem de baixo fecham ao arrastar o topo para baixo.",
+      "A barra inferior agora flutua sobre a tela, como nos apps de hoje, mais baixa e com nomes menores, e destaca a aba ativa. As janelas que sobem de baixo fecham ao arrastar o topo para baixo.",
       "No computador, o menu Meu perfil abre acima da linha da barra lateral.",
       "Menos linhas na tela: o topo não tem mais linha e o rodapé saiu de dentro do app. Avaliar fica no menu do perfil e na Conta; Privacidade, Termos e Projeto ficam no fim da Ajuda.",
       "No celular, tocar no ícone do Drive mostra quando foi a última cópia, como “Salvo no Drive · há 20 h”.",

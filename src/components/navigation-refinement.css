@@ -151,14 +151,15 @@ html[data-theme="dark"] :is(.news-popover, .profile-popover, .backup-popover, .d
 }
 
 /* Bottom navigation on phones: a floating capsule over the content, like current iOS and Android apps
-   (WhatsApp, Instagram). Labels stay visible (Apple HIG, NN/g); the active tab gets its own capsule. */
+   (WhatsApp, Instagram). Labels stay visible (Apple HIG, NN/g); the active tab gets its own capsule.
+   Labels use 12px like Material 3 and WhatsApp: the one agreed exception to the 14px minimum. */
 @media (max-width: 899px) {
   .dashboard-shell .mobile-tabbar {
     --tabbar-gap: max(12px, env(safe-area-inset-bottom));
     bottom: var(--tabbar-gap);
     gap: 4px;
     margin: 0 12px var(--tabbar-gap);
-    padding: 6px;
+    padding: 4px;
     border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
     border-radius: 999px;
     background: color-mix(in srgb, var(--surface) 92%, transparent);
@@ -174,10 +175,10 @@ html[data-theme="dark"] :is(.news-popover, .profile-popover, .backup-popover, .d
   html[data-theme="dark"] .dashboard-shell .mobile-tabbar { box-shadow: 0 8px 28px rgb(0 0 0 / 45%); }
   .dashboard-shell .mobile-tabbar button {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-    min-height: 56px; border-radius: 999px; color: var(--muted); font-size: 14px; font-weight: 500; line-height: 18px;
+    min-height: 48px; border-radius: 999px; color: var(--muted); font-size: 12px; font-weight: 500; line-height: 16px;
     transition: background-color 150ms ease, color 150ms ease;
   }
-  .mobile-tabbar .tab-icon { display: grid; place-items: center; height: 26px; }
+  .mobile-tabbar .tab-icon { display: grid; place-items: center; height: 24px; }
   .dashboard-shell .mobile-tabbar button[aria-pressed="true"] { background: var(--primary-soft); color: var(--accent); font-weight: 600; }
   .mobile-tabbar button:not([aria-pressed="true"]):active { background: color-mix(in srgb, var(--foreground) 8%, transparent); }
 }

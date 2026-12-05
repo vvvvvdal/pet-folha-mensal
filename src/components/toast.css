@@ -48,6 +48,6 @@
 @media (max-width: 899px) {
   .toast-viewport { inset: auto 12px calc(12px + env(safe-area-inset-bottom)) 12px; width: auto; }
   .toast-viewport ol { justify-items: stretch; }
-  body:has(.mobile-tabbar) .toast-viewport { bottom: calc(96px + env(safe-area-inset-bottom)); }
+  body:has(.mobile-tabbar) .toast-viewport { bottom: calc(84px + env(safe-area-inset-bottom)); }
 }
 @media print { .toast-viewport { display: none !important; } }
