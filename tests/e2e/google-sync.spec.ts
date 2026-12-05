@@ -323,6 +323,23 @@ test("os atalhos do Drive ficam no topo, no desktop e no celular", async ({ page
     expect(box && box.x >= 0 && box.x + box.width <= page.viewportSize()!.width).toBe(true);
     await page.keyboard.press("Escape");
     await expect(menu).toBeHidden();
+    // The sync icon opens a small bubble under it, fully on screen and in place (no slide in).
+    const icon = toolbar.locator(".sync-phone-trigger");
+    await expect(icon).toBeVisible();
+    await icon.click();
+    const bubble = page.getByRole("dialog", { name: "Cópia no Drive" });
+    await expect(bubble).toBeVisible();
+    await expect(bubble).toContainText("Drive");
+    await page.waitForTimeout(400);
+    const width = page.viewportSize()!.width;
+    const iconBox = (await icon.boundingBox())!;
+    const bubbleBox = (await bubble.boundingBox())!;
+    expect(bubbleBox.x).toBeGreaterThanOrEqual(12 - 0.5);
+    expect(bubbleBox.x + bubbleBox.width).toBeLessThanOrEqual(width - 12 + 0.5);
+    expect(bubbleBox.y).toBeGreaterThanOrEqual(iconBox.y + iconBox.height);
+    expect(bubbleBox.y).toBeLessThanOrEqual(iconBox.y + iconBox.height + 16);
+    await page.keyboard.press("Escape");
+    await expect(bubble).toBeHidden();
     await toolbar.getByRole("button", { name: "Abrir Conta" }).click();
     await expect(page.getByRole("button", { name: "Abrir no Google Drive" })).toBeVisible();
   }

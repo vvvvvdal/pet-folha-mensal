@@ -79,9 +79,13 @@ function SyncDetails({ text, error, onRetry }: { text: string; error?: string; o
     const trigger = triggerRef.current;
     const panel = panelRef.current;
     if (!trigger || !panel) return;
+    // Right edge under the icon when it fits; otherwise slide left/right to stay 12px inside the screen.
     const rect = trigger.getBoundingClientRect();
+    const width = Math.min(280, window.innerWidth - 24);
+    const left = Math.min(Math.max(12, rect.right - width), window.innerWidth - width - 12);
     panel.style.setProperty("--sync-top", `${rect.bottom + 8}px`);
-    panel.style.setProperty("--sync-right", `${Math.max(12, window.innerWidth - rect.right)}px`);
+    panel.style.setProperty("--sync-left", `${left}px`);
+    panel.style.setProperty("--sync-width", `${width}px`);
   }
   return (
     <>

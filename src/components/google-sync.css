@@ -67,8 +67,9 @@ html[data-theme="dark"] .google-button:hover { background: #1f1f20; }
   .sync-status .sync-phone-trigger { display: block; position: absolute; inset: 0; min-height: 0; border-radius: 999px; background: transparent; }
   .sync-status .sync-phone-trigger:active { background: color-mix(in srgb, currentColor 14%, transparent); }
   .sync-popover {
-    position: fixed; inset: var(--sync-top, 72px) var(--sync-right, 12px) auto auto; margin: 0;
-    display: none; max-width: min(320px, calc(100vw - 24px)); padding: 12px 14px;
+    /* Fixed width so the script can keep the whole bubble on screen under the icon. */
+    position: fixed; inset: var(--sync-top, 72px) auto auto var(--sync-left, 12px); margin: 0;
+    display: none; width: var(--sync-width, min(280px, calc(100vw - 24px))); max-width: none; padding: 12px 14px;
     border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--foreground);
     box-shadow: 0 12px 36px rgb(0 0 0 / 18%);
   }
