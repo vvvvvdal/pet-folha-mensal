@@ -297,7 +297,7 @@ export function LandingPage(props: LandingPageProps) {
         <section id="arquivos" className="entry-files" aria-labelledby="files-title">
           <div className="entry-section-heading"><p className="section-kicker">O que guardar</p><h2 id="files-title">Dois arquivos, cada um com sua função.</h2><p>{google ? "A folha sincroniza no Google Drive. Guarde o PDF para assinatura e baixe uma cópia .json quando precisar." : "Ao terminar o mês, guarde os dois. Não há sincronização entre aparelhos: a cópia é o que permite continuar em outro lugar."}</p></div>
           <div className="entry-file-cards">
-            <article><span>.pdf</span><h3>Folha para assinar</h3><p>É o documento que você imprime ou assina e envia. Ele não traz os registros de volta para edição.</p></article>
+            <article><span>.pdf</span><h3>Folha para assinar</h3><p>É o documento que você assina e envia. Ele não traz os registros de volta para edição.</p></article>
             <article><span>.json</span><h3>{google ? "Cópia manual" : "Cópia para continuar"}</h3><p>Guarda sua identificação, atividades, comprovantes e relatórios. {google ? "Depois de entrar, acesse a Conta para baixar ou importar uma cópia." : "Use Restaurar cópia para abrir em outro aparelho."}</p></article>
           </div>
         </section>

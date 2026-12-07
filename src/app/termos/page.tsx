@@ -27,14 +27,14 @@ export default function TermsPage() {
         <h2>O que o app faz e o que não faz</h2>
         <ul>
           <li>Calcula as horas pela regra do programa: cada hora iniciada conta como hora cheia.</li>
-          <li>Monta a folha no modelo do Ministério da Saúde para você baixar, imprimir e assinar.</li>
+          <li>Monta a folha no modelo do Ministério da Saúde para você baixar e assinar.</li>
           <li>Prepara o link do Google Forms de cada atividade. O envio acontece no Google, feito por você.</li>
           <li>Não substitui as orientações da coordenação nem o processo de entrega definido pelo seu GAT.</li>
         </ul>
 
         <h2>Sua responsabilidade</h2>
         <ul>
-          <li>Conferir datas, horários, descrições e comprovantes antes de imprimir ou enviar.</li>
+          <li>Conferir datas, horários, descrições e comprovantes antes de assinar e enviar.</li>
           <li>Assinar a folha e entregá-la no prazo, pelo caminho que o seu GAT definir.</li>
           <li>Registrar somente atividades que você realizou.</li>
         </ul>

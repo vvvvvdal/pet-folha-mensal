@@ -51,8 +51,8 @@ const commonQuestions = [
     "Em “Atividades do mês”, escolha “Forms” e confira os dados. Abra o formulário e envie pelo Google. Depois volte e marque “Já enviei”. Se editar a atividade, confira o envio novamente.",
   ],
   [
-    "Como imprimo e assino?",
-    "Em “Comprovantes”, escolha os arquivos, confira as prévias e selecione as atividades de cada um. Um arquivo pode comprovar várias atividades. Depois, escolha “Salvar comprovantes”. Em “Folha”, confira e imprima em A4 horizontal. Os comprovantes aparecem depois da folha. Arquivos sem atividade ficam no final.",
+    "Como gero e assino a folha?",
+    "Em “Comprovantes”, escolha os arquivos, confira as prévias e selecione as atividades de cada um. Um arquivo pode comprovar várias atividades. Depois, escolha “Salvar comprovantes”. Em “Folha”, confira e baixe o PDF. Os comprovantes aparecem depois da folha, e arquivos sem atividade ficam no final. Assine o PDF de forma digital e entregue pelo caminho que o seu GAT definir.",
   ],
 ];
 

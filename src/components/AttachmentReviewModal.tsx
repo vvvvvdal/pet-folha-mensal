@@ -64,7 +64,7 @@ export function PdfCoverOption({
         <small>
           {item.firstPageOnly
             ? `Usa 1 página em vez de ${item.pages} na folha para assinatura.`
-            : `Este PDF tem ${item.pages} páginas. Marque para imprimir apenas a 1ª página e economizar ${item.pages - 1} ${item.pages - 1 === 1 ? "página" : "páginas"}.`}
+            : `Este PDF tem ${item.pages} páginas. Marque para incluir só a 1ª página e economizar ${item.pages - 1} ${item.pages - 1 === 1 ? "página" : "páginas"}.`}
         </small>
       </span>
     </label>

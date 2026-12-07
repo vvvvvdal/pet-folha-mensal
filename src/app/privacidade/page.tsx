@@ -16,10 +16,10 @@ export default function PrivacyPage() {
       <article>
         <p className="privacy-back"><Link href="/"><ArrowLeft size={18} aria-hidden="true" />Voltar ao PET Folha</Link></p>
         <h1>Política de privacidade</h1>
-        <p className="privacy-updated">Atualizada em 26 de novembro de 2026.</p>
+        <p className="privacy-updated">Atualizada em 6 de dezembro de 2026.</p>
 
         <p>
-          O PET Folha ajuda participantes do PET-Saúde Clima UFG a registrar atividades, anexar comprovantes e imprimir a
+          O PET Folha ajuda participantes do PET-Saúde Clima UFG a registrar atividades, anexar comprovantes e gerar em PDF a
           folha de frequência mensal. Esta página explica quais dados o app usa, onde eles ficam e como apagá-los.
         </p>
 
