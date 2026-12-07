@@ -332,11 +332,11 @@ export function ActivityTable({
               <thead>
                 <tr>
                   <th>Data</th>
-                  <th>Atividade</th>
+                  <th className="record-activity">Atividade</th>
                   <th className="record-hours">Horas</th>
-                  {showProofs && <th>Comprovante</th>}
-                  <th>Forms</th>
-                  <th><span className="sr-only">Ações</span></th>
+                  {showProofs && <th className="record-fit">Comprovante</th>}
+                  <th className="record-fit">Forms</th>
+                  <th className="record-fit"><span className="sr-only">Ações</span></th>
                 </tr>
               </thead>
               {groups.map((group) => (
@@ -355,16 +355,16 @@ export function ActivityTable({
                           <span className="sr-only">{formatDateBR(activity.date)}</span>
                         </time>
                       </td>
-                      <td>
+                      <td className="record-activity">
                         <strong>{cleanActivityDescription(activity.description)}</strong>
                         <small>{activity.start} às {activity.end} · {activity.modality}</small>
                       </td>
                       <td className="record-hours">{activity.hours}h</td>
                       {showProofs && (
-                        <td>{proofCounts ? <ProofChip activity={activity} count={proofCounts[activity.id] ?? 0} onOpen={onOpenProofs} onQuickAttach={onQuickAttach} disabled={attachDisabled} /> : <ProofChipSkeleton />}</td>
+                        <td className="record-fit">{proofCounts ? <ProofChip activity={activity} count={proofCounts[activity.id] ?? 0} onOpen={onOpenProofs} onQuickAttach={onQuickAttach} disabled={attachDisabled} /> : <ProofChipSkeleton />}</td>
                       )}
-                      <td>{formsCell(activity)}</td>
-                      <td>{editButtons(activity)}</td>
+                      <td className="record-fit">{formsCell(activity)}</td>
+                      <td className="record-fit">{editButtons(activity)}</td>
                     </tr>
                   ))}
                 </tbody>

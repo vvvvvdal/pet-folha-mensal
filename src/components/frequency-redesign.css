@@ -53,6 +53,9 @@
 .dashboard-shell .records-v2 .record-date small { margin-top: 2px; font-size: 14px; color: var(--muted); }
 .dashboard-shell .records-v2 .records-table td.record-hours { width: 56px; font-size: 18px; text-align: right; }
 .dashboard-shell .records-v2 .records-table th.record-hours { text-align: right; }
+/* The activity column takes the spare width, so Horas, Comprovante, Forms and the actions sit together on the right. */
+.dashboard-shell .records-v2 .records-table .record-activity { width: 100%; }
+.dashboard-shell .records-v2 .records-table .record-fit { width: 1%; white-space: nowrap; }
 .records-v2 .records-table tbody tr:not(.week-row):hover { background: color-mix(in srgb, var(--surface-raised) 55%, transparent); }
 .dashboard-shell .records-v2 .records-table .week-row th { position: static; padding: 0; background: var(--background); color: var(--body); }
 .records-v2 .week-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 10px 24px; }
