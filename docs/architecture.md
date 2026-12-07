@@ -128,7 +128,8 @@ export interface GATInfo {
 2. **Sessão do painel**: O endpoint `/api/admin/session` valida o PIN no servidor, compara hashes em tempo constante, restringe requisições mutáveis à mesma origem e mantém a sessão em cookie assinado e `HttpOnly`. Parâmetros de URL não concedem acesso.
 3. **Limite de confiança**: O painel altera somente o `localStorage` do navegador. A sessão reduz acesso casual à interface, mas não impede o proprietário do navegador de editar dados, scripts, backups ou folhas. Autoridade institucional real exige persistência, autenticação e autorização server-side sobre cada mutação.
 4. **Zero Rastreamento Invasivo**: A telemetria de uso é fornecida pelo `@vercel/analytics`, que opera de maneira puramente estatística sem uso de cookies e sem coleta de IP ou dados identificáveis.
-5. **Contenção de Viewport**: A interface implementa proteção estrita contra overflow horizontal (`overflow-x: hidden; max-width: 100vw;`) e dimensões fluidas, garantindo que navegadores móveis (Safari iOS e Chrome Android) mantenham a escala correta `1:1`.
+5. **Vídeos do YouTube**: os tutoriais da Ajuda carregam o player só depois do toque, em `youtube-nocookie.com` (privacidade aprimorada). As miniaturas são locais (`public/images/tutoriais/`), então nenhuma requisição ao YouTube sai antes disso. A Política de privacidade explica.
+6. **Contenção de Viewport**: A interface implementa proteção estrita contra overflow horizontal (`overflow-x: hidden; max-width: 100vw;`) e dimensões fluidas, garantindo que navegadores móveis (Safari iOS e Chrome Android) mantenham a escala correta `1:1`.
 
 ## Login com Google e cópia no Google Drive (25/11/2026)
 

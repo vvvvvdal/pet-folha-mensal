@@ -469,6 +469,35 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 .dialog-close {
   margin: -8px -8px 0 0;
 }
+/* Tutorial videos: local thumbnails; the YouTube player is only created after a tap. */
+.tutorial-videos { min-width: 0; margin-bottom: 28px; }
+.tutorial-videos header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+.tutorial-videos header:not(:has(h3)) { justify-content: flex-end; }
+.tutorial-videos h3, .help-subhead { font-size: 15px; font-weight: 600; letter-spacing: -0.2px; }
+.help-subhead { margin-bottom: 8px; }
+.tutorial-videos a { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--body); text-underline-offset: 3px; }
+.tutorial-videos a:hover { color: var(--accent); }
+.tutorial-videos ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
+.tutorial-videos li { border-bottom: 1px solid var(--border); }
+.tutorial-row { display: flex; align-items: center; gap: 16px; width: 100%; padding: 12px 0; border: 0; border-radius: 10px; background: none; color: inherit; text-align: left; cursor: pointer; }
+.tutorial-row:hover strong { color: var(--accent); }
+.tutorial-thumb { position: relative; flex: 0 0 128px; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-hover); }
+.tutorial-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tutorial-thumb-icon { position: absolute; right: 6px; bottom: 6px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; background: rgba(15, 20, 17, 0.72); color: #fff; }
+.tutorial-text { display: grid; gap: 4px; min-width: 0; }
+.tutorial-text strong { font-size: 13px; font-weight: 500; line-height: 1.4; }
+.tutorial-number { color: var(--muted); font-variant-numeric: tabular-nums; }
+.tutorial-text small { font-size: 12px; color: var(--muted); }
+.tutorial-player { display: grid; gap: 10px; padding-bottom: 16px; }
+.tutorial-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 12px; background: #000; }
+.tutorial-player[data-short] .tutorial-frame { justify-self: center; width: auto; max-width: 100%; height: min(70dvh, 560px); aspect-ratio: 9 / 16; }
+/* Inside Ajuda the scroll area is about half the phone screen: the Short must fit it whole. */
+.help-panel-scroll .tutorial-player[data-short] .tutorial-frame { height: min(44dvh, 480px); }
+.tutorial-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.tutorial-player > a { justify-self: start; }
+@media (max-width: 767px) {
+  .tutorial-thumb { flex-basis: 104px; }
+}
 .help-panel {
   width: 100%;
   max-width: var(--dialog-width);

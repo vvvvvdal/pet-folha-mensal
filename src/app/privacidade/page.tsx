@@ -16,7 +16,7 @@ export default function PrivacyPage() {
       <article>
         <p className="privacy-back"><Link href="/"><ArrowLeft size={18} aria-hidden="true" />Voltar ao PET Folha</Link></p>
         <h1>Política de privacidade</h1>
-        <p className="privacy-updated">Atualizada em 6 de dezembro de 2026.</p>
+        <p className="privacy-updated">Atualizada em 7 de dezembro de 2026.</p>
 
         <p>
           O PET Folha ajuda participantes do PET-Saúde Clima UFG a registrar atividades, anexar comprovantes e gerar em PDF a
@@ -51,6 +51,13 @@ export default function PrivacyPage() {
         <h2>Estatísticas de acesso</h2>
         <p>
           O site usa o Vercel Analytics para contar visitas de forma agregada, sem cookies de rastreamento e sem acesso ao conteúdo da sua folha.
+        </p>
+
+        <h2>Vídeos tutoriais</h2>
+        <p>
+          Os vídeos da Ajuda ficam no YouTube. O player só carrega quando você toca em um vídeo e usa o modo de privacidade
+          aprimorada do YouTube (youtube-nocookie.com). Ao assistir, valem a política de privacidade e os termos do Google.
+          As miniaturas da lista são do próprio site.
         </p>
 
         <h2>Como apagar seus dados</h2>

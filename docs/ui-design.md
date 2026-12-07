@@ -58,6 +58,7 @@ Fechar **Adicionar atividade** com algo preenchido (X, Voltar, Escape ou arrasta
   - "Avaliar o PET Folha" fica no menu do perfil e na Conta;
   - Projeto, Privacidade, Termos e créditos ficam na faixa "Sobre", no fim da Ajuda;
   - Modelo em branco fica na aba Folha.
+- **Vídeos tutoriais** (`src/components/TutorialVideos.tsx`, dados em `src/lib/tutorial-videos.ts`): lista no topo da Ajuda e na página inicial, antes das Dúvidas. Cada linha é um botão com miniatura local, número, título e duração. Tocar abre o player logo abaixo, um por vez; abaixo de 900 px toca o Short vertical (9:16, até `min(70dvh, 560px)`), acima o vídeo horizontal. O iframe do YouTube só existe depois do toque, em `youtube-nocookie.com`.
 - No celular, o ícone de status do Drive é um botão. Tocar abre um balão com o mesmo texto do computador ("Salvo no Drive · há 20 h") e, se falhou, "Tentar de novo". É o padrão da nuvem do Google Docs.
 - Mantenha o sino de **Novidades** na entrada e na aplicação. Use popover nativo ancorado ao sino, sem ×: sino alterna, clique fora e Escape fecham. Marcador de leitura compartilhado no navegador; novidades não vistas completas e histórico expansível.
 - Mantenha rótulos visíveis, erros próximos ao campo, ordem de teclado lógica e o preenchimento em caso de erro. Apresente o cálculo PET antes de incluir a atividade.

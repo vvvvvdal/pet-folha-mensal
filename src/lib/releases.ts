@@ -1,6 +1,15 @@
 // Dates are publication dates in São Paulo, not the build or the visitor's date.
 export const RELEASES = [
   {
+    date: "2026-12-07",
+    title: "Vídeos curtos de cada parte do site",
+    changes: [
+      "A Ajuda abre com 7 vídeos de menos de 1 minuto: do primeiro acesso à entrega da folha assinada. Eles também aparecem na página inicial.",
+      "No celular, o vídeo toca em pé; no computador, deitado. O player do YouTube só carrega quando você toca no vídeo.",
+      "A Ajuda e os Termos agora dizem que a folha é baixada em PDF e assinada de forma digital.",
+    ],
+  },
+  {
     date: "2026-12-05",
     title: "Celular mais fluido e confirmações iguais em todo o app",
     changes: [

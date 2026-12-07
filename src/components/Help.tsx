@@ -2,6 +2,7 @@
 
 import { ChevronDown, X } from "lucide-react";
 import { Modal } from "./Modal";
+import { TutorialVideos } from "./TutorialVideos";
 
 const localQuestions = [
   [
@@ -133,7 +134,13 @@ export function HelpModal({
             <X size={20} />
           </button>
         </div>
-        {isInstallGuide ? <HomeScreenGuide /> : <div className="help-panel-scroll"><FAQ google={google} /></div>}
+        {isInstallGuide ? <HomeScreenGuide /> : (
+          <div className="help-panel-scroll">
+            <TutorialVideos />
+            <h3 className="help-subhead">Dúvidas frequentes</h3>
+            <FAQ google={google} />
+          </div>
+        )}
         {!isInstallGuide && (
           // Inside the app there is no footer: project, legal pages and credits live here.
           <footer className="help-about">

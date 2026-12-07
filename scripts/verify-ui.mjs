@@ -273,6 +273,18 @@ test("FAQ compartilhado inclui o tutorial e a ajuda usa o diálogo comum", () =>
   assert.equal((help.match(/<details>/g) || []).length, 8);
 });
 
+test("Ajuda lista os 7 vídeos sem carregar o YouTube antes do toque", () => {
+  const help = render(
+    React.createElement(HelpModal, { isOpen: true, onClose: noop }),
+  );
+  assert.equal((help.match(/class="tutorial-row"/g) || []).length, 7);
+  assert.match(help, /aria-expanded="false"/);
+  assert.match(help, /01<\/span> · Primeiro acesso/);
+  assert.match(help, /images%2Ftutoriais%2F00\.jpg/);
+  assert.doesNotMatch(help, /<iframe|youtube-nocookie|ytimg/);
+  assert.match(help, /https:\/\/www\.youtube\.com\/@petfolha/);
+});
+
 test("painel mantém backup acessível sem ocultar ações em telas menores", () => {
   const html = render(
     React.createElement(Navbar, {

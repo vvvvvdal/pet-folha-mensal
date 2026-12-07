@@ -19,6 +19,7 @@ import { UserProfile, UserRole, GATInfo } from "@/types";
 import { useTheme } from "@/lib/theme";
 import { Brand } from "./Brand";
 import { FAQ, HelpModal } from "./Help";
+import { TutorialVideos } from "./TutorialVideos";
 import { GoogleAccess } from "./GoogleAccess";
 import type { GoogleLoginError } from "@/lib/google-session";
 import { NewsPopover } from "./NewsPopover";
@@ -300,6 +301,10 @@ export function LandingPage(props: LandingPageProps) {
             <article><span>.pdf</span><h3>Folha para assinar</h3><p>É o documento que você assina e envia. Ele não traz os registros de volta para edição.</p></article>
             <article><span>.json</span><h3>{google ? "Cópia manual" : "Cópia para continuar"}</h3><p>Guarda sua identificação, atividades, comprovantes e relatórios. {google ? "Depois de entrar, acesse a Conta para baixar ou importar uma cópia." : "Use Restaurar cópia para abrir em outro aparelho."}</p></article>
           </div>
+        </section>
+        <section className="faq-section" id="videos" aria-labelledby="videos-title">
+          <h2 id="videos-title">Vídeos de cada parte</h2>
+          <TutorialVideos heading={false} />
         </section>
         <section
           className="faq-section"
