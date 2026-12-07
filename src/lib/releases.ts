@@ -7,6 +7,7 @@ export const RELEASES = [
       "A Ajuda abre com 7 vídeos de menos de 1 minuto: do primeiro acesso à entrega da folha assinada. Eles também aparecem na página inicial.",
       "No celular, o vídeo toca em pé; no computador, deitado. O player do YouTube só carrega quando você toca no vídeo.",
       "A Ajuda e os Termos agora dizem que a folha é baixada em PDF e assinada de forma digital.",
+      "A página inicial ganhou as cores do PET-Saúde Clima, uma tela de verdade do app e a seção Vídeos tutoriais, com o vídeo de 1 minuto em destaque.",
     ],
   },
   {

@@ -40,11 +40,35 @@ test("Ajuda mostra os vídeos e só cria o player ao tocar", async ({ page, isMo
   await expect(help.locator("iframe")).toHaveCount(0);
 });
 
-test("página inicial mostra os vídeos antes das dúvidas", async ({ page }) => {
+test("página inicial destaca o vídeo 00 e só cria o player ao tocar", async ({ page, isMobile }) => {
   await page.route(/youtube-nocookie\.com|youtube\.com|ytimg\.com/, (route) => route.abort());
   await page.goto("/");
   const section = page.locator("#videos");
-  await expect(section.getByRole("heading", { name: "Vídeos de cada parte" })).toBeVisible();
-  await expect(section.locator(".tutorial-row")).toHaveCount(7);
+  await expect(section.getByRole("heading", { name: "Vídeos tutoriais" })).toBeVisible();
+  // The featured video plus six rows: seven buttons, and no player before a tap.
+  await expect(section.locator("button[aria-expanded]")).toHaveCount(7);
+  await expect(section.locator(".tutorial-row")).toHaveCount(6);
   await expect(section.locator("iframe")).toHaveCount(0);
+
+  const featured = section.locator(".tutorial-featured-button");
+  await featured.click();
+  await expect(featured).toHaveAttribute("aria-expanded", "true");
+  await expect(featured).toBeFocused();
+  const src = await section.locator("iframe").getAttribute("src");
+  expect(src).toContain(isMobile ? "smk1YcifLcg" : "6Aq9r_TUC_E");
+  await featured.click();
+  await expect(section.locator("iframe")).toHaveCount(0);
+});
+
+test("página inicial mostra a tela real do app e os 3 passos com o prazo do GAT", async ({ page, isMobile }) => {
+  await page.goto("/");
+  const showcase = page.getByRole("figure", { name: "Tela do PET Folha com dados de exemplo" });
+  await expect(showcase.locator(".entry-count + .sr-only")).toHaveText("21");
+  // Only the screen for this width and theme (light) is shown.
+  const visible = showcase.locator("img:visible");
+  await expect(visible).toHaveCount(1);
+  await expect(visible).toHaveAttribute("src", new RegExp(isMobile ? "app-celular-claro" : "app-computador-claro"));
+  const steps = page.locator("#como-funciona .entry-timeline > li");
+  await expect(steps).toHaveCount(3);
+  await expect(steps.nth(2)).toContainText("ou até o dia que o seu GAT definir");
 });

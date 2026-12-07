@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import Image from "next/image";
 import {
   ArrowRight,
   Download,
-  FileText,
-  Plus,
-  BarChart3,
   LockKeyhole,
   Clock,
   HelpCircle,
@@ -39,6 +37,14 @@ interface LocalAccessProps {
   roles: string[];
   onOpenAdmin: () => void;
 }
+
+// Real app screens with fictional data. CSS shows one per theme and width; hidden lazy images are not fetched.
+const SHOWCASE_SHOTS = [
+  { src: "/images/landing/app-computador-claro.webp", className: "entry-shot-computador entry-shot-claro", width: 1600, height: 1000, sizes: "560px" },
+  { src: "/images/landing/app-computador-escuro.webp", className: "entry-shot-computador entry-shot-escuro", width: 1600, height: 1000, sizes: "560px" },
+  { src: "/images/landing/app-celular-claro.webp", className: "entry-shot-celular entry-shot-claro", width: 780, height: 1688, sizes: "260px" },
+  { src: "/images/landing/app-celular-escuro.webp", className: "entry-shot-celular entry-shot-escuro", width: 780, height: 1688, sizes: "260px" },
+];
 
 type LandingPageProps = {
   onOpenFeedback: () => void;
@@ -106,7 +112,7 @@ export function LandingPage(props: LandingPageProps) {
           <Brand />
           <nav aria-label="Seções e preferências">
             <a className="entry-nav-link" href="#como-funciona">Como funciona</a>
-            <a className="entry-nav-link" href="#arquivos">O que guardar</a>
+            <a className="entry-nav-link" href="#videos">Vídeos</a>
             <a className="entry-nav-link" href="#perguntas">Dúvidas</a>
             <a className="entry-header-access" href="#acesso">{google ? "Entrar" : "Continuar minha folha"}</a>
             <NewsPopover id="entry-news" variant="entry" />
@@ -149,16 +155,24 @@ export function LandingPage(props: LandingPageProps) {
               </>
             )}
           </div>
-          <div className="entry-preview" aria-label="Exemplo ilustrativo de uma folha">
-            <div className="entry-preview-card">
-              <div className="entry-preview-heading"><span>Novembro de 2026</span><span>GAT 2 · Buriti</span></div>
-              <p><strong>21</strong> de 32 horas no mês</p>
-              <div className="entry-preview-bar" aria-hidden="true"><span /></div>
-              <div className="entry-preview-row"><span>ter<br /><strong>17</strong></span><span><strong>Reunião do GAT 2</strong><br />14:00 às 18:00</span><strong>4 h</strong></div>
-              <div className="entry-preview-row"><span>qui<br /><strong>12</strong></span><span><strong>Estudo dirigido</strong><br />14:00 às 15:30</span><strong>2 h</strong></div>
+          <figure className="entry-showcase" aria-label="Tela do PET Folha com dados de exemplo">
+            <div className="pet-tab-frame entry-showcase-frame">
+              <div className="entry-showcase-clip">
+                <span className="entry-sun" aria-hidden="true" />
+                {SHOWCASE_SHOTS.map((shot) => (
+                  <Image key={shot.src} className={`entry-shot ${shot.className}`} src={shot.src} alt=""
+                    width={shot.width} height={shot.height} sizes={shot.sizes} loading="lazy" />
+                ))}
+              </div>
+            </div>
+            <div className="entry-showcase-stat">
+              <span>Horas no mês</span>
+              <p><strong className="entry-count" aria-hidden="true" /><span className="sr-only">21</span> de 32 h</p>
+              <div className="entry-showcase-bar" aria-hidden="true"><span /></div>
             </div>
             <div className="entry-preview-note"><Clock size={20} aria-hidden="true" /><span><strong>14:00 às 15:30 = 2 horas</strong><br />hora iniciada conta como hora cheia</span></div>
-          </div>
+            <figcaption className="sr-only">Exemplo com dados fictícios: 21 de 32 horas no mês.</figcaption>
+          </figure>
         </section>
         {local && <div className="start-layout">
           <section id="acesso" aria-labelledby="access-title">
@@ -288,23 +302,28 @@ export function LandingPage(props: LandingPageProps) {
           </section>
         </div>}
         <section id="como-funciona" className="entry-how" aria-labelledby="how-title">
-          <div className="entry-section-heading"><p className="section-kicker">Como funciona</p><h2 id="how-title">Três passos por mês.</h2></div>
-          <div className="entry-steps">
-            <article><span><Plus size={20} aria-hidden="true" /></span><h3>1. Registre as atividades</h3><p>Data, chegada, saída e o que foi feito. As horas aparecem antes de você salvar.</p></article>
-            <article><span><BarChart3 size={20} aria-hidden="true" /></span><h3>2. Acompanhe as 8 h da semana</h3><p>Veja quanto falta em cada semana e no mês, com a referência de cerca de 32 horas.</p></article>
-            <article><span><FileText size={20} aria-hidden="true" /></span><h3>3. Gere a folha e assine</h3><p>O PDF sai no modelo oficial. Envie assinado até o 1º dia útil do mês seguinte.</p></article>
+          <div className="entry-section-heading" data-reveal><p className="section-kicker">Como funciona</p><h2 id="how-title">Três passos por mês.</h2></div>
+          <ol className="entry-timeline">
+            <li data-reveal data-color="azul"><span className="entry-step-number" aria-hidden="true">1</span><h3>Registre as atividades</h3><p>Data, chegada, saída e o que foi feito. As horas aparecem antes de você salvar.</p></li>
+            <li data-reveal data-color="amarelo"><span className="entry-step-number" aria-hidden="true">2</span><h3>Acompanhe as 8 h da semana</h3><p>Veja quanto falta em cada semana e no mês, com a referência de cerca de 32 horas.</p></li>
+            <li data-reveal data-color="verde"><span className="entry-step-number" aria-hidden="true">3</span><h3>Gere a folha e assine</h3><p>O PDF sai no modelo oficial. Entregue assinado até o 1º dia útil do mês seguinte ou até o dia que o seu GAT definir.</p></li>
+          </ol>
+        </section>
+        <section className="entry-videos" id="videos" aria-labelledby="videos-title">
+          <div className="entry-section-heading" data-reveal>
+            <h2 id="videos-title">Vídeos tutoriais</h2>
+            <p>Menos de 1 minuto cada, do primeiro acesso à entrega da folha assinada. No celular, o vídeo toca em pé.</p>
+          </div>
+          <div className="pet-tab-frame entry-videos-frame" data-reveal>
+            <TutorialVideos heading={false} featured />
           </div>
         </section>
         <section id="arquivos" className="entry-files" aria-labelledby="files-title">
-          <div className="entry-section-heading"><p className="section-kicker">O que guardar</p><h2 id="files-title">Dois arquivos, cada um com sua função.</h2><p>{google ? "A folha sincroniza no Google Drive. Guarde o PDF para assinatura e baixe uma cópia .json quando precisar." : "Ao terminar o mês, guarde os dois. Não há sincronização entre aparelhos: a cópia é o que permite continuar em outro lugar."}</p></div>
+          <div className="entry-section-heading" data-reveal><p className="section-kicker">O que guardar</p><h2 id="files-title">Dois arquivos, cada um com sua função.</h2><p>{google ? "A folha sincroniza no Google Drive. Guarde o PDF para assinatura e baixe uma cópia .json quando precisar." : "Ao terminar o mês, guarde os dois. Não há sincronização entre aparelhos: a cópia é o que permite continuar em outro lugar."}</p></div>
           <div className="entry-file-cards">
-            <article><span>.pdf</span><h3>Folha para assinar</h3><p>É o documento que você assina e envia. Ele não traz os registros de volta para edição.</p></article>
-            <article><span>.json</span><h3>{google ? "Cópia manual" : "Cópia para continuar"}</h3><p>Guarda sua identificação, atividades, comprovantes e relatórios. {google ? "Depois de entrar, acesse a Conta para baixar ou importar uma cópia." : "Use Restaurar cópia para abrir em outro aparelho."}</p></article>
+            <article data-reveal data-color="vermelho"><span>.pdf</span><h3>Folha para assinar</h3><p>É o documento que você assina e envia. Ele não traz os registros de volta para edição.</p></article>
+            <article data-reveal data-color="azul"><span>.json</span><h3>{google ? "Cópia manual" : "Cópia para continuar"}</h3><p>Guarda sua identificação, atividades, comprovantes e relatórios. {google ? "Depois de entrar, acesse a Conta para baixar ou importar uma cópia." : "Use Restaurar cópia para abrir em outro aparelho."}</p></article>
           </div>
-        </section>
-        <section className="faq-section" id="videos" aria-labelledby="videos-title">
-          <h2 id="videos-title">Vídeos de cada parte</h2>
-          <TutorialVideos heading={false} />
         </section>
         <section
           className="faq-section"

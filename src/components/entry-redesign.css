@@ -55,16 +55,6 @@
   pointer-events: none;
   content: "";
 }
-.entry-preview { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 32px; border-radius: 32px; background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 15%, var(--surface)), color-mix(in srgb, var(--info) 15%, var(--surface))); }
-.entry-preview-card { padding: 24px; border-radius: 24px; background: var(--surface); box-shadow: 0 12px 32px #173b2414; }
-.entry-preview-heading { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 14px; }
-.entry-preview-heading span:last-child { padding: 4px 10px; border-radius: 999px; background: var(--surface-raised); }
-.entry-preview-card > p { margin: 12px 0; color: var(--body); }
-.entry-preview-card > p strong { font-size: 48px; line-height: 1; color: var(--foreground); }
-.entry-preview-bar { height: 8px; margin-bottom: 16px; overflow: hidden; border-radius: 999px; background: var(--surface-raised); }
-.entry-preview-bar span { display: block; width: 66%; height: 100%; background: var(--accent); }
-.entry-preview-row { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 12px; border-top: 1px solid var(--border); padding: 12px 0; font-size: 14px; color: var(--muted); line-height: 1.35; }
-.entry-preview-row strong { color: var(--foreground); }
 .entry-preview-note { display: flex; align-self: flex-end; gap: 12px; align-items: center; padding: 12px 16px; border-radius: 16px; background: var(--surface); color: var(--body); box-shadow: 0 8px 24px #173b241a; font-size: 14px; }
 .entry-preview-note svg { color: var(--accent); flex-shrink: 0; }
 .entry-page .start-layout { display: block; max-width: var(--dialog-width); margin: 0 auto; padding: 0 0 48px; scroll-margin-top: 16px; }
@@ -73,11 +63,9 @@
 .entry-how, .entry-files { padding: 72px 0; border-top: 1px solid var(--border); }
 .entry-section-heading { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
 .entry-section-heading h2, .entry-page .faq-section h2 { font-size: clamp(28px, 3vw, 36px); font-weight: 800; line-height: 1.1; letter-spacing: -.03em; }
-.entry-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 32px; }
-.entry-steps article, .entry-file-cards article { min-width: 0; padding: 24px; border: 1px solid var(--border); border-radius: 24px; background: var(--surface); }
-.entry-steps article > span { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 24px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--accent); }
-.entry-steps h3, .entry-file-cards h3 { font-size: 20px; font-weight: 700; line-height: 1.3; }
-.screen-only .entry-steps p, .screen-only .entry-file-cards p, .screen-only .entry-files .entry-section-heading > p:last-child { margin-top: 12px; color: var(--body); }
+.entry-file-cards article { min-width: 0; padding: 24px; border: 1px solid var(--border); border-radius: 24px; background: var(--surface); }
+.entry-timeline h3, .entry-file-cards h3 { font-size: 20px; font-weight: 700; line-height: 1.3; }
+.screen-only .entry-timeline p, .screen-only .entry-file-cards p, .screen-only .entry-files .entry-section-heading > p:last-child { margin-top: 12px; color: var(--body); }
 .entry-files { display: grid; grid-template-columns: 1fr 2fr; gap: 40px; }
 .entry-file-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .entry-file-cards article > span { display: inline-block; margin-bottom: 16px; padding: 4px 10px; border-radius: 8px; background: var(--accent); color: white; font: 600 14px ui-monospace, monospace; }
@@ -93,8 +81,7 @@
 @media (max-width: 760px) {
   .entry-hero { grid-template-columns: 1fr; gap: 32px; padding: 48px 0 56px; }
   .entry-hero-actions a { flex: 1 1 100%; }
-  .entry-preview { padding: 20px; }
-  .entry-steps, .entry-files, .entry-file-cards { grid-template-columns: 1fr; }
+  .entry-files, .entry-file-cards { grid-template-columns: 1fr; }
   .entry-how, .entry-files, .entry-page .faq-section { padding: 48px 0; }
   .entry-page .entry-header-access { display: none; }
 }
@@ -125,3 +112,254 @@
   .entry-page .entry-header-inner { gap: 8px; }
   .entry-page .entry-header nav { gap: 4px; }
 }
+
+/* PET-Saúde Clima brand palette (manual de identidade, p. 6), sampled from the logo.
+   Strong colors fill shapes; "-ink" variants are the text-safe versions on the page surface. */
+.entry-page {
+  --pet-azul: #2fa9d6;
+  --pet-amarelo: #f6bd4c;
+  --pet-vermelho: #d93a36;
+  --pet-verde: #17975a;
+  --pet-limao: #9fc84a;
+  --pet-azul-ink: #0a6d91;
+  --pet-amarelo-ink: #845500;
+  --pet-vermelho-ink: #b02a26;
+  --pet-verde-ink: #0b7240;
+  --pet-frame: color-mix(in srgb, var(--pet-azul) 58%, var(--surface));
+  --pet-frame-end: color-mix(in srgb, var(--pet-verde) 52%, var(--surface));
+}
+html[data-theme="dark"] .entry-page {
+  --pet-azul: #4bb4dc;
+  --pet-amarelo: #e9b44f;
+  --pet-vermelho: #e0605b;
+  --pet-verde: #3fa874;
+  --pet-azul-ink: #8fd0ec;
+  --pet-amarelo-ink: #f2c977;
+  --pet-vermelho-ink: #f29b96;
+  --pet-verde-ink: #8fd4ac;
+  --pet-frame: color-mix(in srgb, var(--pet-azul) 42%, var(--surface));
+  --pet-frame-end: color-mix(in srgb, var(--pet-verde) 38%, var(--surface));
+}
+
+/* The manual's frame: a rounded panel with a raised tab on the top-left and a concave joint. */
+.pet-tab-frame {
+  --tab-h: 22px;
+  --tab-w: 38%;
+  position: relative;
+  margin-top: var(--tab-h);
+  border-radius: 0 28px 28px 28px;
+  background: linear-gradient(165deg, var(--pet-frame) 0%, var(--pet-frame-end) 100%);
+}
+.pet-tab-frame::before,
+.pet-tab-frame::after { position: absolute; bottom: 100%; content: ""; pointer-events: none; }
+.pet-tab-frame::before { left: 0; width: var(--tab-w); height: var(--tab-h); border-radius: 18px 18px 0 0; background: var(--pet-frame); }
+.pet-tab-frame::after {
+  left: var(--tab-w);
+  width: 18px;
+  height: 18px;
+  background: radial-gradient(circle at 100% 0, transparent 17.5px, var(--pet-frame) 18px); /* slop-lint-disable-line concave joint of the tab, not a dot grid */
+}
+
+/* Hero showcase: a real app screen inside the frame, with the live hour card on top. */
+.entry-showcase { position: relative; display: grid; min-width: 0; margin: 0; padding-bottom: 28px; }
+.entry-showcase-clip { position: relative; height: 100%; padding: 36px 0 0 36px; overflow: hidden; isolation: isolate; border-radius: inherit; }
+/* The sun from the logo, peeking behind the screen. */
+.entry-sun { position: absolute; z-index: -1; top: -70px; right: -60px; width: 220px; height: 220px; border-radius: 999px; background: radial-gradient(circle at 35% 35%, var(--pet-amarelo), color-mix(in srgb, var(--pet-amarelo) 55%, var(--pet-vermelho)) 70%); opacity: .9; }
+.entry-shot {
+  display: block;
+  width: 118%;
+  max-width: none;
+  height: auto;
+  border-radius: 14px 0 0 0;
+  box-shadow: 0 18px 48px #0d2a3a29;
+}
+.entry-shot-celular, html[data-theme="dark"] .entry-shot-claro, html:not([data-theme="dark"]) .entry-shot-escuro { display: none; }
+.entry-showcase-stat {
+  position: absolute;
+  left: -20px;
+  bottom: 0;
+  display: grid;
+  gap: 6px;
+  width: min(250px, 62%);
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: 0 14px 36px #0d2a3a26;
+  color: var(--muted);
+  font-size: 14px;
+}
+.entry-showcase-stat p { margin: 0; color: var(--body); font-size: 16px; }
+.entry-count { color: var(--foreground); font-size: 44px; line-height: 1; letter-spacing: -.03em; }
+.entry-count::after { counter-reset: hours var(--hours); content: counter(hours); }
+.entry-count { --hours: 21; }
+.entry-showcase-bar { height: 8px; overflow: hidden; border-radius: 999px; background: var(--surface-raised); }
+.entry-showcase-bar span { display: block; width: 66%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--pet-azul), var(--pet-verde)); transform-origin: left; }
+.entry-showcase .entry-preview-note { position: absolute; top: 46%; right: -20px; }
+.entry-preview-note svg { color: var(--pet-verde-ink); }
+
+/* Como funciona: one line through three colored steps. */
+.entry-timeline {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.entry-timeline::before {
+  position: absolute;
+  top: 27px;
+  left: 28px;
+  right: 28px;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--pet-azul), var(--pet-amarelo) 50%, var(--pet-verde));
+  opacity: .45;
+  content: "";
+}
+.entry-timeline li { position: relative; min-width: 0; }
+.entry-timeline li[data-color="azul"] { --step: color-mix(in srgb, var(--pet-azul) 86%, #000); }
+.entry-timeline li[data-color="amarelo"] { --step: var(--pet-amarelo); }
+.entry-timeline li[data-color="verde"] { --step: var(--pet-verde); }
+.entry-step-number {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin-bottom: 24px;
+  border: 6px solid var(--background);
+  border-radius: 999px;
+  background: var(--step);
+  color: #fff;
+  font: 800 22px/1 var(--font-jakarta), "Plus Jakarta Sans", sans-serif;
+  box-sizing: border-box;
+}
+.entry-timeline li[data-color="amarelo"] .entry-step-number { color: #3d2a00; }
+.screen-only .entry-timeline p { max-width: 34ch; }
+
+/* Registered so the hour count can animate as an integer; unsupported browsers just show 21. */
+@property --hours { syntax: "<integer>"; inherits: false; initial-value: 21; }
+
+/* Gentle entrance of the hero: the screen rises, the hours count up and the bar fills. */
+@media (prefers-reduced-motion: no-preference) {
+  .entry-count { animation: entry-count 900ms cubic-bezier(.2, .7, .2, 1) 250ms both; }
+  .entry-showcase-bar span { animation: entry-fill 900ms cubic-bezier(.2, .7, .2, 1) 250ms both; }
+  .entry-showcase { animation: entry-rise 600ms cubic-bezier(.2, .7, .2, 1) both; }
+}
+/* Sections rise in as they enter the screen, driven by scroll position: no JS, and browsers
+   without scroll-driven animations simply show everything. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .entry-page [data-reveal] { animation: entry-reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+    .entry-timeline li[data-reveal]:nth-child(2) { animation-range: entry 8% entry 55%; }
+    .entry-timeline li[data-reveal]:nth-child(3) { animation-range: entry 16% entry 65%; }
+  }
+}
+@keyframes entry-reveal { from { opacity: 0; transform: translateY(16px); } }
+@keyframes entry-count { from { --hours: 0; } to { --hours: 21; } }
+@keyframes entry-fill { from { transform: scaleX(0); } }
+@keyframes entry-rise { from { opacity: 0; transform: translateY(16px); } }
+
+@media (max-width: 1000px) {
+  .entry-showcase .entry-preview-note { right: 0; }
+  .entry-showcase-stat { left: 0; }
+}
+@media (max-width: 760px) {
+  .entry-showcase { padding-bottom: 0; }
+  .entry-showcase-frame { height: 420px; }
+  .entry-showcase-clip { display: grid; justify-items: center; padding: 32px 24px 0; }
+  .entry-shot-computador { display: none !important; }
+  html[data-theme="dark"] .entry-shot-celular.entry-shot-escuro,
+  html:not([data-theme="dark"]) .entry-shot-celular.entry-shot-claro { display: block; }
+  .entry-shot-celular { width: min(240px, 72%); border-radius: 22px 22px 0 0; }
+  .entry-showcase-stat { left: 12px; bottom: 16px; width: min(220px, 60%); padding: 14px 16px; }
+  .entry-count { font-size: 36px; }
+  .entry-showcase .entry-preview-note { display: none; }
+  .entry-timeline { grid-template-columns: 1fr; gap: 28px; margin-top: 28px; }
+  .entry-timeline::before { top: 28px; bottom: 28px; left: 27px; right: auto; width: 4px; height: auto; background: linear-gradient(180deg, var(--pet-azul), var(--pet-amarelo) 50%, var(--pet-verde)); }
+  .entry-timeline li { display: grid; grid-template-columns: 58px 1fr; column-gap: 18px; }
+  .entry-step-number { grid-row: span 2; margin: 0; }
+  .entry-timeline h3 { align-self: center; }
+}
+
+/* Vídeos tutoriais: a full-width brand-blue band with the list inside a surface-colored tab frame. */
+.entry-page { overflow-x: clip; }
+.entry-videos { position: relative; isolation: isolate; padding: 72px 0; }
+.entry-videos::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(50% - 50vw);
+  background: color-mix(in srgb, var(--pet-azul) 13%, var(--background));
+  content: "";
+}
+.entry-videos + .entry-files { border-top: 0; }
+.screen-only .entry-videos .entry-section-heading > p:last-child { max-width: 52ch; color: var(--body); }
+.entry-videos-frame { --pet-frame: var(--surface); --pet-frame-end: var(--surface); margin-top: 48px; padding: 28px; }
+.entry-videos .tutorial-videos { margin: 0; }
+.entry-videos .tutorial-videos header { position: absolute; top: -34px; right: 8px; margin: 0; }
+.entry-videos .tutorial-text strong { font-size: 15px; }
+.entry-videos .tutorial-text small { font-size: 13px; }
+.tutorial-layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+.tutorial-featured { display: grid; gap: 4px; min-width: 0; }
+.tutorial-featured-button {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.tutorial-featured .tutorial-thumb { width: 100%; border-radius: 16px; }
+.tutorial-featured .tutorial-thumb-icon {
+  inset: 50% auto auto 50%;
+  width: 64px;
+  height: 64px;
+  background: var(--pet-vermelho);
+  transform: translate(-50%, -50%);
+  transition: transform 160ms ease;
+}
+.tutorial-featured .tutorial-thumb-icon svg { width: 26px; height: 26px; margin-left: 3px; }
+.tutorial-featured-button:hover .tutorial-thumb-icon { transform: translate(-50%, -50%) scale(1.06); }
+.tutorial-featured-button:hover strong { color: var(--accent); }
+.entry-videos .tutorial-featured .tutorial-text strong { font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
+.tutorial-featured .tutorial-player { padding-bottom: 8px; }
+.tutorial-layout > ol { border-top: 0; }
+@media (prefers-reduced-motion: reduce) { .tutorial-featured .tutorial-thumb-icon { transition: none; } }
+@media (max-width: 899px) {
+  .tutorial-layout { grid-template-columns: 1fr; gap: 20px; }
+  .tutorial-layout > ol { border-top: 1px solid var(--border); }
+}
+@media (max-width: 760px) {
+  .entry-videos { padding: 48px 0; }
+  .entry-videos-frame { margin-top: 40px; padding: 20px 16px; }
+  .entry-videos .tutorial-videos header { top: -32px; right: 4px; }
+}
+
+/* O que guardar: two sheets of paper with a folded corner and the brand color of each file. */
+.entry-file-cards article {
+  position: relative;
+  border-top: 6px solid var(--sheet);
+  border-radius: 6px 0 20px 20px;
+  clip-path: polygon(0 0, calc(100% - 34px) 0, 100% 34px, 100% 100%, 0 100%); /* slop-lint-disable-line folded corner of a text card, not an image mask */
+  box-shadow: 0 10px 28px #0d2a3a12;
+}
+.entry-file-cards article::after {
+  position: absolute;
+  top: -6px;
+  right: 0;
+  width: 34px;
+  height: 34px;
+  background: linear-gradient(225deg, transparent 50%, color-mix(in srgb, var(--sheet) 30%, var(--surface-raised)) 50%);
+  border-bottom-left-radius: 8px;
+  content: "";
+}
+.entry-file-cards article[data-color="vermelho"] { --sheet: var(--pet-vermelho); }
+.entry-file-cards article[data-color="azul"] { --sheet: var(--pet-azul); }
+.entry-file-cards article > span { background: color-mix(in srgb, var(--sheet) 82%, #000); }
+
+.entry-hero h1, .entry-section-heading h2 { text-wrap: balance; }

@@ -144,7 +144,7 @@ test("landing do PET pede login e explica a permissão do Drive", async ({ page 
   await mockGoogle(page, drive, { authenticated: false });
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Sua folha do mês, pronta para assinar." })).toBeVisible();
-  await expect(page.getByLabel("Exemplo ilustrativo de uma folha")).toBeVisible();
+  await expect(page.getByRole("figure", { name: "Tela do PET Folha com dados de exemplo" })).toBeVisible();
   const login = page.getByRole("link", { name: "Fazer login com o Google" });
   await expect(login).toBeVisible();
   await expect(login).toHaveAttribute("href", "/api/google/login");
