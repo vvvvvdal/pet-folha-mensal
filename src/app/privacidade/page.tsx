@@ -16,7 +16,7 @@ export default function PrivacyPage() {
       <article>
         <p className="privacy-back"><Link href="/"><ArrowLeft size={18} aria-hidden="true" />Voltar ao PET Folha</Link></p>
         <h1>Política de privacidade</h1>
-        <p className="privacy-updated">Atualizada em 7 de dezembro de 2026.</p>
+        <p className="privacy-updated">Atualizada em 15 de dezembro de 2026.</p>
 
         <p>
           O PET Folha ajuda participantes do PET-Saúde Clima UFG a registrar atividades, anexar comprovantes e gerar em PDF a
@@ -58,6 +58,14 @@ export default function PrivacyPage() {
           Os vídeos da Ajuda ficam no YouTube. O player só carrega quando você toca em um vídeo e usa o modo de privacidade
           aprimorada do YouTube (youtube-nocookie.com). Ao assistir, valem a política de privacidade e os termos do Google.
           As miniaturas da lista são do próprio site.
+        </p>
+
+        <h2>Preencher falando</h2>
+        <p>
+          Ao tocar em <strong>Preencher falando</strong>, o navegador pede o microfone e envia a sua fala ao serviço de voz dele
+          para virar texto: o Google, no Chrome e no Android, ou a Apple, no Safari. O PET Folha não grava nem guarda o áudio.
+          Ele recebe só o texto, usa esse texto para preencher os campos neste aparelho e não o envia a nenhum servidor.
+          Se preferir não usar o microfone, escreva a atividade nos campos como antes.
         </p>
 
         <h2>Como apagar seus dados</h2>

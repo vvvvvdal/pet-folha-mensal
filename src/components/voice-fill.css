@@ -1,0 +1,21 @@
+/* "Preencher falando" at the top of Adicionar atividade. */
+.voice-fill { display: grid; gap: 8px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+.voice-fill .voice-fill-button { width: 100%; }
+.voice-fill .voice-fill-button[data-listening="true"] { border-color: var(--accent); color: var(--accent); }
+.voice-dot { width: 10px; height: 10px; flex-shrink: 0; border-radius: 50%; background: var(--danger); animation: voice-dot 1.2s ease-in-out infinite; }
+@keyframes voice-dot { 50% { opacity: 0.35; } }
+.voice-fill-heard { font-size: 14px; line-height: 1.5; color: var(--body); overflow-wrap: anywhere; }
+.voice-fill-heard q { color: var(--foreground); }
+.voice-fill-status { font-size: 14px; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; }
+.voice-fill-status[data-tone="live"] { color: var(--foreground); }
+.voice-fill-status[data-tone="done"] { color: var(--accent); }
+.voice-fill-status:is([data-tone="problem"], [data-tone="missing"]) { color: var(--warning); }
+.voice-fill-typed { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; }
+.voice-fill-typed .field { min-width: 0; }
+/* A field the sentence filled glows once, then returns to normal. */
+.editor-fields > .voice-filled :is(input, select, textarea),
+.editor-fields .time-fields > .voice-filled input { animation: voice-filled 1.8s ease-out; }
+@keyframes voice-filled { from { box-shadow: 0 0 0 2px var(--accent); } to { box-shadow: 0 0 0 2px transparent; } }
+@media (prefers-reduced-motion: reduce) {
+  .voice-dot { animation: none; }
+}

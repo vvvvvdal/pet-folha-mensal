@@ -1,6 +1,15 @@
 // Dates are publication dates in São Paulo, not the build or the visitor's date.
 export const RELEASES = [
   {
+    date: "2026-12-15",
+    title: "Adicione a atividade falando",
+    changes: [
+      "Em Adicionar atividade, toque em “Preencher falando” e diga, por exemplo, “reunião do GAT 4 hoje das 19:15 às 21”. A atividade, o dia, a modalidade e os horários se preenchem sozinhos.",
+      "Nada é salvo antes de você conferir e tocar em Adicionar. Se faltar algum horário, o app avisa e leva ao campo vazio. Você pode completar à mão ou falar de novo.",
+      "No Firefox, que não tem transcrição de voz, use “Preencher com uma frase” e escreva ou dite pelo microfone do teclado.",
+    ],
+  },
+  {
     date: "2026-12-07",
     title: "Vídeos curtos de cada parte do site",
     changes: [

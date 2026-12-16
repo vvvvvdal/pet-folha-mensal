@@ -35,6 +35,8 @@ produto e depende de decisão do mantenedor.
 | 16 | **[ideia]** Visão da tutoria | Importar várias cópias e ver quem está abaixo da meta | Alto; envolve LGPD e decisão da coordenação |
 | 17 | **[ideia]** Assinatura digital | Orientar o uso do gov.br no PDF, sem integrar | Baixo (texto de ajuda) |
 | 18 | **[ideia]** Teste com usuários reais | Cinco pessoas do PET, no celular delas, antes de aprovar o redesenho | Baixo; já previsto em `TASKS.md` como homologação física |
+| 19 | **[ideia]** Preencher falando sem enviar áudio | Hoje a transcrição usa o serviço de voz do navegador (Google ou Apple). O Chrome/Edge 139+ aceita `processLocally`, reconhecimento no aparelho depois de baixar o modelo; o Safari ainda não | Médio; testar qualidade em pt-BR |
+| 20 | **[ideia]** Frase solta ou várias atividades por áudio | Uma IA (Gemini, por exemplo) entenderia frases mais soltas e várias atividades de uma vez | Médio a alto; chave, custo por uso, limite por pessoa e nova Privacidade |
 
 ## Ferramentas parecidas para comparar
 

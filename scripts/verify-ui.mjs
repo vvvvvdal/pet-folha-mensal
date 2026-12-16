@@ -262,7 +262,8 @@ test("entrada apresenta acesso e explicação visível do JSON e PDF antes do FA
 
 test("FAQ compartilhado inclui o tutorial e a ajuda usa o diálogo comum", () => {
   const html = renderToStaticMarkup(React.createElement(FAQ));
-  assert.equal((html.match(/<details>/g) || []).length, 8);
+  assert.equal((html.match(/<details>/g) || []).length, 9);
+  assert.match(html, /Posso lançar a atividade falando\?/);
   assert.match(html, /iPhone · Safari/);
   assert.match(html, /Android · Chrome/);
   const help = render(
@@ -270,7 +271,7 @@ test("FAQ compartilhado inclui o tutorial e a ajuda usa o diálogo comum", () =>
   );
   assert.match(help, /<dialog/);
   assert.match(help, /class="pet-dialog screen-only"/);
-  assert.equal((help.match(/<details>/g) || []).length, 8);
+  assert.equal((help.match(/<details>/g) || []).length, 9);
 });
 
 test("Ajuda lista os 7 vídeos sem carregar o YouTube antes do toque", () => {

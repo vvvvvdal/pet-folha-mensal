@@ -48,6 +48,10 @@ const commonQuestions = [
     "Cada hora iniciada conta como uma hora inteira. Por exemplo, das 13h30 às 17h30 são 5 horas. A referência é de 8 horas por semana e cerca de 32 horas por mês.",
   ],
   [
+    "Posso lançar a atividade falando?",
+    "Sim. Em “Adicionar atividade”, toque em “Preencher falando” e diga a atividade, o dia e os horários, por exemplo: “reunião do GAT 4 hoje das 19:15 às 21”. Os campos se preenchem e você confere antes de tocar em Adicionar. Se faltar algo, complete à mão ou fale de novo. No Firefox, use “Preencher com uma frase” e escreva, ou dite pelo microfone do teclado.",
+  ],
+  [
     "Como preparo o formulário de cada atividade?",
     "Em “Atividades do mês”, escolha “Forms” e confira os dados. Abra o formulário e envie pelo Google. Depois volte e marque “Já enviei”. Se editar a atividade, confira o envio novamente.",
   ],

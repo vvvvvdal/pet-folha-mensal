@@ -17,7 +17,7 @@ export default function TermsPage() {
       <article>
         <p className="privacy-back"><Link href="/"><ArrowLeft size={18} aria-hidden="true" />Voltar ao PET Folha</Link></p>
         <h1>Termos e condições</h1>
-        <p className="privacy-updated">Atualizados em 3 de dezembro de 2026.</p>
+        <p className="privacy-updated">Atualizados em 15 de dezembro de 2026.</p>
 
         <p>
           O PET Folha é uma ferramenta gratuita para participantes do PET-Saúde Clima UFG registrarem atividades, anexarem
@@ -27,6 +27,7 @@ export default function TermsPage() {
         <h2>O que o app faz e o que não faz</h2>
         <ul>
           <li>Calcula as horas pela regra do programa: cada hora iniciada conta como hora cheia.</li>
+          <li>Preenche a atividade a partir de uma frase falada ou escrita. O app pode entender errado: confira os campos antes de adicionar.</li>
           <li>Monta a folha no modelo do Ministério da Saúde para você baixar e assinar.</li>
           <li>Prepara o link do Google Forms de cada atividade. O envio acontece no Google, feito por você.</li>
           <li>Não substitui as orientações da coordenação nem o processo de entrega definido pelo seu GAT.</li>

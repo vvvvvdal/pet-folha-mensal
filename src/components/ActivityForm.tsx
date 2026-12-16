@@ -2,6 +2,7 @@
 
 import { createPortal } from "react-dom";
 import { useEffect, useState, type FormEvent } from "react";
+import type { SpeechActivity, SpeechField } from "@/lib/voice-activity";
 import { Activity, ModalityType, ActivityTemplate } from "@/types";
 import {
   calcPetHours,
@@ -12,6 +13,7 @@ import {
 import { Plus, X } from "lucide-react";
 import { DateInput, TimeInput } from "./DateInput";
 import { Modal } from "./Modal";
+import { VoiceFill } from "./VoiceFill";
 import { useDialog } from "@/context/DialogContext";
 import "./frequency-redesign.css";
 
@@ -47,10 +49,17 @@ export function ActivityForm({
   const [templateId, setTemplateId] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [hasDraft, setHasDraft] = useState(false);
+  // Fields just filled by "Preencher falando", marked for a moment so the person sees what changed.
+  const [spoken, setSpoken] = useState<string[]>([]);
   const { confirm } = useDialog();
   useEffect(() => {
     if (error) document.getElementById("activity-error")?.scrollIntoView({ block: "nearest" });
   }, [error]);
+  useEffect(() => {
+    if (!spoken.length) return;
+    const timer = window.setTimeout(() => setSpoken([]), 1800);
+    return () => window.clearTimeout(timer);
+  }, [spoken]);
   const hours = calcPetHours(start, end);
   const [year, month] = monthKey.split("-").map(Number);
   const lastDate = `${monthKey}-${new Date(year, month, 0).getDate()}`;
@@ -59,6 +68,47 @@ export function ActivityForm({
     onDirtyChange?.(true);
     setError("");
   }
+  function fillFromSpeech(result: SpeechActivity): SpeechField[] {
+    const changed: string[] = [];
+    if (result.description) {
+      setDescription(result.description);
+      setTemplateId(result.templateId ?? "");
+      changed.push("description");
+    }
+    if (result.date) {
+      setDate(result.date);
+      changed.push("date");
+    }
+    if (result.modality) {
+      setModality(result.modality);
+      changed.push("modality");
+    }
+    if (result.start) {
+      setStart(result.start);
+      changed.push("start");
+    }
+    if (result.end) {
+      setEnd(result.end);
+      changed.push("end");
+    }
+    if (changed.length) dirty();
+    setSpoken(changed);
+    // A second sentence can complete what the first left out, so check the form, not only this result.
+    const missing: SpeechField[] = [];
+    if (!(result.description || description.trim())) missing.push("description");
+    if (!(result.start || start)) missing.push("start");
+    if (!(result.end || end)) missing.push("end");
+    const ids: Record<SpeechField, string> = { description: "activity-description", start: "activity-start", end: "activity-end" };
+    if (missing.length) {
+      requestAnimationFrame(() => {
+        const field = document.getElementById(ids[missing[0]]);
+        field?.scrollIntoView({ block: "nearest" });
+        field?.focus({ preventScroll: true });
+      });
+    }
+    return missing;
+  }
+  const fieldClass = (name: string, base = "field") => (spoken.includes(name) ? `${base} voice-filled` : base);
   function clearDraft() {
     setDate(getDefaultActivityDate(monthKey));
     setStart("");
@@ -135,7 +185,7 @@ export function ActivityForm({
     </div>
   );
   const descriptionField = (
-    <div className="field entry-description">
+    <div className={fieldClass("description", "field entry-description")}>
       <label htmlFor="activity-description">Atividade realizada</label>
       <textarea
         id="activity-description"
@@ -152,7 +202,7 @@ export function ActivityForm({
     </div>
   );
   const dateField = (
-    <div className="field">
+    <div className={fieldClass("date")}>
       <label htmlFor="activity-date">Data</label>
       <DateInput
         id="activity-date"
@@ -168,7 +218,7 @@ export function ActivityForm({
     </div>
   );
   const modalityField = (
-    <div className="field">
+    <div className={fieldClass("modality")}>
       <label htmlFor="activity-modality">Modalidade</label>
       <select
         id="activity-modality"
@@ -185,7 +235,7 @@ export function ActivityForm({
     </div>
   );
   const timeField = (id: string, label: string, value: string, set: (value: string) => void) => (
-    <div className="field">
+    <div className={fieldClass(id === "activity-start" ? "start" : "end")}>
       <label htmlFor={id}>{label}</label>
       <TimeInput
         id={id}
@@ -234,6 +284,12 @@ export function ActivityForm({
               </button>
             </header>
             <div className="editor-body editor-fields">
+              {dialogOpen && (
+                <VoiceFill
+                  context={{ monthKey, templates, gatNumber: defaultGatNumber, gatName: defaultGatName }}
+                  onFill={fillFromSpeech}
+                />
+              )}
               {templateField}
               {descriptionField}
               {dateField}
