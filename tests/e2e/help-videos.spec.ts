@@ -13,7 +13,7 @@ test("Ajuda mostra os vídeos e só cria o player ao tocar", async ({ page, isMo
   const help = page.getByRole("dialog", { name: "Ajuda com sua folha" });
   await expect(help.getByRole("heading", { name: "Vídeos", exact: true })).toBeVisible();
   const rows = help.locator(".tutorial-row");
-  await expect(rows).toHaveCount(7);
+  await expect(rows).toHaveCount(8);
   await expect(help.locator("iframe")).toHaveCount(0);
   expect(youtube).toEqual([]);
 
@@ -45,9 +45,9 @@ test("página inicial destaca o vídeo 00 e só cria o player ao tocar", async (
   await page.goto("/");
   const section = page.locator("#videos");
   await expect(section.getByRole("heading", { name: "Vídeos tutoriais" })).toBeVisible();
-  // The featured video plus six rows: seven buttons, and no player before a tap.
-  await expect(section.locator("button[aria-expanded]")).toHaveCount(7);
-  await expect(section.locator(".tutorial-row")).toHaveCount(6);
+  // The featured video plus seven rows: eight buttons, and no player before a tap.
+  await expect(section.locator("button[aria-expanded]")).toHaveCount(8);
+  await expect(section.locator(".tutorial-row")).toHaveCount(7);
   await expect(section.locator("iframe")).toHaveCount(0);
 
   const featured = section.locator(".tutorial-featured-button");

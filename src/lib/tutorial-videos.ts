@@ -22,6 +22,7 @@ export const TUTORIAL_VIDEOS: TutorialVideo[] = [
   { number: "04", title: "Comprovantes", duration: "0:41", computer: "De6ZPpeAbFI", phone: "05EuPS5Z6kg", thumbnail: "/images/tutoriais/04.jpg" },
   { number: "05", title: "Gerar, assinar e entregar a folha", duration: "0:47", computer: "h-BIJn5bclQ", phone: "Mg-W0YiZiA0", thumbnail: "/images/tutoriais/05.jpg" },
   { number: "06", title: "Outro aparelho e cópias", duration: "0:52", computer: "2Vno1_I-FZM", phone: "FV-XKZFelU4", thumbnail: "/images/tutoriais/06.jpg" },
+  { number: "07", title: "Preencher falando", duration: "0:52", computer: "7YjXcZU61CU", phone: "TdVpeEWBDY4", thumbnail: "/images/tutoriais/07.jpg" },
 ];
 
 export function tutorialEmbedUrl(id: string) {
