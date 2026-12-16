@@ -49,7 +49,7 @@ function recognitionConstructor(): RecognitionConstructor | undefined {
 
 const subscribe = () => () => {};
 
-export type SpeechProblem = "denied" | "silence" | "offline" | "no-microphone" | "unavailable";
+export type SpeechProblem = "denied" | "silence" | "offline" | "no-service" | "no-microphone" | "unavailable";
 
 const PROBLEMS: Record<string, SpeechProblem> = {
   "not-allowed": "denied",
@@ -99,7 +99,10 @@ export function useSpeechInput(onSentence: (sentence: string) => void) {
     session.onerror = (event) => {
       if (event.error === "aborted") return;
       failed = true;
-      setProblem(PROBLEMS[event.error] ?? "unavailable");
+      // Brave, Chromium and app webviews expose the API without Google's speech service:
+      // they fail with "network" even online, so only call it a connection problem when offline.
+      if (event.error === "network" && navigator.onLine) setProblem("no-service");
+      else setProblem(PROBLEMS[event.error] ?? "unavailable");
     };
     session.onend = () => {
       recognition.current = null;

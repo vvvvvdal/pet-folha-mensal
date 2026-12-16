@@ -12,6 +12,7 @@ const PROBLEM_TEXT: Record<SpeechProblem, string> = {
   denied: "Permita o microfone no navegador para usar, ou escreva a frase abaixo.",
   silence: "Não ouvi nada. Toque e fale de novo.",
   offline: "Sem conexão para transcrever. Escreva a frase abaixo.",
+  "no-service": "Este navegador não transcreve voz, como o Brave. Use o Chrome, o Edge ou o Safari, ou escreva a frase abaixo.",
   "no-microphone": "Não encontrei um microfone. Escreva a frase abaixo.",
   unavailable: "O navegador não liberou a transcrição. Escreva a frase abaixo.",
 };

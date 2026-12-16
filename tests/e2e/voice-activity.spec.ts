@@ -157,6 +157,14 @@ test("microfone negado oferece escrever a frase", async ({ page }) => {
   await expect(dialog.getByLabel("Frase da atividade")).toBeVisible();
 });
 
+test("navegador sem serviço de voz não fala em falta de conexão", async ({ page }) => {
+  const dialog = await seed(page, "fake");
+  await say(page, "", "network");
+  await expect(dialog.getByText(/Este navegador não transcreve voz/)).toBeVisible();
+  await expect(dialog.getByText(/Sem conexão/)).toHaveCount(0);
+  await expect(dialog.getByLabel("Frase da atividade")).toBeVisible();
+});
+
 test("sem transcrição no navegador, a frase escrita preenche sem enviar", async ({ page }) => {
   const dialog = await seed(page, "none");
   await expect(dialog.getByRole("button", { name: "Preencher falando" })).toHaveCount(0);
