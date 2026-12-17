@@ -1,0 +1,159 @@
+/* Phones (< 900px): windows follow the iPhone pattern (Apple HIG).
+   - Sheet: every dialog and Novidades rise from the bottom with a grip; drag down, Escape, X or a tap outside closes.
+   - Menu: Drive and Cópia stay under the button that opened them, without dimming the page.
+   - Alert: confirmations stay centered.
+   One dim for sheets and alerts (black 40%, no blur), and the page behind does not scroll or bounce. */
+
+/* The page stops behind any open window: no scroll, no rubber band moving the top bar.
+   Only <html> is locked; a locked <body> would become its own scroll box and drop sticky bars. */
+html:has(.pet-dialog[open]) { overflow: hidden; }
+@media (max-width: 899px) {
+  html:has(.pet-dialog[open], :is(.news-popover, .drive-popover, .backup-popover, .pdf-menu-panel, .attachment-source-popover, .sync-popover):popover-open) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+}
+
+@media (max-width: 899px) {
+  /* ---------- dim ---------- */
+  .pet-dialog::backdrop,
+  :is(.news-popover, .pdf-menu-panel)::backdrop {
+    background: rgb(0 0 0 / 40%);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    pointer-events: auto;
+  }
+  :is(.drive-popover, .backup-popover)::backdrop { background: transparent; pointer-events: none; }
+
+  /* iOS 26 Safari does not draw ::backdrop under the status bar and the address bar (WebKit 300965);
+     only the page's own background reaches those edges, so it takes the dimmed color while a window is open. */
+  html:has(.pet-dialog[open], :is(.news-popover, .pdf-menu-panel):popover-open),
+  html:has(.pet-dialog[open], :is(.news-popover, .pdf-menu-panel):popover-open) body {
+    background-color: color-mix(in srgb, var(--background) 60%, #000);
+  }
+  /* Under a dim the bottom bar is simply darkened; its own blur would turn into a smudge. */
+  html:has(.pet-dialog[open], :is(.news-popover, .pdf-menu-panel):popover-open) .dashboard-shell .mobile-tabbar {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--surface);
+  }
+
+  /* ---------- sheets ---------- */
+  html .pet-dialog:is(.pet-dialog-sheet, .pet-dialog-editor) {
+    width: 100%;
+    max-width: none;
+    margin: auto 0 0;
+    max-height: 100dvh;
+  }
+  html .pet-dialog.pet-dialog-sheet > :is(div, section) {
+    position: relative;
+    max-height: 92dvh;
+    border-radius: 24px 24px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    overscroll-behavior: contain;
+  }
+  /* The header is the handle: touches there drag the sheet instead of scrolling (Modal.tsx). */
+  html .pet-dialog.pet-dialog-sheet > :is(div, section) > :first-child { touch-action: none; }
+  .pet-dialog-editor .editor-foot { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+  /* The grip: the same 36 x 5 bar as iOS, at the top of every sheet. */
+  .pet-dialog.pet-dialog-sheet > :is(div, section)::before,
+  .news-popover::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: calc(50% - 18px);
+    z-index: 2;
+    width: 36px;
+    height: 5px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--muted) 45%, transparent);
+  }
+
+  /* Novidades: a sheet instead of a card under the bell. */
+  html .news-popover {
+    position: fixed;
+    inset: auto 0 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: 88dvh;
+    border-width: 1px 0 0;
+    border-radius: 24px 24px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .news-popover:popover-open { display: flex; flex-direction: column; }
+  .news-popover > header { display: flex; align-items: flex-start; gap: 12px; padding: 24px 20px 16px; touch-action: none; }
+  .news-popover > header > div { flex: 1; min-width: 0; }
+  .news-popover .news-done { display: inline-flex; }
+  .news-popover .news-scroll { flex: 1; max-height: none; min-height: 0; }
+  .news-popover .compact-releases > :is(article, details) { padding: 20px; }
+
+  /* ---------- alerts ---------- */
+  html .pet-dialog.pet-dialog-alert { width: min(360px, calc(100vw - 40px)); margin: auto; }
+  html .pet-dialog.pet-dialog-alert > div { border-radius: 24px; }
+
+  /* ---------- menus (Drive, Cópia) ---------- */
+  html .drive-popover {
+    /* Under the button, kept inside the screen. */
+    inset: var(--drive-top, 76px) auto auto max(12px, calc(100vw - var(--drive-right, 12px) - min(280px, 100vw - 24px)));
+    width: min(280px, calc(100vw - 24px));
+    max-height: calc(100dvh - var(--drive-top, 76px) - 12px);
+    padding: 6px;
+    border-radius: 18px; /* concentric: 12px items + 6px padding */
+  }
+  html .backup-popover {
+    inset: var(--backup-top, 76px) auto auto max(12px, calc(100vw - var(--backup-right, 12px) - min(320px, 100vw - 24px)));
+    width: min(320px, calc(100vw - 24px));
+    border-radius: var(--radius-xl);
+  }
+  .drive-popover > :is(a, button) { min-height: 48px; gap: 12px; border-radius: var(--radius-md); font-size: 16px; }
+  .drive-popover > :is(a, button) > svg { color: var(--accent); }
+
+  /* ---------- top bar: translucent once content runs under it, compact title ---------- */
+  .dashboard-shell .app-topbar { padding-top: calc(12px + env(safe-area-inset-top)); }
+  .dashboard-shell[data-scrolled] .app-topbar {
+    background: color-mix(in srgb, var(--background) 82%, transparent);
+    box-shadow: 0 0.5px 0 var(--border);
+  }
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .dashboard-shell[data-scrolled] .app-topbar {
+      -webkit-backdrop-filter: blur(20px) saturate(1.8); /* slop-lint-disable-line content scrolls under the top bar (iOS material) */
+      backdrop-filter: blur(20px) saturate(1.8); /* slop-lint-disable-line content scrolls under the top bar (iOS material) */
+    }
+  }
+  .mobile-brand { display: grid; align-items: center; min-width: 0; }
+  .mobile-brand > * { grid-area: 1 / 1; }
+  .topbar-title {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 22px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    opacity: 0;
+    transform: translateY(6px);
+    pointer-events: none;
+  }
+  .dashboard-shell[data-title-hidden] .topbar-title { opacity: 1; transform: none; }
+  .dashboard-shell[data-title-hidden] .mobile-brand > :not(.topbar-title) { opacity: 0; pointer-events: none; }
+}
+@media (min-width: 900px) {
+  .topbar-title, .news-popover .news-done { display: none; }
+}
+.news-done { display: none; }
+
+/* ---------- motion ---------- */
+@media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+  .pet-dialog:is(.pet-dialog-sheet, .pet-dialog-editor)[open] > :is(div, section, .editor-panel, .new-activity-dialog),
+  .news-popover:popover-open {
+    animation: sheet-rise 320ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .pet-dialog.pet-dialog-alert[open] > div { animation: alert-pop 200ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .pet-dialog[open]::backdrop,
+  :is(.news-popover, .pdf-menu-panel):popover-open::backdrop { animation: dim-in 240ms ease-out; }
+  .topbar-title, .mobile-brand > * { transition: opacity 160ms ease, transform 160ms ease; }
+  .dashboard-shell .app-topbar { transition: box-shadow 150ms ease, background-color 150ms ease; }
+}
+@keyframes sheet-rise { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes alert-pop { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: none; } }
+@keyframes dim-in { from { opacity: 0; } to { opacity: 1; } }

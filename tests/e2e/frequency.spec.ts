@@ -1184,10 +1184,12 @@ test("novidades na entrada mostram publicação e histórico nos dois temas", as
   const history = panel.locator(".compact-releases > details");
   await expect(history).toHaveCSS("border-bottom-width", "0px");
   await expect(panel).toHaveCSS("overflow", "hidden");
-  expect(await panel.evaluate((element) => getComputedStyle(element, "::before").content)).toBe("none");
+  // Phones show Novidades as a sheet whose only ::before is the grip; computers draw nothing there.
+  expect(await panel.evaluate((element) => getComputedStyle(element, "::before").content)).toBe(testInfo.project.name === "mobile" ? '""' : "none");
   await panel.getByText("Ver atualizações anteriores", { exact: true }).click();
   await expect(panel.getByText("Sua folha continua neste navegador", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Fechar novidades" }).click();
+  if (testInfo.project.name === "mobile") await panel.getByRole("button", { name: "OK", exact: true }).click();
+  else await page.getByRole("button", { name: "Fechar novidades" }).click();
   await expect(panel).not.toBeVisible();
 });
 
@@ -1263,7 +1265,7 @@ test("Conta retorna à aba de origem e devolve o foco ao avatar", async ({ page 
   await nav.getByRole("button", { name: "Frequência", exact: true }).click();
   await openActivityForm(page);
   const editor = page.getByRole("dialog", { name: "Adicionar atividade", exact: true });
-  await expect(editor.locator(".new-activity-dialog")).toHaveCSS("animation-name", "mobile-editor-enter");
+  await expect(editor.locator(".new-activity-dialog")).toHaveCSS("animation-name", "sheet-rise");
   const description = page.getByLabel("Atividade realizada", { exact: true });
   await description.fill("Rascunho descartado");
   await closeActivityForm(page);

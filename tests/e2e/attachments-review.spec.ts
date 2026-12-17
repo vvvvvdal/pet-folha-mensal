@@ -47,6 +47,8 @@ test("revisão mantém lote temporário, permite descartar e salva vínculos por
   const review = page.getByRole("dialog", { name: "Conferir comprovantes" });
   await expect(review).toBeVisible();
   if (testInfo.project.name === "mobile") {
+    // Measure after the sheet has finished rising.
+    await review.locator(".editor-panel").evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
     const box = await review.locator(".editor-panel").boundingBox();
     expect(box).not.toBeNull();
     expect(Math.abs(page.viewportSize()!.height - (box!.y + box!.height))).toBeLessThanOrEqual(2);
@@ -107,6 +109,8 @@ test("revisão mantém lote temporário, permite descartar e salva vínculos por
   const edit = page.getByRole("dialog", { name: "Alterar atividades do comprovante" });
   await expect(edit).toBeVisible();
   if (testInfo.project.name === "mobile") {
+    // Measure after the sheet has finished rising.
+    await edit.locator(".editor-panel").evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
     const box = await edit.locator(".editor-panel").boundingBox();
     expect(box).not.toBeNull();
     expect(Math.abs(page.viewportSize()!.height - (box!.y + box!.height))).toBeLessThanOrEqual(2);

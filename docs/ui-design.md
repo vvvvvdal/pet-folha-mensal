@@ -51,9 +51,23 @@ Fechar **Adicionar atividade** com algo preenchido (X, Voltar, Escape ou arrasta
 - Em espaço amplo, agrupe campos relacionados na faixa **Nova atividade** acima da lista completa do mês. Data, chegada e saída pedem larguras menores que a descrição. No celular, o botão fixo abre a folha inferior e os registros seguem em cartões.
 - Use **Frequência**, **Folha** e **Comprovantes** no menu lateral (computador) e na barra inferior (celular). Mês, perfil e GAT dão contexto. Conta abre pelo avatar; o menu do perfil reúne identificação, meses, tema, ajuda e saída.
 - A barra inferior flutua sobre o conteúdo, como nos apps atuais (WhatsApp, Instagram): é uma cápsula afastada 12 px das bordas, com fundo translúcido desfocado e sombra. Cada aba mostra ícone e nome, e a aba ativa ganha uma cápsula própria. A barra tem cerca de 58 px de altura, com botões de 48 px e rótulos em 12 px, como no Material 3 e no WhatsApp; é a única exceção ao mínimo de 14 px. Apple HIG e NN/g pedem rótulo visível; o Material aceita só ícones apenas quando o significado é óbvio, e Folha e Comprovantes não são.
-- No celular, todo menu aberto por um botão do topo (Drive, Cópia, Novidades) desce logo abaixo do cabeçalho. Formulários e o menu do PDF, que nascem da parte de baixo da tela, sobem como folha inferior. Folhas de edição fecham ao arrastar o cabeçalho para baixo.
+- **Janelas no celular seguem o iPhone (Apple HIG), em três tipos** (`src/components/mobile-app.css`):
+  - **Folha:** Novidades, Ajuda, Avaliação, PDF pronto, Configurações, editores e o menu do PDF sobem da parte de baixo, com cantos de 24 px no topo, puxador e espaço para a barra do iPhone. Fecham por X, Escape, toque fora ou arrastando o topo para baixo. O conflito do Drive é a exceção, porque exige uma escolha.
+  - **Menu:** Drive e Cópia abrem logo abaixo do botão, inteiros na tela, sem escurecer.
+  - **Alerta:** as confirmações (`variant="alert"`) ficam no centro e só fecham pelos botões ou Escape.
+- **Escurecimento e trava no celular:**
+  - Folhas e alertas escurecem com preto a 40%, sem desfoque.
+  - Enquanto há janela aberta, só o `<html>` trava a rolagem. Travar também o `<body>` o transforma numa caixa de rolagem própria, e a barra inferior fixa cai para o fim da página.
+  - O fundo do `<html>` escurece junto, porque o Safari do iOS 26 não pinta o `::backdrop` sob as barras de status e de endereço ([WebKit 300965](https://bugs.webkit.org/show_bug.cgi?id=300965)).
+  - A barra inferior perde o desfoque próprio sob o escurecimento.
+- **Topo do celular:** quando o conteúdo rola por baixo, o topo fica translúcido. Quando o título grande sai da tela, o nome da aba aparece pequeno no topo, como nos apps do iPhone.
+- **Cantos arredondados** seguem os três tipos de forma da Apple ([WWDC25, novo design](https://developer.apple.com/videos/play/wwdc2025/356/)) e a escala de `interface.css` (`--radius-sm` 8, `--radius-md` 12, `--radius-lg` 16, `--radius-xl` 24, `--radius-pill`):
+  - **Cápsula** (`--radius-pill`) para chips, barra inferior, barras de progresso e botões redondos.
+  - **Fixo** 12 px para controles (botões, campos, ícones) e de 20 a 24 px para cartões e folhas.
+  - **Concêntrico** para o que fica dentro de outra forma: o raio de dentro é o de fora menos o espaçamento. Exemplos: o seletor Mensal/Semanal tem 12 por fora, 4 de espaço e 8 por dentro; o menu do Drive tem 18 por fora, 6 de espaço e 12 nos itens.
+  - O canto contínuo da Apple (`corner-shape: squircle`) fica de fora enquanto o Safari não o suportar.
 - No topo do celular, o status do Drive é só um ícone redondo: ✓ verde salvo, nuvem azul com anel girando enviando, âmbar sem conexão ou com login vencido, vermelho em falha (tocar tenta de novo). O texto fica para leitores de tela e no `title`.
-- **Poucas linhas na moldura.** Só ficam a divisória vertical da barra lateral e a linha do perfil dentro dela. O topo tem a cor da página e não tem linha; no celular, como fica fixo, ganha uma sombra fina só quando o conteúdo rola por baixo. Separação entre blocos vem de espaço e de cartões; linhas só dentro de listas e tabelas.
+- **Poucas linhas na moldura.** Só ficam a divisória vertical da barra lateral e a linha do perfil dentro dela. O topo tem a cor da página e não tem linha; no celular, como fica fixo, ganha material translúcido e uma linha fina só quando o conteúdo rola por baixo. Separação entre blocos vem de espaço e de cartões; linhas só dentro de listas e tabelas.
 - **Sem rodapé depois do login** (como Linear, Notion, Gmail). A página inicial mantém o rodapé com Privacidade e Termos. Dentro do app:
   - "Avaliar o PET Folha" fica no menu do perfil e na Conta;
   - Projeto, Privacidade, Termos e créditos ficam na faixa "Sobre", no fim da Ajuda;

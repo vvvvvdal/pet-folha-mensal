@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import "./mobile-app.css";
 
 const PHONE = "(max-width: 899px)";
+/** How far from the top of a sheet a drag may start (the grip and the title). */
+const HANDLE_ZONE = 64;
 
-/** Phones: dragging an editor sheet down by its header closes it, like native bottom sheets. */
+/** Phones: dragging a sheet down by its grip or header closes it, like native bottom sheets. */
 function useDragToClose(ref: React.RefObject<HTMLDialogElement | null>, active: boolean, onClose: () => void) {
   const closeRef = useRef(onClose);
   useEffect(() => { closeRef.current = onClose; });
@@ -16,10 +19,12 @@ function useDragToClose(ref: React.RefObject<HTMLDialogElement | null>, active: 
     let offset = 0;
     const down = (event: PointerEvent) => {
       const target = event.target as Element;
-      if (event.pointerType === "mouse" || !window.matchMedia(PHONE).matches) return;
-      if (!target.closest(".editor-head") || target.closest("button, a, input, select, textarea")) return;
+      if (!window.matchMedia(PHONE).matches) return;
+      if (target.closest("button, a, input, select, textarea, label")) return;
       sheet = dialog.firstElementChild as HTMLElement | null;
       if (!sheet) return;
+      const inHandle = target.closest(".editor-head") || event.clientY - sheet.getBoundingClientRect().top < HANDLE_ZONE;
+      if (!inHandle || sheet.scrollTop > 0) { sheet = null; return; }
       startY = event.clientY;
       offset = 0;
       sheet.style.transition = "none";
@@ -64,21 +69,22 @@ export function Modal({
   isOpen: boolean;
   onClose: () => void;
   label: string;
-  variant?: "default" | "editor";
+  /** default: a sheet on phones, a centered card on computers; editor: a tall form sheet; alert: a centered confirmation. */
+  variant?: "default" | "editor" | "alert";
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useDragToClose(ref, isOpen && variant === "editor", onClose);
+  const downOnBackdrop = useRef(false);
+  useDragToClose(ref, isOpen && variant !== "alert", onClose);
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog || !isOpen) return;
     const previousFocus = document.activeElement;
+    // The page behind stops scrolling through CSS on <html> (mobile-app.css). Locking <body> as
+    // well would turn it into its own scroll box and drop the sticky bottom bar to the page end.
     dialog.showModal();
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     return () => {
       dialog.close();
-      document.body.style.overflow = previousOverflow;
       if (previousFocus instanceof HTMLElement && previousFocus.isConnected)
         previousFocus.focus();
     };
@@ -87,8 +93,15 @@ export function Modal({
   return (
     <dialog
       ref={ref}
-      className={"pet-dialog screen-only" + (variant === "editor" ? " pet-dialog-editor" : "")}
+      className={"pet-dialog screen-only " + (variant === "editor" ? "pet-dialog-editor" : variant === "alert" ? "pet-dialog-alert" : "pet-dialog-sheet")}
       aria-label={label}
+      // Phones: a tap on the dim around a sheet closes it, as on iOS. Alerts wait for a choice.
+      onPointerDown={(event) => { downOnBackdrop.current = event.target === event.currentTarget; }}
+      onClick={(event) => {
+        if (variant === "alert" || !downOnBackdrop.current || event.target !== event.currentTarget) return;
+        downOnBackdrop.current = false;
+        if (window.matchMedia(PHONE).matches) onClose();
+      }}
       onCancel={(event) => {
         event.preventDefault();
         onClose();

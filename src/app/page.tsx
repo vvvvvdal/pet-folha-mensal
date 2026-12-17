@@ -103,14 +103,31 @@ import { useDriveSync } from "@/lib/use-drive-sync";
 import { createMonthBackup, removeMonthAttachments } from "@/lib/month-backup";
 import { removeProfileFromDevice } from "@/lib/storage";
 
-// Phones: the top bar only shows its shadow once content scrolls under it (no re-render per scroll).
+// Phones: the top bar turns translucent once content scrolls under it, and shows the page title in
+// small type once the large title has scrolled away, like iOS (no re-render per scroll).
 // A callback ref runs when the shell actually mounts, which can be after the profile loads.
 function watchShellScroll(shell: HTMLDivElement | null) {
   if (!shell) return;
-  const update = () => shell.toggleAttribute("data-scrolled", window.scrollY > 4);
+  let frame = 0;
+  const update = () => {
+    frame = 0;
+    shell.toggleAttribute("data-scrolled", window.scrollY > 4);
+    const title = shell.querySelector(".workspace-main h1, .account-screen h1");
+    const bar = shell.querySelector(".app-topbar");
+    const hidden = !!title && !!bar && title.getBoundingClientRect().bottom < bar.getBoundingClientRect().bottom;
+    shell.toggleAttribute("data-title-hidden", hidden);
+  };
+  const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
   update();
-  window.addEventListener("scroll", update, { passive: true });
-  return () => window.removeEventListener("scroll", update);
+  window.addEventListener("scroll", schedule, { passive: true });
+  // A tab change swaps the title without a scroll event.
+  const observer = new MutationObserver(schedule);
+  observer.observe(shell, { childList: true, subtree: true });
+  return () => {
+    window.removeEventListener("scroll", schedule);
+    observer.disconnect();
+    cancelAnimationFrame(frame);
+  };
 }
 
 export default function Home() {

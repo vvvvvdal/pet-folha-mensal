@@ -211,7 +211,7 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   width: 44px;
   height: 44px;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   color: var(--muted);
   background: transparent;
 }
@@ -1857,7 +1857,7 @@ body {
   gap: 4px;
   padding: 4px;
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: var(--radius-md);
   background: var(--background);
   margin-bottom: 24px;
 }
@@ -1867,7 +1867,7 @@ body {
   min-width: 0;
   padding: 9px 8px;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--radius-sm); /* concentric: 12px outer minus 4px padding */
   color: var(--body);
   line-height: 1.4;
 }

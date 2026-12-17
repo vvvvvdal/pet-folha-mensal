@@ -10,6 +10,11 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
+  // The system bars follow the page background (Android Chrome and the installed app).
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f6f8f6" },
+    { media: "(prefers-color-scheme: dark)", color: "#17181c" },
+  ],
 };
 
 export const metadata: Metadata = {

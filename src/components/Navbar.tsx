@@ -72,6 +72,15 @@ export function Navbar(props: NavbarProps) {
     return true;
   }
 
+  // Phones: the Cópia menu opens right under its button, like an iOS menu.
+  function positionBackupPanel() {
+    const panel = backupRef.current;
+    const trigger = panel?.ownerDocument.querySelector<HTMLElement>('[popovertarget="mobile-backup-menu"]');
+    if (!panel || !trigger) return;
+    const rect = trigger.getBoundingClientRect();
+    panel.style.setProperty("--backup-top", `${Math.max(12, rect.bottom + 8)}px`);
+    panel.style.setProperty("--backup-right", `${Math.max(12, window.innerWidth - rect.right)}px`);
+  }
   function positionDrivePanel() {
     const trigger = driveButtonRef.current;
     const panel = drivePanelRef.current;
@@ -157,7 +166,7 @@ export function Navbar(props: NavbarProps) {
       </div>
     </div></aside>
     <header className="app-topbar">
-      <div className="mobile-brand"><Brand /></div>
+      <div className="mobile-brand"><Brand /><span className="topbar-title" aria-hidden="true">{activeTab === "dashboard" ? "Frequência" : activeTab === "attachments" ? "Comprovantes" : activeTab === "official" ? "Folha" : "Conta"}</span></div>
       <div className="app-top-actions">
       {cloud ? <>
         {cloud.status}
@@ -190,7 +199,7 @@ export function Navbar(props: NavbarProps) {
           <button type="button" onClick={() => driveAction(chooseBackup)}><Upload size={18} aria-hidden="true" />Importar cópia .json</button>
         </div>
       </> : <><button className="secondary-button top-restore" onClick={chooseBackup}><Upload size={18} aria-hidden="true" />Restaurar cópia</button><button className="secondary-button top-save" onClick={onExportBackup}><Download size={18} aria-hidden="true" /><span>Salvar cópia</span>{hasChanges && <span className="change-indicator" aria-label="Alterações sem cópia" />}</button><button type="button" className="secondary-button mobile-copy" popoverTarget="mobile-backup-menu" aria-expanded={backupOpen} aria-controls="mobile-backup-menu"><Download size={18} aria-hidden="true" />Cópia<ChevronDown size={16} aria-hidden="true" />{hasChanges && <span className="change-indicator" aria-label="Alterações sem cópia" />}</button>
-      <div ref={backupRef} id="mobile-backup-menu" popover="auto" className="backup-popover" role="region" aria-label="Cópia de segurança" onToggle={(event) => setBackupOpen(event.newState === "open")}>
+      <div ref={backupRef} id="mobile-backup-menu" popover="auto" className="backup-popover" role="region" aria-label="Cópia de segurança" onBeforeToggle={(event) => { if (event.newState === "open") positionBackupPanel(); }} onToggle={(event) => setBackupOpen(event.newState === "open")}>
         <h2>Cópia de segurança</h2>
         <button type="button" onClick={() => { backupRef.current?.hidePopover(); onExportBackup(); }}><Download size={22} aria-hidden="true" /><span><strong>Salvar cópia</strong><small>Baixar seus registros e comprovantes.</small></span></button>
         <button type="button" onClick={() => { backupRef.current?.hidePopover(); chooseBackup(); }}><Upload size={22} aria-hidden="true" /><span><strong>Restaurar cópia</strong><small>Abrir uma cópia salva em arquivo.</small></span></button>

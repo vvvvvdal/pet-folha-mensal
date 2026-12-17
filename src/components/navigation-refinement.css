@@ -49,22 +49,10 @@ html[data-theme="dark"] :is(.news-popover, .profile-popover, .backup-popover, .d
 }
 @media (max-width: 899px) {
   .app-topbar .desktop-drive { flex-shrink: 0; min-height: 44px; gap: 5px; padding: 0 10px; font-size: 14px; }
-  /* Every menu opened from the top bar drops down under it, full width: Drive, Cópia and Novidades.
-     Forms and the PDF menu, opened from lower on the screen, still rise from the bottom. */
-  .drive-popover {
-    inset: var(--drive-top, 76px) 12px auto 12px;
-    width: auto;
-    max-height: calc(100dvh - var(--drive-top, 76px) - 12px);
-    padding: 8px;
-    border-radius: 20px;
-  }
-  .backup-popover { inset: 76px 12px auto 12px; width: auto; }
-  :is(.drive-popover, .backup-popover)::backdrop { background: linear-gradient(to bottom, transparent 72px, #0005 72px); pointer-events: none; }
-  .drive-popover > :is(a, button) { min-height: 52px; gap: 12px; font-size: 16px; }
-  .drive-popover > :is(a, button) > svg { color: var(--accent); }
+  /* Menus (Drive, Cópia), Novidades and every dialog on phones: mobile-app.css. */
 }
 @media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
-  html :is(.drive-popover, .backup-popover, .news-popover):popover-open { animation: top-menu-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  html :is(.drive-popover, .backup-popover):popover-open { animation: top-menu-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1); transform-origin: top right; }
 }
 @keyframes top-menu-in { from { transform: translateY(-8px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media print { .drive-popover { display: none !important; } }
@@ -142,13 +130,6 @@ html[data-theme="dark"] :is(.news-popover, .profile-popover, .backup-popover, .d
   .workspace-main > .sheet-view.animate-fade-in { animation: none; }
   .pet-dialog-editor > :is(.editor-panel, .new-activity-dialog) { animation: none; }
 }
-@media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
-  .pet-dialog-editor[open] > :is(.editor-panel, .new-activity-dialog) { animation: mobile-editor-enter 200ms ease-out; }
-}
-@keyframes mobile-editor-enter {
-  from { opacity: 0.75; transform: translateY(18px); }
-  to { opacity: 1; transform: none; }
-}
 
 /* Bottom navigation on phones: a floating capsule over the content, like current iOS and Android apps
    (WhatsApp, Instagram). Labels stay visible (Apple HIG, NN/g); the active tab gets its own capsule.
@@ -216,9 +197,4 @@ html[data-theme="dark"] :is(.news-popover, .profile-popover, .backup-popover, .d
   }
 }
 
-/* Phones: the sticky top bar has no line; a soft shadow appears only once the page scrolls under it. */
-@media (max-width: 899px) {
-  .dashboard-shell .app-topbar { transition: box-shadow 150ms ease; }
-  .dashboard-shell[data-scrolled] .app-topbar { box-shadow: 0 1px 0 var(--border), 0 6px 16px rgb(0 0 0 / 6%); }
-  html[data-theme="dark"] .dashboard-shell[data-scrolled] .app-topbar { box-shadow: 0 1px 0 var(--border), 0 6px 16px rgb(0 0 0 / 30%); }
-}
+/* Phones: the sticky top bar has no line; once the page scrolls under it, it turns translucent (mobile-app.css). */

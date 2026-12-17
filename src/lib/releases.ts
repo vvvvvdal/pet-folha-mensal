@@ -1,6 +1,17 @@
 // Dates are publication dates in São Paulo, not the build or the visitor's date.
 export const RELEASES = [
   {
+    date: "2026-12-17",
+    title: "No celular, janelas como no iPhone",
+    changes: [
+      "Novidades, Ajuda, Avaliação e as outras janelas sobem de baixo com um puxador. Para fechar, arraste para baixo, toque fora ou use o X.",
+      "Com uma janela aberta, a página atrás não rola mais, o topo fica no lugar e a tela inteira escurece por igual, inclusive a barra de baixo.",
+      "Drive e Cópia abrem logo abaixo do botão, como os menus do iPhone. As confirmações, como Excluir, continuam no meio da tela.",
+      "Ao rolar, o topo fica translúcido e mostra o nome da aba em que você está.",
+      "Cantos arredondados no mesmo padrão em botões, seletores e menus.",
+    ],
+  },
+  {
     date: "2026-12-15",
     title: "Adicione a atividade falando",
     changes: [

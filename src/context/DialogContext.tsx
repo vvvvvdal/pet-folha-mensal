@@ -135,7 +135,7 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
       {children}
 
       {dialog.isOpen && (
-        <Modal isOpen={dialog.isOpen} onClose={handleCancel} label={dialog.title || "Confirmação"}>
+        <Modal isOpen={dialog.isOpen} onClose={handleCancel} label={dialog.title || "Confirmação"} variant="alert">
           {/* One pattern for every confirmation: question as title, the action's verb on the main
               button, and the safe choice first in the DOM so it gets the initial focus. */}
           <div className="confirm-dialog" data-variant={dialog.variant} role="document">
