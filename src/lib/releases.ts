@@ -2,6 +2,14 @@
 export const RELEASES = [
   {
     date: "2026-12-17",
+    title: "Abertura animada",
+    changes: [
+      "Ao abrir o PET Folha, o símbolo do PET-Saúde Clima se monta peça por peça e voa até o logo do app, no celular e no computador.",
+      "Ela aparece uma vez por abertura e some sozinha em pouco mais de 1 segundo. Um toque pula. Com “reduzir movimento” ligado no aparelho, o app abre direto.",
+    ],
+  },
+  {
+    date: "2026-12-17",
     title: "No celular, janelas como no iPhone",
     changes: [
       "Novidades, Ajuda, Avaliação e as outras janelas sobem de baixo com um puxador. Para fechar, arraste para baixo, toque fora ou use o X.",

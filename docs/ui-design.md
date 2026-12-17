@@ -60,6 +60,13 @@ Fechar **Adicionar atividade** com algo preenchido (X, Voltar, Escape ou arrasta
   - Enquanto há janela aberta, só o `<html>` trava a rolagem. Travar também o `<body>` o transforma numa caixa de rolagem própria, e a barra inferior fixa cai para o fim da página.
   - O fundo do `<html>` escurece junto, porque o Safari do iOS 26 não pinta o `::backdrop` sob as barras de status e de endereço ([WebKit 300965](https://bugs.webkit.org/show_bug.cgi?id=300965)).
   - A barra inferior perde o desfoque próprio sob o escurecimento.
+- **Abertura animada** (`AppSplash.tsx`, `app-splash.css`, símbolo em `PetSymbol.tsx`, extraído da página 5 do [manual](visual-identity/manual-de-idv.pdf)):
+  - **Quando:** uma vez por abertura do app, no celular e no computador; recarregar na mesma sessão não repete.
+  - **Sequência, em cerca de 1,4 s:** as peças do símbolo entram uma a uma (folha, cruz vermelha, sol, cruz azul, capelo), "PET Folha" sobe letra a letra e o símbolo voa até o logo do app (topo no celular, barra lateral no computador, cabeçalho na página inicial).
+  - **App ainda carregando:** o logo montado "respira" até o app estar pronto, por no máximo 4 s.
+  - **Pular:** um toque, um clique ou uma tecla.
+  - **"Reduzir movimento" e automação:** a abertura não aparece; em automação, só com `?splash=1`.
+  - **Primeiro quadro:** o script de início é um `<script>` inline no `<head>`, para tema e abertura valerem antes da primeira pintura.
 - **Topo do celular:** quando o conteúdo rola por baixo, o topo fica translúcido. Quando o título grande sai da tela, o nome da aba aparece pequeno no topo, como nos apps do iPhone.
 - **Cantos arredondados** seguem os três tipos de forma da Apple ([WWDC25, novo design](https://developer.apple.com/videos/play/wwdc2025/356/)) e a escala de `interface.css` (`--radius-sm` 8, `--radius-md` 12, `--radius-lg` 16, `--radius-xl` 24, `--radius-pill`):
   - **Cápsula** (`--radius-pill`) para chips, barra inferior, barras de progresso e botões redondos.

@@ -90,17 +90,19 @@ export function NewsPopover({ id, variant = "app" }: { id?: string; variant?: "e
         if (event.newState === "open") {
           position();
           setSessionSeen(seen);
+          // Mark as read here: "beforetoggle" fires at once, while "toggle" is queued and an open
+          // followed quickly by a close coalesces into a single "closed" event.
+          const latest = releaseKey(RELEASES[0]);
+          setSeen(latest);
+          try { localStorage.setItem(KEY, latest); } catch { /* Readable without storage. */ }
+          window.dispatchEvent(new Event("pet-news-seen"));
         }
       }}
       onToggle={(event) => {
         const next = event.newState === "open";
         setOpen(next);
-        if (next) {
-          const latest = releaseKey(RELEASES[0]);
-          setSeen(latest);
-          try { localStorage.setItem(KEY, latest); } catch { /* Readable without storage. */ }
-          window.dispatchEvent(new Event("pet-news-seen"));
-        } else if (document.activeElement === document.body || panel.current?.contains(document.activeElement)) {
+        if (next) return;
+        if (document.activeElement === document.body || panel.current?.contains(document.activeElement)) {
           trigger.current?.focus();
         }
       }}>
