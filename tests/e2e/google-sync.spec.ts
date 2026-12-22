@@ -146,19 +146,23 @@ test("landing do PET pede login e explica a permissão do Drive", async ({ page 
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Sua folha do mês, pronta para assinar." })).toBeVisible();
   await expect(page.getByRole("figure", { name: "Tela do PET Folha com dados de exemplo" })).toBeVisible();
-  const login = page.getByRole("link", { name: "Fazer login com o Google" });
-  await expect(login).toBeVisible();
-  await expect(login).toHaveAttribute("href", "/api/google/login");
+  // The same button at the top and at the end of the page.
+  const logins = page.getByRole("link", { name: "Fazer login com o Google" });
+  await expect(logins).toHaveCount(2);
+  for (const login of await logins.all()) await expect(login).toHaveAttribute("href", "/api/google/login");
+  await expect(page.locator("#acesso").getByRole("link", { name: "Fazer login com o Google" })).toBeVisible();
   await expect(page.locator(".entry-privacy").getByRole("link", { name: "Política de privacidade" })).toHaveAttribute("href", "/privacidade");
   const footer = page.getByRole("contentinfo");
   await expect(footer.getByRole("link", { name: "Política de privacidade" })).toHaveAttribute("href", "/privacidade");
   await expect(footer.getByRole("link", { name: "Termos e condições" })).toHaveAttribute("href", "/termos");
-  await expect(page.getByText(/Se o Google mostrar a caixa do Drive/)).toBeVisible();
+  const explanation = page.getByText(/Se o Google mostrar a caixa do Drive/);
+  await expect(explanation).toBeHidden();
   const screenshot = page.getByRole("img", { name: /a caixa fica à direita/ });
   await expect(screenshot).toBeHidden();
-  const helpToggle = page.getByText("Ver onde marcar", { exact: true });
+  const helpToggle = page.getByText("Ver o que marcar no login", { exact: true });
   await helpToggle.focus();
   await helpToggle.press("Enter");
+  await expect(explanation).toBeVisible();
   await expect(screenshot).toBeVisible();
   await expect.poll(() => screenshot.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
   await expect(page.getByRole("heading", { name: "Abrir minha folha" })).toHaveCount(0);
@@ -320,7 +324,7 @@ test("os atalhos do Drive ficam no topo, no desktop e no celular", async ({ page
     // The longest section name fits beside the Drive buttons, on small and common phones.
     const full = page.viewportSize()!;
     await page.getByRole("button", { name: "Comprovantes", exact: true }).click();
-    for (const width of [360, 390]) {
+    for (const width of [360, 375, 390, 402, 430]) {
       await page.setViewportSize({ width, height: full.height });
       expect(await page.locator(".topbar-title").evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
@@ -425,7 +429,7 @@ test("sair da conta pode apagar os dados deste aparelho", async ({ page }) => {
   await expect(dialog.getByText(/Tudo está salvo/)).toBeVisible();
   await dialog.getByLabel(/Apagar os dados deste aparelho/).check();
   await dialog.getByRole("button", { name: /Sair da conta/ }).click();
-  await expect(page.getByRole("link", { name: "Fazer login com o Google" })).toBeVisible();
+  await expect(page.locator("#acesso").getByRole("link", { name: "Fazer login com o Google" })).toBeVisible();
   const stored = await page.evaluate(() => ({
     profiles: localStorage.getItem("pet_folha_profiles_v2"),
     month: localStorage.getItem("pet_folha_activities_v2_perfil-local_2026-11"),

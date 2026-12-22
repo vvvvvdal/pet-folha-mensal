@@ -158,6 +158,32 @@ test("as linhas da Conta com seta abrem uma tela inteira com voltar", async ({ p
   }
 });
 
+test("na Conta, todas as linhas começam no mesmo ponto, com ou sem seta", async ({ page }) => {
+  await page.locator(".mobile-tabbar").getByRole("button", { name: "Conta" }).click();
+  const icons = await page.locator(".account-card > button > svg:first-child").evaluateAll((items) => items.filter((item) => (item as SVGElement).getBoundingClientRect().width).map((item) => Math.round(item.getBoundingClientRect().x)));
+  expect(icons.length).toBeGreaterThan(5);
+  expect(new Set(icons).size).toBe(1);
+  // Pulling the page down shows the color of the top bar, not a gap.
+  const [html, bar] = await page.evaluate(() => [document.documentElement, document.querySelector(".app-topbar")!].map((el) => getComputedStyle(el).backgroundColor));
+  expect(html).toBe(bar);
+});
+
+test("as janelas deixam espaço embaixo do último botão", async ({ page }) => {
+  await page.locator(".mobile-tabbar").getByRole("button", { name: "Conta" }).click();
+  const space = () => page.evaluate(() => {
+    const dialog = document.querySelector("dialog[open]")!;
+    const buttons = [...dialog.querySelectorAll<HTMLElement>("a, button")].filter((el) => el.offsetParent);
+    return innerHeight - buttons.at(-1)!.getBoundingClientRect().bottom;
+  });
+  await page.getByRole("button", { name: "Avaliar o PET Folha", exact: true }).click();
+  await expect.poll(space).toBeGreaterThanOrEqual(16);
+  await page.locator("dialog[open]").getByRole("button", { name: "Fechar", exact: true }).click();
+  await page.locator(".account-screen").getByRole("button", { name: "Sair", exact: true }).click();
+  await expect.poll(space).toBeGreaterThanOrEqual(16);
+  const widths = await page.locator("dialog[open] .conclusion-actions > button").evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().width)));
+  expect(new Set(widths).size).toBe(1);
+});
+
 test("com reduzir movimento a folha aparece sem deslizar", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.getByRole("button", { name: "Novidades", exact: true }).click();

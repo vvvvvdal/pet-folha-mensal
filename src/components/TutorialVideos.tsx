@@ -18,19 +18,25 @@ type Playing = { number: string; short: boolean };
 
 /**
  * The tutorial list. The YouTube player only exists after a tap, in privacy-enhanced mode.
- * `featured` (home page) shows the first video large, next to the others.
+ * `featured` (home page) has one screen and the list beside it: choosing a video plays it on that screen.
  */
 export function TutorialVideos({ heading = true, featured = false }: { heading?: boolean; featured?: boolean }) {
   const [playing, setPlaying] = useState<Playing | null>(null);
   const baseId = useId();
   const frameRef = useRef<HTMLDivElement>(null);
+  const [selected, setSelected] = useState(TUTORIAL_VIDEOS[0].number);
+  // The large play button leaves the page when the player takes its place, so focus goes to the player.
+  const focusPlayer = useRef(false);
   // The player opens under the row and can land below the fold of the Help scroll area.
   useEffect(() => {
     if (!playing) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     frameRef.current?.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
+    if (focusPlayer.current) frameRef.current?.focus({ preventScroll: true });
+    focusPlayer.current = false;
   }, [playing]);
   const toggle = (number: string) => {
+    setSelected(number);
     if (playing?.number === number) return setPlaying(null);
     setPlaying({ number, short: window.matchMedia(PHONE).matches });
   };
@@ -39,7 +45,7 @@ export function TutorialVideos({ heading = true, featured = false }: { heading?:
     const id = short ? video.phone : video.computer;
     return (
       <div className="tutorial-player" id={`${baseId}-${video.number}`} data-short={short || undefined}>
-        <div ref={frameRef} className="tutorial-frame">
+        <div ref={frameRef} className="tutorial-frame" tabIndex={-1}>
           <iframe
             src={tutorialEmbedUrl(id)}
             title={`Vídeo: ${video.title}`}
@@ -56,12 +62,12 @@ export function TutorialVideos({ heading = true, featured = false }: { heading?:
     );
   };
 
-  const text = (video: TutorialVideo, open: boolean, note?: string) => (
+  const text = (video: TutorialVideo, open: boolean) => (
     <span className="tutorial-text">
       <strong>
         <span className="tutorial-number">{video.number}</span> · {video.title}
       </strong>
-      <small>{open ? "Fechar vídeo" : note ? `${video.duration} · ${note}` : video.duration}</small>
+      <small>{open ? "Fechar vídeo" : video.duration}</small>
     </span>
   );
 
@@ -93,39 +99,59 @@ export function TutorialVideos({ heading = true, featured = false }: { heading?:
     );
   };
 
-  const [first, ...rest] = TUTORIAL_VIDEOS;
-  const firstOpen = playing?.number === first.number;
+  const channel = (
+    <a href={TUTORIAL_CHANNEL_URL} target="_blank" rel="noreferrer">
+      Canal no YouTube
+      <ExternalLink size={14} aria-hidden="true" />
+    </a>
+  );
 
-  return (
-    <div className="tutorial-videos" data-featured={featured || undefined}>
-      <header>
-        {heading && <h3>Vídeos</h3>}
-        <a href={TUTORIAL_CHANNEL_URL} target="_blank" rel="noreferrer">
-          Canal no YouTube
-          <ExternalLink size={14} aria-hidden="true" />
-        </a>
-      </header>
-      {featured ? (
-        <div className="tutorial-layout">
-          {/* The player goes above the button, so the button keeps focus when it opens and closes. */}
-          <div className="tutorial-featured">
-            {firstOpen && player(first, playing.short)}
+  if (featured) {
+    const current = TUTORIAL_VIDEOS.find((video) => video.number === selected) ?? TUTORIAL_VIDEOS[0];
+    return (
+      <div className="tutorial-videos tutorial-stage-layout">
+        <div className="tutorial-stage">
+          {playing ? player(current, playing.short) : (
             <button
               type="button"
-              className="tutorial-featured-button"
-              aria-expanded={firstOpen}
-              aria-controls={firstOpen ? `${baseId}-${first.number}` : undefined}
-              onClick={() => toggle(first.number)}
+              className="tutorial-stage-button"
+              aria-label={`Assistir: ${current.title}`}
+              onClick={() => { focusPlayer.current = true; toggle(current.number); }}
             >
-              {!firstOpen && thumb(first, false, "(max-width: 899px) 100vw, 560px")}
-              {text(first, firstOpen, "comece por aqui")}
+              <span className="tutorial-thumb">
+                <Image src={current.thumbnail} alt="" width={640} height={360} sizes="(max-width: 899px) 100vw, 640px" />
+                <span className="tutorial-thumb-icon"><Play size={28} aria-hidden="true" /></span>
+              </span>
             </button>
-          </div>
-          <ol>{rest.map(row)}</ol>
+          )}
+          {!playing && channel}
         </div>
-      ) : (
-        <ol>{TUTORIAL_VIDEOS.map(row)}</ol>
-      )}
+        <ol>
+          {TUTORIAL_VIDEOS.map((video) => (
+            <li key={video.number}>
+              <button
+                type="button"
+                className="tutorial-choice"
+                aria-current={video.number === selected || undefined}
+                onClick={() => { if (playing?.number !== video.number) toggle(video.number); }}
+              >
+                <span>{video.title}</span>
+                <small>{video.duration}</small>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </div>
+    );
+  }
+
+  return (
+    <div className="tutorial-videos">
+      <header>
+        {heading && <h3>Vídeos</h3>}
+        {channel}
+      </header>
+      <ol>{TUTORIAL_VIDEOS.map(row)}</ol>
     </div>
   );
 }

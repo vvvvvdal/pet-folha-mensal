@@ -42,9 +42,14 @@ html:has(.pet-dialog[open]) { overflow: hidden; }
     position: relative;
     max-height: 92dvh;
     border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
-    padding-bottom: env(safe-area-inset-bottom);
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
     overscroll-behavior: contain;
   }
+  /* "Continuar editando" and "Sair" do not fit side by side: one under the other, same width. */
+  html .pet-dialog .conclusion-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  html .pet-dialog .conclusion-actions > button { width: 100%; margin: 0; justify-content: center; }
+  /* One field per line: "GAT 03 (Ipê-amarelo)" and "Orientador de Serviço" do not fit in half the screen. */
+  .pet-dialog-page .pair-fields { grid-template-columns: minmax(0, 1fr); }
   /* The header is the handle: touches there drag the sheet instead of scrolling (Modal.tsx). */
   html .pet-dialog.pet-dialog-sheet > :is(div, section) > :first-child { touch-action: none; }
   .pet-dialog-editor .editor-foot { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
@@ -113,10 +118,10 @@ html:has(.pet-dialog[open]) { overflow: hidden; }
       backdrop-filter: blur(20px) saturate(1.8); /* slop-lint-disable-line content scrolls under the top bar (iOS material) */
     }
   }
-  /* The section name takes the place of the logo and stays there: one title, always in sight. */
-  .mobile-brand { flex: 1 1 0; min-width: 0; }
-  .mobile-brand .brand { display: none; }
-  .topbar-title { display: block; overflow: hidden; font-family: var(--font-jakarta), "Plus Jakarta Sans", Inter, sans-serif; font-size: clamp(20px, 5.9vw, 24px); font-weight: 800; letter-spacing: -0.02em; line-height: 32px; white-space: nowrap; text-overflow: ellipsis; }
+  /* Logo and section name, always in sight. The size leaves room for "Comprovantes" beside the three Drive buttons. */
+  .mobile-brand { flex: 1 1 0; align-items: center; gap: 10px; min-width: 0; }
+  .mobile-brand .brand { flex: none; }
+  .topbar-title { display: block; overflow: hidden; font-family: var(--font-jakarta), "Plus Jakarta Sans", Inter, sans-serif; font-size: clamp(18px, 4.9vw, 22px); font-weight: 800; letter-spacing: -0.02em; line-height: 32px; white-space: nowrap; text-overflow: ellipsis; }
 }
 @media (min-width: 900px) {
   .topbar-title, .news-popover .news-done { display: none; }

@@ -196,46 +196,23 @@ html[data-pet-start="entry"] .start-skeleton > .workspace-skeleton { display: no
   .workspace-skeleton-tabbar { display: none; }
 }
 
-/* Entry skeleton: header, hero copy with the access buttons and the sheet preview. */
-.entry-skeleton { min-height: 100dvh; background: var(--background); }
-.entry-skeleton-header { border-bottom: 1px solid var(--border); background: var(--surface); }
-.entry-skeleton-header > div,
-.entry-skeleton-hero {
-  width: min(100%, 1168px);
-  margin: 0 auto;
-  box-sizing: border-box;
-  padding-inline: 24px;
-}
-.entry-skeleton-header > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 89px; }
-.entry-skeleton-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 56px;
-  min-height: 601px;
-  padding-block: 72px;
-}
-.entry-skeleton-copy { display: grid; gap: 14px; }
-.entry-skeleton-copy > .sk-row { margin-top: 10px; }
-.entry-skeleton-lead { display: grid; gap: 12px; margin-block: 14px 4px; }
-.entry-skeleton-mobile { display: none; }
-.entry-skeleton-preview { padding: 32px; border-radius: var(--radius-2xl); background: var(--surface-raised); }
-.entry-skeleton-preview .sk-card { display: grid; align-content: start; gap: 14px; min-height: 300px; box-sizing: border-box; padding: 24px; border-radius: var(--radius-xl); }
-.entry-skeleton-preview .sk.entry-skeleton-note { margin: 16px 0 0 auto; border-radius: var(--radius-lg); background-color: var(--surface); }
-.entry-skeleton-preview .sk { --skeleton-base: var(--surface-hover); }
-.entry-skeleton-preview-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; gap: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
-.entry-skeleton-preview-row .sk { background-color: var(--surface-raised); }
+/* Entry skeleton: the green top of the home page, with the title, the login button and the app screen. */
+.entry-skeleton { min-height: 100dvh; background: linear-gradient(var(--hero) 480px, color-mix(in srgb, var(--hero) 55%, transparent) 640px, transparent 800px) var(--background); }
+.entry-skeleton .sk { --skeleton-base: rgb(255 255 255 / 18%); --skeleton-shine: rgb(255 255 255 / 14%); }
+.entry-skeleton-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; box-sizing: border-box; width: min(100%, 1168px); min-height: 88px; margin: 0 auto; padding-inline: 24px; }
+.entry-skeleton-hero { display: grid; justify-items: center; gap: 14px; padding: 56px 24px 0; }
+.entry-skeleton-lead { display: grid; justify-items: center; gap: 12px; width: min(460px, 100%); margin-block: 8px 14px; }
+.entry-skeleton-preview { display: grid; align-content: start; gap: 20px; box-sizing: border-box; width: min(894px, 100%); min-height: 420px; margin-top: 64px; padding: 28px; border-radius: var(--radius-xl); background: var(--surface); }
+.entry-skeleton .entry-skeleton-preview .sk { --skeleton-base: var(--surface-raised); }
+.entry-skeleton-row { flex: 1; }
 
-@media (max-width: 899px) {
-  .entry-skeleton-header > div { min-height: 76px; padding-inline: 16px; }
-  .entry-skeleton-hero { grid-template-columns: 1fr; gap: 32px; min-height: 0; padding: 48px 16px 32px; }
-  .entry-skeleton-copy > .sk-row { flex-direction: column; align-items: stretch; }
-  .entry-skeleton-copy > .sk-row > .sk { width: 100% !important; }
-  .entry-skeleton-copy > .sk { height: 38px !important; }
-  .entry-skeleton-lead { margin-block: 18px 12px; }
-  .entry-skeleton-preview { padding: 20px; }
-  .entry-skeleton-mobile { display: block; }
+@media (max-width: 760px) {
+  .entry-skeleton-header { min-height: 72px; padding-inline: 16px; }
   .entry-skeleton-desktop { display: none !important; }
+  .entry-skeleton-hero { padding: 32px 16px 0; }
+  .entry-skeleton-title { height: 40px !important; }
+  .entry-skeleton-login { width: 100% !important; }
+  .entry-skeleton-preview { width: min(290px, 82%); margin-top: 48px; padding: 20px; border-radius: 44px; }
 }
 
 /* Attachments list skeleton: thumbnail, linked activities and file name. */

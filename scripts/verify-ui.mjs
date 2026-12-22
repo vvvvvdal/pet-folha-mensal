@@ -253,7 +253,8 @@ test("entrada apresenta acesso e explicação visível do JSON e PDF antes do FA
   assert.match(html, /Guarda sua identificação, atividades, comprovantes e relatórios/);
   assert.match(html, /Ele não traz os registros de volta para edição/);
   assert.match(html, /Quem usa este navegador pode abrir/);
-  assert.match(html, /Sua folha do mês, pronta para assinar/);
+  // The title is one box per word, so it is compared as text.
+  assert.match(html.replace(/<[^>]+>/g, ""), /Sua folha do mês, pronta para assinar/);
   verifyLabelTargets(html);
   assert.match(html, /Felipe Vidal/);
   assert.match(html, /Robert Taveira/);

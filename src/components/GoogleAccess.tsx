@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { ChevronDown } from "lucide-react";
 import { GOOGLE_LOGIN_URL, type GoogleLoginError } from "@/lib/google-session";
 import "./google-sync.css";
 
@@ -22,6 +23,15 @@ const loginMessages: Record<Exclude<GoogleLoginError, "permission">, string> = {
   failed: "Não foi possível entrar com o Google. Tente de novo em instantes.",
 };
 
+export function GoogleButton({ href = GOOGLE_LOGIN_URL, children = "Fazer login com o Google" }: { href?: string; children?: string }) {
+  return (
+    <a className="google-button" href={href}>
+      <GoogleMark />
+      <span>{children}</span>
+    </a>
+  );
+}
+
 export function GoogleAccess({ error }: { error?: GoogleLoginError }) {
   const errorMessage = useRef<HTMLParagraphElement>(null);
   const needsConsent = error === "permission";
@@ -39,19 +49,19 @@ export function GoogleAccess({ error }: { error?: GoogleLoginError }) {
             : loginMessages[error]}
         </p>
       )}
-      <a className="google-button" href={needsConsent ? `${GOOGLE_LOGIN_URL}?prompt=consent` : GOOGLE_LOGIN_URL}>
-        <GoogleMark />
-        <span>{error ? "Tentar novamente com o Google" : "Fazer login com o Google"}</span>
-      </a>
-      <div className="entry-drive-help">
-        {!needsConsent && (
+      <GoogleButton href={needsConsent ? `${GOOGLE_LOGIN_URL}?prompt=consent` : undefined}>
+        {error ? "Tentar novamente com o Google" : undefined}
+      </GoogleButton>
+      <p className="entry-privacy">
+        Tudo fica salvo na pasta <strong>PET Folha</strong> do seu Google Drive. <a href="/privacidade">Política de privacidade</a>
+      </p>
+      <details className="entry-drive-help" open={needsConsent || undefined}>
+        <summary>Ver o que marcar no login <ChevronDown size={18} aria-hidden="true" /></summary>
+        <div className="entry-drive-card">
           <p>
             Se o Google mostrar a caixa do Drive, marque-a e selecione <strong>Continuar</strong>.
-            {" "}Essa permissão é necessária para salvar e recuperar sua folha.
+            {" "}Sem ela, o PET Folha não consegue salvar nem recuperar sua folha.
           </p>
-        )}
-        <details open={needsConsent || undefined}>
-          <summary>Ver onde marcar</summary>
           <div className="entry-drive-example">
             {/* eslint-disable-next-line @next/next/no-img-element -- Small static screenshot shown on demand. */}
             <img
@@ -62,8 +72,8 @@ export function GoogleAccess({ error }: { error?: GoogleLoginError }) {
               loading="lazy"
             />
           </div>
-        </details>
-      </div>
+        </div>
+      </details>
     </div>
   );
 }

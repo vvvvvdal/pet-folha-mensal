@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import Image from "next/image";
+import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 import {
   ArrowRight,
   Download,
-  LockKeyhole,
-  Clock,
+  FileText,
+  FolderDown,
   HelpCircle,
   Moon,
   MoreHorizontal,
@@ -15,13 +14,18 @@ import {
 } from "lucide-react";
 import { UserProfile, UserRole, GATInfo } from "@/types";
 import { useTheme } from "@/lib/theme";
+import { revealOnScroll } from "@/lib/reveal-on-scroll";
+import { watchPageScroll } from "@/lib/watch-scroll";
 import { Brand } from "./Brand";
 import { FAQ, HelpModal } from "./Help";
 import { TutorialVideos } from "./TutorialVideos";
-import { GoogleAccess } from "./GoogleAccess";
+import { GoogleAccess, GoogleButton } from "./GoogleAccess";
 import type { GoogleLoginError } from "@/lib/google-session";
 import { NewsPopover } from "./NewsPopover";
 import { Onboarding } from "./Onboarding";
+import { PetSymbol } from "./PetSymbol";
+import { DeviceScene } from "./DeviceScene";
+import { HoursScene, ProgressScene, SheetScene } from "./StepScenes";
 import "./entry-redesign.css";
 import { SiteFooter } from "./SiteFooter";
 import { Frame, FrameHeader, FramePanel, SegmentedControl, SegmentedControlItem } from "./ui/access-controls";
@@ -38,13 +42,15 @@ interface LocalAccessProps {
   onOpenAdmin: () => void;
 }
 
-// Real app screens with fictional data. CSS shows one per theme and width; hidden lazy images are not fetched.
-const SHOWCASE_SHOTS = [
-  { src: "/images/landing/app-computador-claro.webp", className: "entry-shot-computador entry-shot-claro", width: 1600, height: 1000, sizes: "560px" },
-  { src: "/images/landing/app-computador-escuro.webp", className: "entry-shot-computador entry-shot-escuro", width: 1600, height: 1000, sizes: "560px" },
-  { src: "/images/landing/app-celular-claro.webp", className: "entry-shot-celular entry-shot-claro", width: 780, height: 1688, sizes: "260px" },
-  { src: "/images/landing/app-celular-escuro.webp", className: "entry-shot-celular entry-shot-escuro", width: 780, height: 1688, sizes: "260px" },
-];
+
+/** A real app screen with fictional data. CSS shows the one for the current theme; the hidden lazy image is not fetched. */
+const TITLE = "Sua folha do mês, pronta para assinar.";
+
+function setUpPage(page: HTMLElement | null) {
+  if (!page) return;
+  const cleanups = [watchPageScroll(page), revealOnScroll(page)];
+  return () => cleanups.forEach((cleanup) => cleanup?.());
+}
 
 type LandingPageProps = {
   onOpenFeedback: () => void;
@@ -103,7 +109,7 @@ export function LandingPage(props: LandingPageProps) {
   }
 
   return (
-    <div className="entry-page screen-only">
+    <div ref={setUpPage} className="entry-page screen-only">
       <a href="#acesso" className="skip-link">
         Pular para o acesso
       </a>
@@ -135,44 +141,19 @@ export function LandingPage(props: LandingPageProps) {
       <main className="start-main">
         <section className="entry-hero" aria-labelledby="entry-title">
           <div className="entry-hero-copy">
-            <h1 id="entry-title">Sua folha do mês, pronta para assinar.</h1>
-            <p>Anote cada atividade quando ela acontece. O PET Folha soma as horas pela regra do programa e monta a folha oficial em PDF.</p>
-            {google ? (
-              <>
-                <GoogleAccess error={loginError} />
-                <p className="entry-privacy">
-                  <LockKeyhole size={17} aria-hidden="true" />
-                  <span>Sua folha sincroniza na pasta <strong>PET Folha</strong> do seu Drive. <a href="/privacidade">Política de privacidade</a></span>
-                </p>
-              </>
-            ) : (
+            <h1 id="entry-title">{TITLE.split(" ").map((word, index) => <Fragment key={index}>{index > 0 && " "}<span className="entry-word"><span style={{ animationDelay: `${index * 55}ms` }}>{word}</span></span></Fragment>)}</h1>
+            <p className="entry-lead">Anote cada atividade quando ela acontece. O PET Folha soma as horas pela regra do programa e monta a folha oficial em PDF.</p>
+            {google ? <GoogleAccess error={loginError} /> : (
               <>
                 <div className="entry-hero-actions">
-                  <a className="primary-button" href="#acesso" onClick={() => setTab("create")}>Começar agora <ArrowRight size={20} /></a>
-                  <a className="entry-secondary-button" href="#acesso" onClick={() => setTab(profiles.length ? "local" : "create")}>Continuar minha folha</a>
+                  <a className="entry-white-button" href="#acesso" onClick={() => setTab("create")}>Começar agora</a>
+                  <a className="entry-clear-button" href="#acesso" onClick={() => setTab(profiles.length ? "local" : "create")}>Continuar minha folha</a>
                 </div>
-                <p className="entry-privacy"><LockKeyhole size={17} aria-hidden="true" /> Sem cadastro e sem senha. Os registros ficam neste aparelho.</p>
+                <p className="entry-privacy">Sem cadastro e sem senha. Os registros ficam neste aparelho.</p>
               </>
             )}
           </div>
-          <figure className="entry-showcase" aria-label="Tela do PET Folha com dados de exemplo">
-            <div className="pet-tab-frame entry-showcase-frame">
-              <div className="entry-showcase-clip">
-                <span className="entry-sun" aria-hidden="true" />
-                {SHOWCASE_SHOTS.map((shot) => (
-                  <Image key={shot.src} className={`entry-shot ${shot.className}`} src={shot.src} alt=""
-                    width={shot.width} height={shot.height} sizes={shot.sizes} loading="lazy" />
-                ))}
-              </div>
-            </div>
-            <div className="entry-showcase-stat">
-              <span>Horas no mês</span>
-              <p><strong className="entry-count" aria-hidden="true" /><span className="sr-only">21</span> de 32 h</p>
-              <div className="entry-showcase-bar" aria-hidden="true"><span /></div>
-            </div>
-            <div className="entry-preview-note"><Clock size={20} aria-hidden="true" /><span><strong>14:00 às 15:30 = 2 horas</strong><br />hora iniciada conta como hora cheia</span></div>
-            <figcaption className="sr-only">Exemplo com dados fictícios: 21 de 32 horas no mês.</figcaption>
-          </figure>
+          <DeviceScene />
         </section>
         {local && <div className="start-layout">
           <section id="acesso" aria-labelledby="access-title">
@@ -301,37 +282,57 @@ export function LandingPage(props: LandingPageProps) {
             </Frame>
           </section>
         </div>}
-        <section id="como-funciona" className="entry-how" aria-labelledby="how-title">
-          <div className="entry-section-heading" data-reveal><h2 id="how-title">Três passos por mês.</h2></div>
-          <ol className="entry-timeline">
-            <li data-reveal data-color="azul"><span className="entry-step-number" aria-hidden="true">1</span><h3>Registre as atividades</h3><p>Data, chegada, saída e o que foi feito. As horas aparecem antes de você salvar.</p></li>
-            <li data-reveal data-color="amarelo"><span className="entry-step-number" aria-hidden="true">2</span><h3>Acompanhe as 8 h da semana</h3><p>Veja quanto falta em cada semana e no mês, com a referência de cerca de 32 horas.</p></li>
-            <li data-reveal data-color="verde"><span className="entry-step-number" aria-hidden="true">3</span><h3>Gere a folha e assine</h3><p>O PDF sai no modelo oficial. Entregue assinado até o 1º dia útil do mês seguinte ou até o dia que o seu GAT definir.</p></li>
+        <section id="como-funciona" className="entry-section" aria-labelledby="how-title">
+          <h2 id="how-title">Três passos por mês.</h2>
+          <ol className="entry-steps">
+            <li data-reveal>
+              <h3>Registre as atividades</h3>
+              <p>Data, chegada, saída e o que foi feito. As horas aparecem antes de você salvar.</p>
+              <HoursScene />
+            </li>
+            <li data-reveal>
+              <h3>Acompanhe as 8 h da semana</h3>
+              <p>Veja quanto falta em cada semana e no mês, com a referência de cerca de 32 horas.</p>
+              <ProgressScene />
+            </li>
+            <li data-reveal>
+              <h3>Gere a folha e assine</h3>
+              <p>O PDF sai no modelo oficial. Entregue assinado até o 1º dia útil do mês seguinte ou até o dia que o seu GAT definir.</p>
+              <SheetScene />
+            </li>
           </ol>
         </section>
-        <section className="entry-videos" id="videos" aria-labelledby="videos-title">
-          <div className="entry-section-heading" data-reveal>
-            <h2 id="videos-title">Vídeos tutoriais</h2>
-            <p>Menos de 1 minuto cada, do primeiro acesso à entrega da folha assinada. No celular, o vídeo toca em pé.</p>
-          </div>
-          <div className="pet-tab-frame entry-videos-frame" data-reveal>
-            <TutorialVideos heading={false} featured />
+        <section id="videos" className="entry-section" aria-labelledby="videos-title">
+          <h2 id="videos-title">Aprenda em menos de 1 minuto.</h2>
+          <div className="entry-card entry-videos" data-reveal><TutorialVideos featured /></div>
+        </section>
+        <section id="arquivos" className="entry-section" aria-labelledby="files-title">
+          <h2 id="files-title">Dois arquivos, cada um com sua função.</h2>
+          <div className="entry-files">
+            <article className="entry-card">
+              <span className="entry-file-icon"><FileText size={28} aria-hidden="true" /></span>
+              <div>
+                <h3>Folha para assinar (.pdf)</h3>
+                <p>É o documento que você assina e envia. Ele não traz os registros de volta para edição.</p>
+              </div>
+            </article>
+            <article className="entry-card">
+              <span className="entry-file-icon"><FolderDown size={28} aria-hidden="true" /></span>
+              <div>
+                <h3>{google ? "Cópia manual (.json)" : "Cópia para continuar (.json)"}</h3>
+                <p>Guarda sua identificação, atividades, comprovantes e relatórios. {google ? "Baixe pela Conta quando precisar." : "Use Restaurar cópia para abrir em outro aparelho."}</p>
+              </div>
+            </article>
           </div>
         </section>
-        <section id="arquivos" className="entry-files" aria-labelledby="files-title">
-          <div className="entry-section-heading" data-reveal><h2 id="files-title">Dois arquivos, cada um com sua função.</h2><p>{google ? "A folha sincroniza no Google Drive. Guarde o PDF para assinatura e baixe uma cópia .json quando precisar." : "Ao terminar o mês, guarde os dois. Não há sincronização entre aparelhos: a cópia é o que permite continuar em outro lugar."}</p></div>
-          <div className="entry-file-cards">
-            <article data-reveal data-color="vermelho"><span>.pdf</span><h3>Folha para assinar</h3><p>É o documento que você assina e envia. Ele não traz os registros de volta para edição.</p></article>
-            <article data-reveal data-color="azul"><span>.json</span><h3>{google ? "Cópia manual" : "Cópia para continuar"}</h3><p>Guarda sua identificação, atividades, comprovantes e relatórios. {google ? "Depois de entrar, acesse a Conta para baixar ou importar uma cópia." : "Use Restaurar cópia para abrir em outro aparelho."}</p></article>
-          </div>
-        </section>
-        <section
-          className="faq-section"
-          id="perguntas"
-          aria-labelledby="faq-title"
-        >
+        <section id="perguntas" className="entry-section" aria-labelledby="faq-title">
           <h2 id="faq-title">Dúvidas frequentes</h2>
-          <FAQ google={google} />
+          <div className="entry-card entry-faq"><FAQ google={google} /></div>
+        </section>
+        <section className="entry-end" aria-labelledby="end-title" data-play>
+          <span className="entry-end-symbol"><PetSymbol ids="end-sym" /></span>
+          <h2 id="end-title">Comece pela atividade de hoje.</h2>
+          {google ? <GoogleButton /> : <a className="entry-white-button" href="#acesso">Abrir minha folha</a>}
         </section>
       </main>
       <SiteFooter

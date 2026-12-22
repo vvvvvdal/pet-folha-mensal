@@ -2,6 +2,16 @@
 export const RELEASES = [
   {
     date: "2026-12-22",
+    title: "Página inicial nova e ajustes no celular",
+    changes: [
+      "A página inicial ganhou o visual do app: uma atividade entra pelo celular e aparece no computador, os três passos do mês acontecem na tela e os 8 vídeos ficam em um lugar só.",
+      "No celular, o logo voltou para o topo, ao lado do nome da aba, e a animação de abertura pousa nele.",
+      "Na Conta, todas as linhas ficam alinhadas à esquerda. Ao puxar a página para baixo, não aparece mais uma faixa clara no topo.",
+      "As janelas que sobem de baixo não encostam mais o último botão no fim da tela. Em Meu perfil, o nome do GAT aparece inteiro.",
+    ],
+  },
+  {
+    date: "2026-12-22",
     title: "Visual novo no celular",
     changes: [
       "No celular, o topo ganhou o verde do PET, as horas viraram um anel e cada atividade é um cartão com a data ao lado.",

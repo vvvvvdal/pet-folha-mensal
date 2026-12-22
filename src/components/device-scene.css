@@ -1,0 +1,48 @@
+/* The entry acted out by the phone and the computer (DeviceScene.tsx). The rules at the top are the final
+   picture; "movement" plays once, when the phone's + is on screen ([data-in], src/lib/reveal-on-scroll.ts). */
+.device-screen { position: relative; overflow: hidden; }
+.device-shot { display: block; width: 100%; height: auto; }
+html[data-theme="dark"] .device-shot-claro, html:not([data-theme="dark"]) .device-shot-escuro { display: none; }
+.device-before { position: absolute; inset: 0; opacity: 0; }
+.device-arc { position: absolute; aspect-ratio: 1; transform: rotate(-90deg); }
+.device-arc circle { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; }
+.device-arc[data-week] circle { stroke: var(--info); }
+.device-dim { position: absolute; inset: 0; background: #000; opacity: 0; }
+/* Same place and corner as the app's own window: 6% from the top, 32 of 390 px. */
+.device-sheet { position: absolute; inset: 6% 0 0; overflow: hidden; border-radius: 8.2% 8.2% 0 0 / 4% 4% 0 0; transform: translateY(101%); }
+.device-empty { position: absolute; inset: 0; }
+.device-tap { position: absolute; left: 50%; top: 94.8%; width: 15%; aspect-ratio: 1; margin: -7.5% 0 0 -7.5%; border: 1.5px solid rgb(255 255 255 / 90%); border-radius: 50%; background: rgb(15 25 20 / 38%); opacity: 0; }
+.device-tap-save { left: 73%; top: 95.1%; }
+/* Around "Salvo no Drive", the bridge between the two screens. */
+.device-saved { position: absolute; left: 65.2%; top: 2.5%; width: 16.8%; height: 6%; border-radius: var(--radius-pill); box-shadow: 0 0 0 2px var(--accent); opacity: 0; }
+
+/* ---------- movement ----------
+   0.3 s touch on +, window opens, fields fill, 2.9 s touch on Adicionar, window closes, the phone's month
+   grows, then "Salvo no Drive" lights up and the computer's month grows. --after: see reveal-on-scroll.ts. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion] [data-play]:not([data-in]) .device-screen *, html[data-pet-splash] .device-screen * { animation-play-state: paused !important; }
+  [data-motion] .device-tap { animation: device-tap 620ms ease-out calc(var(--after, 0ms) + 300ms) both; }
+  [data-motion] .device-tap-save { animation-delay: calc(var(--after, 0ms) + 2850ms); }
+  [data-motion] .device-dim { animation: device-dim 2950ms linear calc(var(--after, 0ms) + 700ms) both; }
+  [data-motion] .device-sheet { animation:
+    device-sheet-up 520ms cubic-bezier(.32, .72, 0, 1) calc(var(--after, 0ms) + 700ms) both,
+    device-sheet-down 360ms cubic-bezier(.4, 0, .8, .4) calc(var(--after, 0ms) + 3420ms) forwards; }
+  [data-motion] .device-empty { animation: device-fill 1300ms linear calc(var(--after, 0ms) + 1500ms) both; }
+  [data-motion] .device-before { animation: device-before 260ms ease-out calc(var(--after, 0ms) + 3650ms) both; }
+  [data-motion] .device-arc circle { animation: device-arc 1100ms cubic-bezier(.25, 1, .5, 1) calc(var(--after, 0ms) + 3700ms) both; }
+  [data-motion] .device-arc[data-week] circle { animation-name: device-arc-first; }
+  [data-motion] .device-saved { animation: device-saved 1100ms ease-out calc(var(--after, 0ms) + 4350ms) both; }
+  [data-motion] .entry-computer .device-before { animation-delay: calc(var(--after, 0ms) + 4650ms); }
+  [data-motion] .entry-computer .device-arc circle { animation-delay: calc(var(--after, 0ms) + 4700ms); }
+}
+@keyframes device-tap { from { opacity: 0; transform: scale(1.35); } 35% { opacity: 1; transform: none; } 55% { opacity: 1; transform: scale(.82); } to { opacity: 0; transform: scale(1.15); } }
+@keyframes device-dim { from { opacity: 0; } 14%, 88% { opacity: .4; } to { opacity: 0; } }
+@keyframes device-sheet-up { to { transform: none; } }
+@keyframes device-sheet-down { from { transform: none; } to { transform: translateY(101%); } }
+/* The empty form is wiped from the top, stopping after each field: what was done, the times, the hours. */
+@keyframes device-fill { from { clip-path: inset(0); } 14%, 42% { clip-path: inset(33% 0 0); } 56%, 78% { clip-path: inset(69% 0 0); } 90%, to { clip-path: inset(100% 0 0); } }
+@keyframes device-before { from { opacity: 1; } to { opacity: 0; } }
+@keyframes device-arc { from { stroke-dasharray: var(--from) 100; } }
+/* An empty ring has no filled part in the app, not even the round tip. */
+@keyframes device-arc-first { from { stroke-dasharray: 0 100; opacity: 0; } 1% { opacity: 1; } }
+@keyframes device-saved { from { opacity: 0; transform: scale(1.06); } 25%, 60% { opacity: 1; transform: none; } to { opacity: 0; } }

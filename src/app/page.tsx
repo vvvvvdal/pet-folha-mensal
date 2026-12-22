@@ -77,6 +77,7 @@ import { PdfMenu } from "@/components/PdfMenu";
 import { SheetPreview } from "@/components/SheetPreview";
 import { OfficialSheet } from "@/components/OfficialSheet";
 import { MonthlyAttachments } from "@/components/MonthlyAttachments";
+import { watchPageScroll } from "@/lib/watch-scroll";
 import { LandingPage } from "@/components/LandingPage";
 import { ExitModal } from "@/components/ExitModal";
 import { FeedbackModal } from "@/components/FeedbackModal";
@@ -117,24 +118,6 @@ function usePhone() {
     () => window.matchMedia(PHONE_QUERY).matches,
     () => false,
   );
-}
-
-// Phones: marks the shell once content scrolls under the top bar (no re-render per scroll).
-// A callback ref runs when the shell actually mounts, which can be after the profile loads.
-function watchShellScroll(shell: HTMLDivElement | null) {
-  if (!shell) return;
-  let frame = 0;
-  const update = () => {
-    frame = 0;
-    shell.toggleAttribute("data-scrolled", window.scrollY > 4);
-  };
-  const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
-  update();
-  window.addEventListener("scroll", schedule, { passive: true });
-  return () => {
-    window.removeEventListener("scroll", schedule);
-    cancelAnimationFrame(frame);
-  };
 }
 
 export default function Home() {
@@ -1230,7 +1213,7 @@ export default function Home() {
 
   return (
     <>
-      <div ref={watchShellScroll} className="screen-only dashboard-shell">
+      <div ref={watchPageScroll} className="screen-only dashboard-shell">
         {/* Header Superior Fixo com Blur */}
         <Navbar
           user={activeUser}

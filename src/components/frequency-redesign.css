@@ -140,7 +140,7 @@
 .activity-details-actions > * + * { border-top: 1px solid var(--border); }
 .activity-details-actions span { flex: 1; }
 .activity-details-actions svg { flex-shrink: 0; color: var(--accent); }
-.activity-details-actions svg:last-child { color: var(--muted); }
+.activity-details-actions svg:last-child:not(:first-child) { color: var(--muted); }
 .activity-details-actions [data-state="Pendente"] > svg:first-child, .activity-details-actions [data-state="Revisar envio"] > svg:first-child { color: var(--warning); }
 .activity-details-actions button:hover:not(:disabled) { background: var(--surface-hover); }
 .activity-details-actions button:focus-visible { outline: 2px solid var(--info); outline-offset: -3px; }

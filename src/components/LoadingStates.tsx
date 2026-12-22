@@ -235,48 +235,30 @@ function EntryShape() {
   return (
     <div className="entry-skeleton" aria-hidden="true">
       <div className="entry-skeleton-header">
-        <div>
-          <div className="sk-row">
-            <Bone w={48} h={37} />
-            <div className="sk-stack entry-skeleton-desktop"><Line w={96} size={18} /><Line w={150} size={14} /></div>
-            <span className="entry-skeleton-mobile"><Line w={70} size={18} /></span>
-          </div>
-          <div className="sk-row">
-            <Bone className="entry-skeleton-desktop" w={120} h={42} shape="control" />
-            <Bone className="entry-skeleton-desktop" w={112} h={42} shape="control" />
-            <Bone className="entry-skeleton-desktop" w={176} h={44} shape="control" />
-            <Bone w={44} h={44} shape="control" />
-            <Bone w={44} h={44} shape="control" />
-          </div>
+        <div className="sk-row">
+          <Bone w={46} h={46} shape="pill" />
+          <Line w={96} size={18} />
+        </div>
+        <div className="sk-row">
+          <Bone className="entry-skeleton-desktop" w={84} h={44} shape="pill" />
+          <Bone w={44} h={44} shape="pill" />
+          <Bone w={44} h={44} shape="pill" />
         </div>
       </div>
       <div className="entry-skeleton-hero">
-        <div className="entry-skeleton-copy">
-          <Bone w="96%" h={52} shape="text" />
-          <Bone w="70%" h={52} shape="text" />
-          <div className="entry-skeleton-lead">
-            <Line w="90%" size={20} /><Line w="84%" size={20} /><Line w="52%" size={20} />
-          </div>
-          <div className="sk-row">
-            <Bone w={210} h={56} shape="control" />
-            <Bone w={190} h={56} shape="control" />
-          </div>
-          <Line w="72%" />
-        </div>
+        <Bone className="entry-skeleton-title" w="min(480px, 88%)" h={56} shape="text" />
+        <Bone className="entry-skeleton-title" w="min(560px, 96%)" h={56} shape="text" />
+        <div className="entry-skeleton-lead"><Line w="100%" size={18} /><Line w="84%" size={18} /></div>
+        <Bone className="entry-skeleton-login" w={280} h={56} shape="pill" />
         <div className="entry-skeleton-preview">
-          <div className="sk-card">
-            <div className="sk-row"><Line w={140} size={14} /><span className="sk-spacer" /><Line w={80} size={14} /></div>
-            <Bone w="46%" h={32} shape="text" />
-            <Bone w="100%" h={8} shape="pill" />
-            {[0, 1].map((row) => (
-              <div key={row} className="entry-skeleton-preview-row">
-                <Bone w={40} h={40} shape="control" />
-                <div className="sk-stack"><Line w={row ? "60%" : "78%"} size={14} /><Line w="44%" size={13} /></div>
-                <Line w={28} size={14} />
-              </div>
-            ))}
-          </div>
-          <Bone className="entry-skeleton-note" w={304} h={69} />
+          <div className="sk-row"><Line w={120} size={18} /><span className="sk-spacer" /><Line w={72} size={14} /></div>
+          <Bone w="100%" h={120} />
+          {[0, 1].map((row) => (
+            <div key={row} className="sk-row">
+              <Bone w={40} h={40} />
+              <div className="sk-stack entry-skeleton-row"><Line w={row ? "60%" : "78%"} size={14} /><Line w="44%" size={13} /></div>
+            </div>
+          ))}
         </div>
       </div>
     </div>

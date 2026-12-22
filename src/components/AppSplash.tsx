@@ -4,8 +4,8 @@ import { useEffect, useRef } from "react";
 import { PetSymbol } from "./PetSymbol";
 import "./app-splash.css";
 
-/** Where the symbol lands: the logo in the computer sidebar or the home page header. The phone app has no logo: there it fades out in place. */
-const TARGETS = [".app-sidebar .brand img", ".entry-header .brand img"];
+/** Where the symbol lands: the logo in the computer sidebar, beside the title on phones, or in the home page header. */
+const TARGETS = [".app-sidebar .brand img", ".mobile-brand .brand img", ".entry-header .brand img"];
 /** Pieces and name finish assembling at about 1.06 s; a short hold lets the logo read before it flies. */
 const HOLD_MS = 150;
 /** Never keep the opening longer than this, even if the app is still loading. */
@@ -63,7 +63,10 @@ export function AppSplash() {
         try { animation.finish(); } catch { animation.cancel(); }
       }
       const from = symbol.getBoundingClientRect();
-      const target = visibleTarget()?.getBoundingClientRect();
+      const logo = visibleTarget();
+      const target = logo?.getBoundingClientRect();
+      // One logo on screen at a time: the app's own waits until the symbol lands on it.
+      if (logo) logo.style.opacity = "0";
       const ease = "cubic-bezier(0.32, 0.72, 0, 1)";
       const duration = fast ? 150 : 420;
       const transform = target
@@ -73,6 +76,7 @@ export function AppSplash() {
       backdrop.animate([{ opacity: 1 }, { opacity: 0 }], { duration: duration - 60, delay: fast ? 0 : 120, easing: "ease-out", fill: "forwards" });
       const flight = symbol.animate([{ transform: "none" }, { transform }], { duration, easing: ease, fill: "forwards" });
       await flight.finished.catch(() => undefined);
+      if (logo) logo.style.opacity = "";
       // The symbol now sits exactly over the app's logo; a quick fade hands over to it.
       await symbol.animate([{ opacity: 1 }, { opacity: 0 }], { duration: target ? 90 : 160, fill: "forwards" }).finished.catch(() => undefined);
       finish();

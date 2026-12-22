@@ -2669,7 +2669,7 @@ select optgroup {
   .fm-cancel { display: none; }
   .fm-status { margin-right: auto; }
   .activity-entry .time-fields { grid-template-columns: repeat(2, minmax(0,1fr)); }
-  .activity-entry .time-fields .hours-preview { grid-column: 1 / -1; justify-self: start; }
+  .activity-entry .time-fields .hours-preview { grid-column: 1 / -1; justify-self: start; align-items: flex-start; justify-items: start; padding-inline: 0; }
   .fm-body .pair-fields, .fm-grid { grid-template-columns: minmax(0,1fr); }
   .fm-head { padding-block: 12px; }
 }

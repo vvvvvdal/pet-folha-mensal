@@ -5,6 +5,26 @@
 :root { --hero: #234a35; --card-shadow: none; }
 html[data-theme="light"] { --hero: #006b3d; --card-shadow: 0 1px 2px rgb(23 59 36 / 6%), 0 6px 20px rgb(23 59 36 / 8%); }
 
+/* The colored symbol needs white behind it to be read over the green (phone app and home page). */
+:is(.entry-header, .mobile-brand) .brand { position: relative; }
+:is(.entry-header, .mobile-brand) .brand::before { position: absolute; top: 50%; left: 0; height: var(--brand-disc, 46px); aspect-ratio: 1; border-radius: 50%; background: #fff; transform: translateY(-50%); content: ""; }
+:is(.entry-header, .mobile-brand) .brand img { position: relative; height: auto; }
+.mobile-brand { --brand-disc: 38px; }
+/* No room for the logo beside the longest section name. */
+@media (max-width: 359px) { .mobile-brand .brand { display: none; } }
+
+/* Pulling the page down at the top (iPhone) uncovers <html>, so there it takes the green of the top bar.
+   Touch screens only: with a mouse, <html> also paints the scrollbar column, which must keep the page color.
+   <body> keeps the page color, and its shadow covers what is left below a short page without adding scroll. */
+@media screen and (pointer: coarse) {
+  html:has(.entry-page:not([data-scrolled])) { background: var(--hero); }
+  html:has(.entry-page) body { box-shadow: 0 50vh 0 var(--background); }
+}
+@media screen and (pointer: coarse) and (max-width: 899px) {
+  html:has(.dashboard-shell:not([data-scrolled])) { background: var(--hero); }
+  html:has(.dashboard-shell) body { box-shadow: 0 50vh 0 var(--background); }
+}
+
 @media (max-width: 899px) {
   /* ---------- brand top ---------- */
   .dashboard-shell { isolation: isolate; }
@@ -17,6 +37,8 @@ html[data-theme="light"] { --hero: #006b3d; --card-shadow: 0 1px 2px rgb(23 59 3
   .app-topbar .app-top-actions :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   .app-topbar .news-dot { background: #ffd166; }
   .topbar-title { color: #fff; }
+  .mobile-brand .brand { width: 38px; height: 38px; justify-content: center; }
+  .mobile-brand .brand img { width: 30px !important; }
   /* Copy and Drive are round icons, the same size as the bell. The name stays for screen readers. */
   .app-topbar .app-top-actions :is(.desktop-drive, .mobile-copy, .news-button) { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; min-height: 44px; padding: 0; }
   .app-topbar .app-top-actions :is(.desktop-drive, .mobile-copy, .news-button) > svg { width: 20px; height: 20px; }
@@ -159,7 +181,6 @@ html[data-theme="light"] { --hero: #006b3d; --card-shadow: 0 1px 2px rgb(23 59 3
   .account-screen > header { position: relative; height: 0; margin: 0; }
   .account-screen > header::before { content: ""; position: absolute; z-index: -1; inset: -1200px calc((100% - 100vw) / 2) -200px; background: linear-gradient(to bottom, var(--hero) calc(100% - 180px), color-mix(in srgb, var(--hero) 55%, transparent) calc(100% - 100px), transparent); pointer-events: none; }
   .account-screen .account-card { border: 0; box-shadow: var(--card-shadow); }
-  html .pet-dialog.pet-dialog-sheet > .activity-details { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
 
   /* ---------- pages: what a row with a chevron opens (Modal phonePage) ----------
      Full screen, from the right, same green top as the sections, back arrow on the left. */

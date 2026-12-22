@@ -9,8 +9,10 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
-  // The system bars follow the page background (Android Chrome and the installed app).
+  // The system bars follow the top of the page: green on phones, the page background on computers.
   themeColor: [
+    { media: "(max-width: 899px) and (prefers-color-scheme: light)", color: "#006b3d" },
+    { media: "(max-width: 899px) and (prefers-color-scheme: dark)", color: "#234a35" },
     { media: "(prefers-color-scheme: light)", color: "#f6f8f6" },
     { media: "(prefers-color-scheme: dark)", color: "#17181c" },
   ],

@@ -13,50 +13,40 @@ async function seed(page: Page) {
 
 const splashOn = (page: Page) => page.evaluate(() => document.documentElement.hasAttribute("data-pet-splash"));
 
-test("no celular, a abertura some no lugar e deixa o nome da aba no topo", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "mobile", "No computador ela pousa no logo.");
-  await seed(page);
-  await page.goto("/?splash=1");
-  await expect(page.locator(".app-splash")).toBeVisible();
-  await expect.poll(() => splashOn(page), { timeout: 3000 }).toBe(false);
-  await expect(page.locator(".app-splash")).toBeHidden();
-  await expect(page.locator(".app-topbar .brand")).toBeHidden();
-  await expect(page.locator(".topbar-title")).toHaveText("Frequência");
-});
-
 test("a abertura monta o símbolo e pousa no logo do app", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name === "mobile", "No celular não há logo no topo.");
   await seed(page);
+  // Beside the title on phones, in the sidebar on computers.
+  const target = testInfo.project.name === "mobile" ? ".mobile-brand .brand img" : ".app-sidebar .brand img";
+  // Watches from the first moment of the page, so a busy computer cannot miss the flight.
+  // Just before it hands over, the flown symbol sits on the app's own logo.
+  await page.addInitScript((selector) => {
+    const watch = () => {
+      const flight = document.querySelector(".app-splash-symbol")?.getAnimations().find((animation) => (animation.effect as KeyframeEffect).getKeyframes().some((frame) => String(frame.transform).includes("translate(")));
+      if (!flight) return void requestAnimationFrame(watch);
+      flight.pause();
+      flight.currentTime = Number(flight.effect!.getComputedTiming().endTime) - 0.01;
+      const a = document.querySelector(".app-splash-symbol")!.getBoundingClientRect();
+      const logo = document.querySelector<HTMLElement>(selector)!;
+      const b = logo.getBoundingClientRect();
+      Object.assign(window, { petLanded: { dx: Math.abs(a.left + a.width / 2 - (b.left + b.width / 2)), dy: Math.abs(a.top + a.height / 2 - (b.top + b.height / 2)), dw: Math.abs(a.width - b.width), logo: logo.style.opacity } });
+      flight.play();
+    };
+    requestAnimationFrame(watch);
+  }, target);
   await page.goto("/?splash=1");
   const splash = page.locator(".app-splash");
-  await expect(splash).toBeVisible();
-  expect(await splashOn(page)).toBe(true);
-  const target = ".app-sidebar .brand img";
-  // Just before it hands over, the flown symbol sits on the app's own logo.
-  const landed = await page.evaluate(async (selector) => {
-    const symbol = document.querySelector(".app-splash-symbol")!;
-    while (document.documentElement.hasAttribute("data-pet-splash")) {
-      const flight = symbol.getAnimations().find((animation) => (animation.effect as KeyframeEffect).getKeyframes().some((frame) => String(frame.transform).includes("translate")));
-      if (flight) {
-        // Hold the last frame of the flight: on a busy computer it can pass between two frames.
-        flight.pause();
-        flight.currentTime = Number(flight.effect!.getComputedTiming().endTime) - 0.01;
-        const a = symbol.getBoundingClientRect();
-        const b = document.querySelector(selector)!.getBoundingClientRect();
-        flight.play();
-        return { dx: Math.abs(a.left + a.width / 2 - (b.left + b.width / 2)), dy: Math.abs(a.top + a.height / 2 - (b.top + b.height / 2)), dw: Math.abs(a.width - b.width) };
-      }
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-    }
-    return null;
-  }, target);
-  expect(landed).not.toBeNull();
+  const readLanding = () => page.evaluate(() => (window as unknown as { petLanded?: { dx: number; dy: number; dw: number; logo: string } }).petLanded ?? null);
+  await expect.poll(readLanding, { timeout: 8000 }).not.toBeNull();
+  const landed = await readLanding();
+  // One logo at a time: the app's own waits for the symbol.
+  expect(landed!.logo).toBe("0");
   expect(landed!.dx).toBeLessThan(3);
   expect(landed!.dy).toBeLessThan(3);
   expect(landed!.dw).toBeLessThan(3);
   await expect.poll(() => splashOn(page), { timeout: 4000 }).toBe(false);
   await expect(splash).toBeHidden();
   await expect(page.getByRole("heading", { name: "Frequência", exact: true })).toBeVisible();
+  await expect(page.locator(target)).toHaveCSS("opacity", "1");
 
   // Once per session: reloading does not play it again.
   await page.reload();

@@ -11,8 +11,8 @@ A direção e as referências estão no [plano](ui-ux-restructure-plan.md).
 ### Entrada com Google e retomada
 
 Com Google configurado, a landing mostra a prévia da folha e o botão de login.
-Ao lado do botão, uma instrução indica onde marcar a permissão do Drive, com
-um recorte da tela de consentimento em “Ver onde marcar”. Se a pessoa volta
+Abaixo do botão, “Ver o que marcar no login” abre a explicação da permissão do
+Drive com um recorte da tela de consentimento. Se a pessoa volta
 sem conceder a permissão, a instrução junto do botão de nova tentativa recebe
 foco e o recorte abre. Quem já tem uma folha neste navegador pode vinculá-la à
 conta e enviar os meses ao Drive. Quem tem apenas um JSON pode importar o
