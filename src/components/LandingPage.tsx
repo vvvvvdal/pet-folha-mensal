@@ -185,7 +185,7 @@ export function LandingPage(props: LandingPageProps) {
                     <SegmentedControlItem selected={tab === "local"} onClick={() => setTab("local")}>Continuar</SegmentedControlItem>
                   )}
                   <SegmentedControlItem selected={tab === "create"} onClick={() => setTab("create")}>Primeiro acesso</SegmentedControlItem>
-                  <SegmentedControlItem selected={tab === "upload"} onClick={() => setTab("upload")}>Restaurar cópia</SegmentedControlItem>
+                  <SegmentedControlItem selected={tab === "upload"} onClick={() => setTab("upload")} aria-label="Restaurar cópia">Restaurar</SegmentedControlItem>
                 </SegmentedControl>
                 {tab === "local" ? (
                   <form className="start-form" onSubmit={(event) => {
@@ -302,7 +302,7 @@ export function LandingPage(props: LandingPageProps) {
           </section>
         </div>}
         <section id="como-funciona" className="entry-how" aria-labelledby="how-title">
-          <div className="entry-section-heading" data-reveal><p className="section-kicker">Como funciona</p><h2 id="how-title">Três passos por mês.</h2></div>
+          <div className="entry-section-heading" data-reveal><h2 id="how-title">Três passos por mês.</h2></div>
           <ol className="entry-timeline">
             <li data-reveal data-color="azul"><span className="entry-step-number" aria-hidden="true">1</span><h3>Registre as atividades</h3><p>Data, chegada, saída e o que foi feito. As horas aparecem antes de você salvar.</p></li>
             <li data-reveal data-color="amarelo"><span className="entry-step-number" aria-hidden="true">2</span><h3>Acompanhe as 8 h da semana</h3><p>Veja quanto falta em cada semana e no mês, com a referência de cerca de 32 horas.</p></li>
@@ -319,7 +319,7 @@ export function LandingPage(props: LandingPageProps) {
           </div>
         </section>
         <section id="arquivos" className="entry-files" aria-labelledby="files-title">
-          <div className="entry-section-heading" data-reveal><p className="section-kicker">O que guardar</p><h2 id="files-title">Dois arquivos, cada um com sua função.</h2><p>{google ? "A folha sincroniza no Google Drive. Guarde o PDF para assinatura e baixe uma cópia .json quando precisar." : "Ao terminar o mês, guarde os dois. Não há sincronização entre aparelhos: a cópia é o que permite continuar em outro lugar."}</p></div>
+          <div className="entry-section-heading" data-reveal><h2 id="files-title">Dois arquivos, cada um com sua função.</h2><p>{google ? "A folha sincroniza no Google Drive. Guarde o PDF para assinatura e baixe uma cópia .json quando precisar." : "Ao terminar o mês, guarde os dois. Não há sincronização entre aparelhos: a cópia é o que permite continuar em outro lugar."}</p></div>
           <div className="entry-file-cards">
             <article data-reveal data-color="vermelho"><span>.pdf</span><h3>Folha para assinar</h3><p>É o documento que você assina e envia. Ele não traz os registros de volta para edição.</p></article>
             <article data-reveal data-color="azul"><span>.json</span><h3>{google ? "Cópia manual" : "Cópia para continuar"}</h3><p>Guarda sua identificação, atividades, comprovantes e relatórios. {google ? "Depois de entrar, acesse a Conta para baixar ou importar uma cópia." : "Use Restaurar cópia para abrir em outro aparelho."}</p></article>

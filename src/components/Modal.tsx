@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { ChevronLeft, X } from "lucide-react";
 import "./mobile-app.css";
 
 const PHONE = "(max-width: 899px)";
@@ -57,6 +58,34 @@ function useDragToClose(ref: React.RefObject<HTMLDialogElement | null>, active: 
   }, [ref, active]);
 }
 
+let openPages = 0;
+
+/** Phones: a page takes one step in the history, so the system's back gesture closes it instead of leaving the app. */
+function useBackCloses(active: boolean, onClose: () => void) {
+  const closeRef = useRef(onClose);
+  useEffect(() => { closeRef.current = onClose; });
+  useEffect(() => {
+    if (!active || !window.matchMedia(PHONE).matches) return;
+    const onPage = () => Boolean((window.history.state as { petPage?: boolean } | null)?.petPage);
+    // The router's own state is copied: Next.js reloads when it finds an entry without it.
+    if (!onPage()) window.history.pushState({ ...window.history.state, petPage: true }, "");
+    openPages += 1;
+    const back = () => { if (!onPage()) closeRef.current(); };
+    window.addEventListener("popstate", back);
+    return () => {
+      window.removeEventListener("popstate", back);
+      openPages -= 1;
+      // Closed by its button: remove the step. The wait lets React remount the effect in development.
+      setTimeout(() => { if (openPages === 0 && onPage()) window.history.back(); }, 0);
+    };
+  }, [active]);
+}
+
+/** The close button of a `phonePage`: an X on computers, a back arrow on phones. */
+export function PageCloseIcon() {
+  return <><X size={20} className="page-close" aria-hidden="true" /><ChevronLeft size={24} className="page-back" aria-hidden="true" /></>;
+}
+
 // Native dialogs provide focus containment, Escape and focus restoration,
 // including when a confirmation opens above another dialog.
 export function Modal({
@@ -64,6 +93,7 @@ export function Modal({
   onClose,
   label,
   variant = "default",
+  phonePage = false,
   children,
 }: {
   isOpen: boolean;
@@ -71,11 +101,14 @@ export function Modal({
   label: string;
   /** default: a sheet on phones, a centered card on computers; editor: a tall form sheet; alert: a centered confirmation. */
   variant?: "default" | "editor" | "alert";
+  /** Phones: a full page that comes in from the right, for rows with a chevron. Its header needs `data-page-head`. */
+  phonePage?: boolean;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const downOnBackdrop = useRef(false);
-  useDragToClose(ref, isOpen && variant !== "alert", onClose);
+  useDragToClose(ref, isOpen && variant !== "alert" && !phonePage, onClose);
+  useBackCloses(isOpen && phonePage, onClose);
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog || !isOpen) return;
@@ -93,7 +126,7 @@ export function Modal({
   return (
     <dialog
       ref={ref}
-      className={"pet-dialog screen-only " + (variant === "editor" ? "pet-dialog-editor" : variant === "alert" ? "pet-dialog-alert" : "pet-dialog-sheet")}
+      className={"pet-dialog screen-only " + (variant === "editor" ? "pet-dialog-editor" : variant === "alert" ? "pet-dialog-alert" : "pet-dialog-sheet") + (phonePage ? " pet-dialog-page" : "")}
       aria-label={label}
       // Phones: a tap on the dim around a sheet closes it, as on iOS. Alerts wait for a choice.
       onPointerDown={(event) => { downOnBackdrop.current = event.target === event.currentTarget; }}

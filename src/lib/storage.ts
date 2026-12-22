@@ -247,6 +247,11 @@ export function deleteUserProfile(profileId: string): void {
   }
 }
 
+/** True when a `storage` event from another tab changed this month (key null: everything was cleared). */
+export function changesActivities(key: string | null, profileId: string, monthKey: string): boolean {
+  return key === null || key === `${ACTIVITIES_PREFIX}${profileId}_${monthKey}`;
+}
+
 /** Months of a profile that have activities saved in this browser. */
 export function getProfileMonths(profileId: string): string[] {
   if (typeof window === "undefined") return [];
@@ -347,7 +352,7 @@ export function saveGats(gats: Record<string, GATInfo>): void {
 
 export function updateGatInfo(oldNumber: string, updatedGat: GATInfo): void {
   if (typeof window === "undefined") return;
-  const gats = getStoredGats();
+  const gats = { ...getStoredGats() };
   if (oldNumber !== updatedGat.number) {
     delete gats[oldNumber];
   }

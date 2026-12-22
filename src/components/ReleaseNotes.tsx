@@ -29,7 +29,6 @@ export function ReleaseNotes({ inDialog = false, variant, unreadCount = 0 }: { i
   return (
     <section className="release-notes" aria-label={inDialog ? "Histórico de atualizações" : "Novidades do site"}>
       <div className="release-heading">
-        {!inDialog && <p className="section-kicker">Novidades</p>}
         <p className="release-date">Última atualização <time dateTime={latest.date}>{releaseDate(latest.date)}</time></p>
       </div>
       <Title className="release-title">{latest.title}</Title>

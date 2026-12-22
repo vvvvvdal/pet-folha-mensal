@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { ChevronRight } from "lucide-react";
 import type { Activity } from "@/types";
 import {
   describeWeek,
@@ -35,24 +36,31 @@ export function useSummaryView() {
 
 interface StatsGridProps {
   totalHours: number;
-  activitiesCount: number;
   targetHours?: number;
   activities?: Activity[];
   monthKey?: string;
   formsPending?: number;
+  /** Opens the list already filtered by what is missing in the Forms. */
+  onOpenPending?: () => void;
   view?: SummaryView;
   onViewChange?: (view: SummaryView) => void;
 }
 
-function Progress({ label, value, max, tone }: { label: string; value: number; max: number; tone: string }) {
+/** Progress as a ring. The stroke is measured in hundredths, so the dash is the percentage. */
+function Ring({ label, value, max, tone, children }: { label: string; value: number; max: number; tone: string; children?: ReactNode }) {
+  const percent = Math.min(100, Math.max(0, (value / max) * 100));
   return (
-    <div className="progress-track" role="progressbar" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={Math.max(max, value)} data-tone={tone}>
-      <span style={{ width: `${Math.min(100, Math.max(0, (value / max) * 100))}%` }} />
+    <div className="summary-ring" role="progressbar" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={Math.max(max, value)} data-tone={tone}>
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="17" />
+        {percent > 0 && <circle cx="20" cy="20" r="17" pathLength={100} strokeDasharray={`${percent} 100`} />}
+      </svg>
+      {children !== undefined && <span aria-hidden="true">{children}</span>}
     </div>
   );
 }
 
-export function StatsGrid({ totalHours, activitiesCount, targetHours = 32, activities = [], monthKey, formsPending, view: controlledView, onViewChange }: StatsGridProps) {
+export function StatsGrid({ totalHours, targetHours = 32, activities = [], monthKey, formsPending, onOpenPending, view: controlledView, onViewChange }: StatsGridProps) {
   const [ownView, setOwnView] = useSummaryView();
   const view = controlledView ?? ownView;
   const selectView = onViewChange ?? setOwnView;
@@ -80,10 +88,10 @@ export function StatsGrid({ totalHours, activitiesCount, targetHours = 32, activ
           {weeks.map((week) => {
             const status = monthKey ? describeWeek(week, monthKey, today) : { tone: "neutral", text: "" };
             return (
-              <div className="summary-tile" key={week.start}>
+              <div className="summary-tile" key={week.start} data-current={status.tone === "current"}>
                 <span className="summary-tile-label">{weekRangeLabel(week)}</span>
                 <p className="summary-figure"><strong>{week.hours}</strong> <span>de 8 h</span></p>
-                <Progress label={`Dias ${week.start} a ${week.end}: horas no mês`} value={week.hours} max={8} tone={status.tone} />
+                <Ring label={`Dias ${week.start} a ${week.end}: horas no mês`} value={week.hours} max={8} tone={status.tone}>{week.hours}</Ring>
                 <span className="summary-status" data-tone={status.tone}>{status.text}</span>
               </div>
             );
@@ -91,20 +99,20 @@ export function StatsGrid({ totalHours, activitiesCount, targetHours = 32, activ
         </div>
       ) : (
         <div className="summary-v2-tiles" data-view="monthly">
-          <div className="summary-tile">
+          <div className="summary-tile summary-tile-main">
             <span className="summary-tile-label">Horas no mês</span>
             <p className="summary-figure"><strong>{totalHours}</strong> <span>de {targetHours} h</span></p>
-            <Progress label="Referência mensal de horas" value={totalHours} max={targetHours} tone="done" />
+            <Ring label="Referência mensal de horas" value={totalHours} max={targetHours} tone="done">{Math.round((totalHours / targetHours) * 100)}%</Ring>
             <span className="summary-status">
-              {remaining > 0 && `Faltam ${remaining} h · `}{activitiesCount} {activitiesCount === 1 ? "atividade" : "atividades"}
+              {remaining > 0 ? `${remaining === 1 ? "Falta" : "Faltam"} ${remaining} h` : "Meta do mês alcançada"}
             </span>
           </div>
           {currentWeek ? (
             <div className="summary-tile">
-              <span className="summary-tile-label">Esta semana · {weekRangeLabel(currentWeek)}</span>
+              <span className="summary-tile-label"><span className="summary-extra">Esta semana · </span><span className="summary-short">Semana </span>{weekRangeLabel(currentWeek)}</span>
               <p className="summary-figure"><strong>{currentWeek.hours}</strong> <span>de 8 h</span></p>
-              <Progress label="Horas desta semana" value={currentWeek.hours} max={8} tone={currentWeek.hours >= 8 ? "done" : "current"} />
-              <span className="summary-status">{currentWeek.hours >= 8 ? "Meta da semana alcançada" : `faltam ${8 - currentWeek.hours} h até domingo`}</span>
+              <Ring label="Horas desta semana" value={currentWeek.hours} max={8} tone={currentWeek.hours >= 8 ? "done" : "current"} />
+              <span className="summary-status">{currentWeek.hours >= 8 ? "Meta da semana alcançada" : <>Faltam {8 - currentWeek.hours} h<span className="summary-extra"> até domingo</span></>}</span>
             </div>
           ) : fullWeeks.length > 0 && (
             <div className="summary-tile">
@@ -114,10 +122,15 @@ export function StatsGrid({ totalHours, activitiesCount, targetHours = 32, activ
             </div>
           )}
           {deadline && (
-            <div className="summary-tile">
-              <span className="summary-tile-label">Entrega da folha assinada</span>
+            <div className="summary-tile summary-tile-deadline">
+              <span className="summary-tile-label">Entrega<span className="summary-extra"> da folha assinada</span></span>
               <p className="summary-figure summary-deadline"><strong>{formatShortDate(deadline)}</strong></p>
-              {formsPending !== undefined && (
+              {formsPending && onOpenPending ? (
+                <button type="button" className="summary-link" onClick={onOpenPending}>
+                  {formsPending} {formsPending === 1 ? "atividade pendente" : "atividades pendentes"} no Forms
+                  <ChevronRight size={16} aria-hidden="true" />
+                </button>
+              ) : formsPending !== undefined && (
                 <span className="summary-status" data-tone={formsPending ? "warning" : "done"}>
                   {formsPending ? `${formsPending} ${formsPending === 1 ? "atividade pendente" : "atividades pendentes"} no Forms` : "Forms em dia"}
                 </span>

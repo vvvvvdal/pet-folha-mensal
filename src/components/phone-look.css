@@ -1,0 +1,236 @@
+/* Phones: the look of the app below 900 px. References, seen on the App Store in December 2026:
+   Copilot Money (brand color at the top fading behind a white card), Bevel and Opal (progress ring),
+   Airbnb (date beside each card, soft shadow instead of lines), Linear (rows that slide to show actions),
+   Strava and Instagram (the main action at the center of the bottom bar). */
+:root { --hero: #234a35; --card-shadow: none; }
+html[data-theme="light"] { --hero: #006b3d; --card-shadow: 0 1px 2px rgb(23 59 36 / 6%), 0 6px 20px rgb(23 59 36 / 8%); }
+
+@media (max-width: 899px) {
+  /* ---------- brand top ---------- */
+  .dashboard-shell { isolation: isolate; }
+  /* The color behind the title is wider than the column. Without the clip it widens the page and pushes the bottom bar off screen. */
+  .dashboard-shell .workspace-main { overflow-x: clip; }
+  .dashboard-shell .app-topbar, .dashboard-shell[data-scrolled] .app-topbar { border-bottom: 0; background: var(--hero); color: #fff; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .app-topbar .app-top-actions :is(.secondary-button, .news-button) { border-color: transparent; border-radius: var(--radius-pill); background: rgb(255 255 255 / 16%); color: #fff; }
+  .app-topbar .app-top-actions :is(.secondary-button, .news-button) > svg { color: inherit; }
+  .app-topbar .app-top-actions :is(.secondary-button, .news-button):is(:hover, [aria-expanded="true"]) { background: rgb(255 255 255 / 26%); }
+  .app-topbar .app-top-actions :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .app-topbar .news-dot { background: #ffd166; }
+  .topbar-title { color: #fff; }
+  /* Copy and Drive are round icons, the same size as the bell. The name stays for screen readers. */
+  .app-topbar .app-top-actions :is(.desktop-drive, .mobile-copy, .news-button) { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; min-height: 44px; padding: 0; }
+  .app-topbar .app-top-actions :is(.desktop-drive, .mobile-copy, .news-button) > svg { width: 20px; height: 20px; }
+  /* The cloud matches the other round buttons. The icon tells the state; the yellow dot, as on the bell, asks for attention. */
+  .app-topbar .app-top-actions .sync-status { min-height: 44px; background: rgb(255 255 255 / 16%); color: #fff; }
+  .app-topbar .app-top-actions .sync-status > :first-child { color: inherit; }
+  .app-topbar .app-top-actions .sync-status .sync-reconnect { min-height: 44px; }
+  .sync-status:is([data-state="offline"], [data-state="error"], [data-state="reauth"])::before { content: ""; position: absolute; z-index: 1; top: 9px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: #ffd166; pointer-events: none; }
+  .app-topbar .app-top-actions .sync-popover { color: var(--foreground); }
+  .app-topbar .app-top-actions .drive-chevron { display: none; }
+  .app-top-actions .top-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .mobile-copy .change-indicator { position: absolute; top: 9px; right: 9px; margin: 0; background: #ffd166; }
+  .dashboard-shell .workspace-main { padding-top: 4px; }
+
+  .workspace-main .workspace-overview { position: relative; flex-flow: row wrap; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-bottom: 16px; color: #fff; }
+  .workspace-main .workspace-overview[hidden] { display: none; }
+  /* The color starts far above, so notices over the title never open a gap in it. */
+  .workspace-overview::before { content: ""; position: absolute; z-index: -1; inset: -1200px -16px -200px; background: linear-gradient(to bottom, var(--hero) calc(100% - 180px), color-mix(in srgb, var(--hero) 55%, transparent) calc(100% - 100px), transparent); pointer-events: none; }
+  /* The top bar shows the section name; the heading stays for screen readers. */
+  .dashboard-shell .workspace-overview h1, .dashboard-shell .account-screen h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .workspace-main .workspace-overview > .workspace-title-row { order: 1; flex: 0 1 auto; width: auto; min-width: 0; }
+  .workspace-overview p { margin: 0; color: rgb(255 255 255 / 86%); font-size: 15px; }
+  .workspace-main .workspace-overview .workspace-overview-actions { flex: none; flex-wrap: nowrap; gap: 8px; width: auto; margin: 0; }
+  .workspace-main .workspace-overview .workspace-overview-actions .workspace-month { position: relative; flex: none; width: auto; min-height: 44px; padding: 0 12px 0 16px; border: 0; border-radius: var(--radius-pill); background: rgb(255 255 255 / 16%); }
+  .workspace-main .workspace-overview .workspace-month > :is(svg, span:not(.month-short)) { display: none; }
+  .workspace-main .workspace-overview .workspace-overview-actions .workspace-month > .month-short { display: inline-flex; color: #fff; align-items: center; gap: 4px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+  .workspace-main .workspace-overview .workspace-month select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .workspace-main .workspace-overview .workspace-month:has(select:focus-visible) { outline: 2px solid #fff; outline-offset: 2px; }
+  .workspace-main .workspace-overview-actions .secondary-button { min-height: 44px; padding: 0 14px; border-color: transparent; border-radius: var(--radius-pill); background: rgb(255 255 255 / 16%); color: #fff; font-size: 15px; }
+  .workspace-main .workspace-overview-actions .secondary-button svg { display: none; }
+
+  /* ---------- summary ---------- */
+  .workspace-main .frequency-summary.summary-v2 { border: 0; border-radius: var(--radius-xl); box-shadow: var(--card-shadow); background: var(--surface); margin-bottom: 24px; }
+  .summary-v2-head { padding: 12px 12px 0; border: 0; }
+  .summary-v2-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .workspace-main .summary-v2 .summary-v2-head .ui-segmented { width: 100%; }
+  .summary-v2-tiles { background: none; gap: 0; }
+  .summary-extra { display: none; }
+  .summary-short { display: inline; }
+
+  .summary-v2-tiles[data-view="monthly"] { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); padding: 0 16px 8px; }
+  .summary-v2-tiles[data-view="monthly"] .summary-tile { padding: 12px 0; background: none; }
+  .summary-v2 .summary-tile.summary-tile-main { grid-column: 1 / -1; column-gap: 20px; padding: 18px 4px; }
+  .summary-tile-main .summary-ring { width: 104px; }
+  .summary-tile-main .summary-ring > span { font-size: 20px; }
+  .summary-tile-main .summary-figure { font-size: 17px; }
+  .summary-tile-main .summary-figure strong { font-size: 44px; letter-spacing: -0.03em; }
+  .summary-tile-main .summary-status { font-size: 15px; }
+  .summary-v2-tiles[data-view="monthly"] .summary-tile:not(.summary-tile-main) { align-content: start; gap: 2px 10px; border-top: 1px solid var(--border); }
+  .summary-tile:not(.summary-tile-main) .summary-ring { width: 40px; }
+  .summary-v2-tiles[data-view="monthly"] .summary-tile:not(.summary-tile-main) .summary-figure strong { font-size: 20px; }
+  .summary-v2-tiles[data-view="monthly"] .summary-tile:not(.summary-tile-main):not(.summary-tile-deadline) > .summary-status { display: none; }
+  .summary-v2-tiles[data-view="monthly"] .summary-tile:not(.summary-tile-main):not(.summary-tile-deadline) > .summary-ring { grid-row: 1 / span 2; }
+  .summary-tile-deadline { display: contents; }
+  .summary-tile-deadline .summary-tile-label { grid-column: 2; grid-row: 2; padding: 12px 0 0 14px; border-top: 1px solid var(--border); }
+  .summary-tile-deadline .summary-figure { grid-column: 2; grid-row: 2; align-self: end; padding: 0 0 12px 14px; }
+  .summary-tile-deadline > .summary-status { grid-column: 1 / -1; padding: 10px 0; border-top: 1px solid var(--border); }
+  .dashboard-shell .summary-v2 .summary-link { grid-column: 1 / -1; justify-self: stretch; justify-content: space-between; min-height: 48px; margin: 4px -4px 4px; padding: 0 12px 0 16px; border-radius: calc(var(--radius-xl) - 12px); background: var(--warning-soft); font-size: 15px; }
+
+  /* Weeks: five small rings in a row. The list below repeats each week with its status in words. */
+  .summary-v2-tiles[data-view="weekly"] { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 16px 10px; }
+  .summary-v2 .summary-v2-tiles[data-view="weekly"] .summary-tile { display: flex; flex-direction: column-reverse; justify-content: flex-end; align-items: center; gap: 6px; padding: 4px 0; background: none; }
+  .summary-v2-tiles[data-view="weekly"] .summary-ring { width: min(52px, 100%); }
+  .summary-v2-tiles[data-view="weekly"] .summary-ring > span { font-size: 17px; }
+  .summary-v2-tiles[data-view="weekly"] :is(.summary-figure, .summary-status) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .summary-v2-tiles[data-view="weekly"] [data-current="true"] .summary-tile-label { color: var(--info); font-weight: 700; }
+
+  /* ---------- list: the date beside each card ---------- */
+  .workspace-main .activity-list.records-v2 { border: 0; border-radius: 0; background: none; overflow: visible; }
+  .dashboard-shell .records-v2 .records-heading { padding: 0 0 12px; border: 0; }
+  .dashboard-shell .records-v2 .records-title h2 { font-size: 20px; }
+  .records-v2 .record-group { display: grid; gap: 10px; }
+  .records-v2 .record-group + .record-group { margin-top: 20px; }
+  .dashboard-shell .records-v2 .record-group .week-head { padding: 0; border: 0; background: none; }
+  .dashboard-shell .records-v2 .record-card { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; padding: 0; border: 0; background: none; }
+  .record-day { display: grid; justify-items: center; align-content: start; padding-top: 14px; line-height: 1.1; }
+  .record-day strong { font-family: var(--font-jakarta), "Plus Jakarta Sans", Inter, sans-serif; font-size: 22px; font-weight: 800; }
+  .record-day small { margin-top: 2px; font-size: 14px; color: var(--muted); }
+  .record-card[data-same-day="true"] .record-day > :not(.sr-only) { visibility: hidden; }
+
+  .record-swipe { display: grid; grid-template-columns: 100% auto; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: var(--radius-xl); background: var(--surface-raised); box-shadow: var(--card-shadow); }
+  .record-swipe::-webkit-scrollbar { display: none; }
+  .record-face { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; padding: 6px 6px 12px 16px; border-radius: var(--radius-xl); background: var(--surface); scroll-snap-align: start; }
+  .dashboard-shell .records-v2 .record-face h3 { grid-area: 1 / 1 / auto / -1; min-width: 0; margin: 0; padding: 8px 52px 4px 0; font-size: 16px; line-height: 1.35; }
+  .record-face h3 .record-open { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  /* The whole card opens the details; the Forms pill stays on top of that area. */
+  .record-face .record-open::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  .record-face:has(.record-open:active) { background: color-mix(in srgb, var(--surface-raised) 60%, var(--surface)); }
+  .record-face .action-menu { grid-area: 1 / 2; position: relative; z-index: 1; align-self: start; justify-self: end; }
+  .record-duration { font-weight: 700; color: var(--foreground); }
+  .dashboard-shell .records-v2 .record-face p { display: flex; flex-direction: column; align-self: center; margin: 0; font-size: 14px; line-height: 20px; color: var(--muted); }
+  .record-proofs { display: inline-flex; align-items: center; gap: 4px; color: var(--accent); }
+  .record-face .record-forms { position: relative; z-index: 1; align-self: end; justify-content: flex-end; margin-right: 8px; }
+  .dashboard-shell .records-v2 .record-face .report-launch { min-width: 102px; padding-inline: 12px; }
+  .record-swipe .record-edit { align-items: center; gap: 0; margin: 0; padding: 0 6px; scroll-snap-align: end; }
+  .record-swipe .record-edit .icon-button { width: 52px; height: 52px; }
+  .record-swipe .record-edit .icon-button:last-child { color: var(--danger); }
+
+  .dashboard-shell .records-v2 .records-total { margin-top: 12px; padding: 0 4px; }
+  .dashboard-shell .records-v2 .records-empty { padding: 20px; border-radius: var(--radius-xl); background: var(--surface); box-shadow: var(--card-shadow); }
+
+  /* ---------- filters ---------- */
+  .records-v2 .list-filters { flex-wrap: nowrap; width: calc(100% + 32px); margin-inline: -16px; padding: 3px 16px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-padding-inline: 16px; }
+  .records-v2 .list-filters::-webkit-scrollbar { display: none; }
+  .dashboard-shell .records-v2 .list-filters button { flex: none; border-color: transparent; background: var(--surface); box-shadow: var(--card-shadow); }
+  .dashboard-shell .records-v2 .list-filters button[aria-pressed="true"] { background: var(--primary); color: #fff; }
+  .dashboard-shell .records-v2 .list-filters button[aria-pressed="true"] span { background: rgb(255 255 255 / 20%); color: #fff; }
+  .dashboard-shell .records-v2 .records-search-toggle { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--surface); box-shadow: var(--card-shadow); }
+  .dashboard-shell .records-v2 .records-search-toggle[aria-expanded="true"] { background: var(--primary-soft); color: var(--accent); }
+  .records-refine { padding-top: 4px; }
+  .records-refine[data-open="false"] { display: none; }
+  .records-search { flex: 1 1 0; }
+  .records-modality { flex: 0 0 42%; }
+  .dashboard-shell .records-refine .records-result { margin-inline-start: 0; }
+
+  /* ---------- bottom bar: one capsule, two sections on each side of the + ----------
+     Icons only, as on Instagram: every item is a 48px circle, 8px away from the edge of the 64px bar. */
+  .dashboard-shell .mobile-tabbar {
+    --tabbar-gap: max(12px, env(safe-area-inset-bottom));
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); place-items: center; gap: 0;
+    bottom: var(--tabbar-gap); height: 64px; margin: 0 16px var(--tabbar-gap); padding: 0 8px;
+    border: 0; border-radius: var(--radius-pill); background: none;
+  }
+  /* The page fades out under the bar instead of showing cut words around it. */
+  .dashboard-shell .mobile-tabbar::before { content: ""; position: absolute; z-index: -1; inset: -28px -16px calc(-1 * var(--tabbar-gap)); background: linear-gradient(to top, var(--background) 45%, transparent); pointer-events: none; }
+  .dashboard-shell .mobile-tabbar::after { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--surface); box-shadow: 0 0 0 1px color-mix(in srgb, var(--foreground) 7%, transparent), 0 10px 30px rgb(0 0 0 / 16%); }
+  .dashboard-shell .mobile-tabbar button { display: grid; place-items: center; width: 48px; height: 48px; min-height: 48px; padding: 0; border: 0; border-radius: 50%; }
+  .dashboard-shell .mobile-tabbar > button { color: var(--muted); transition: color 150ms ease, background-color 150ms ease; }
+  .dashboard-shell .mobile-tabbar > button[aria-pressed="true"] { background: var(--primary-soft); color: var(--accent); }
+  .dashboard-shell .mobile-tabbar button:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+  .mobile-tabbar > button > :is(svg, .avatar) { width: 28px; height: 28px; }
+  .tabbar-add svg { width: 28px; height: 28px; }
+  .tabbar-add .primary-button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (hover: none) and (prefers-reduced-motion: no-preference) {
+    .mobile-tabbar button > * { transition: transform 120ms ease; }
+    .mobile-tabbar button:active > * { transform: scale(0.88); }
+  }
+
+  /* Conta is a section like the others: same colored top. */
+  .account-screen > header { position: relative; height: 0; margin: 0; }
+  .account-screen > header::before { content: ""; position: absolute; z-index: -1; inset: -1200px calc((100% - 100vw) / 2) -200px; background: linear-gradient(to bottom, var(--hero) calc(100% - 180px), color-mix(in srgb, var(--hero) 55%, transparent) calc(100% - 100px), transparent); pointer-events: none; }
+  .account-screen .account-card { border: 0; box-shadow: var(--card-shadow); }
+  html .pet-dialog.pet-dialog-sheet > .activity-details { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+
+  /* ---------- pages: what a row with a chevron opens (Modal phonePage) ----------
+     Full screen, from the right, same green top as the sections, back arrow on the left. */
+  html .pet-dialog.pet-dialog-page.pet-dialog-page:is(.pet-dialog-sheet, .pet-dialog-editor)[open] { inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; }
+  html .pet-dialog.pet-dialog-page::backdrop { background: transparent; }
+  html .pet-dialog.pet-dialog-page.pet-dialog-page > :is(div, section, .editor-panel) { display: flex; flex-direction: column; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: var(--surface); box-shadow: none; overflow-y: auto; }
+  .pet-dialog.pet-dialog-page.pet-dialog-page > ::before, .pet-dialog-page .editor-head::before { content: none; }
+  html .pet-dialog.pet-dialog-page [data-page-head] { position: sticky; z-index: 3; top: 0; display: flex; flex: none; align-items: center; justify-content: flex-start; gap: 12px; min-height: calc(72px + env(safe-area-inset-top)); margin: 0; padding: calc(8px + env(safe-area-inset-top)) 16px 8px; border: 0; border-radius: 0; background: var(--hero); color: #fff; touch-action: auto; }
+  html .pet-dialog-page [data-page-head] > div:first-child { flex: 1; min-width: 0; }
+  html .pet-dialog.pet-dialog-page [data-page-head] :is(h2, h3) { margin: 0; color: #fff; font-family: var(--font-jakarta), "Plus Jakarta Sans", Inter, sans-serif; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
+  html .pet-dialog.pet-dialog-page [data-page-head] p { margin: 2px 0 0; font-size: 14px; line-height: 1.35; color: rgb(255 255 255 / 86%); }
+  html .pet-dialog-page [data-page-head] h3 { white-space: nowrap; }
+  html .pet-dialog-page [data-page-head] > div:first-child > svg { display: none; }
+  /* The button that closes comes first on screen, whatever its place in the header. */
+  html .pet-dialog-page [data-page-head] > div:has(.page-back) { display: contents; }
+  html .pet-dialog-page [data-page-head] button { color: #fff; }
+  html .pet-dialog-page [data-page-head] button:has(.page-back) { order: -1; display: grid; place-items: center; flex: none; width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / 16%); }
+  html .pet-dialog-page [data-page-head] button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .page-close { display: none; }
+  html .pet-dialog-page .editor-body { flex: 1 0 auto; align-content: start; overflow: visible; }
+  html .pet-dialog-page .editor-foot { position: sticky; bottom: 0; background: var(--surface); }
+  html .pet-dialog-page .help-panel > :not([data-page-head]) { padding-inline: 20px; }
+  html .pet-dialog-page .help-panel > [data-page-head] + * { padding-top: 20px; }
+  html .pet-dialog-page .help-panel-scroll { flex: none; overflow: visible; }
+  html .pet-dialog-page .help-panel > :last-child { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+  /* Nothing is dimmed behind a page, so the color at the screen edges stays the page's own. */
+  html:has(.pet-dialog-page[open]):not(:has(.pet-dialog[open]:not(.pet-dialog-page))), html:has(.pet-dialog-page[open]):not(:has(.pet-dialog[open]:not(.pet-dialog-page))) body { background-color: var(--surface); }
+  @media (prefers-reduced-motion: no-preference) {
+    html .pet-dialog.pet-dialog-page.pet-dialog-page[open] > :is(div, section, .editor-panel) { animation: page-in 320ms cubic-bezier(0.32, 0.72, 0, 1); }
+  }
+
+  /* ---------- the other tabs take the same cards ---------- */
+  .workspace-main .sheet-view .print-panel, .workspace-main .attachments-panel { border-color: transparent; border-radius: var(--radius-xl); box-shadow: var(--card-shadow); }
+}
+
+@keyframes page-in { from { transform: translateX(100%); } to { transform: none; } }
+@media (min-width: 900px) { .page-back { display: none; } }
+
+@media (max-width: 374px) {
+  .workspace-main .workspace-overview { gap: 8px; }
+  .workspace-main .workspace-overview .workspace-overview-actions { gap: 6px; }
+  .workspace-main .workspace-overview .workspace-overview-actions .workspace-month { padding: 0 8px 0 12px; }
+  .workspace-main .workspace-overview-actions .secondary-button { padding: 0 10px; font-size: 14px; }
+  .workspace-main .workspace-overview .workspace-overview-actions .workspace-month > .month-short { gap: 2px; font-size: 14px; }
+}
+
+/* Computers: same soft cards, without the outline. */
+@media (min-width: 900px) {
+  .workspace-main .frequency-summary.summary-v2, .workspace-main .activity-list.records-v2 { box-shadow: var(--card-shadow); }
+  html[data-theme="light"] .workspace-main :is(.frequency-summary.summary-v2, .activity-list.records-v2) { border-color: transparent; }
+}
+
+/* ---------- corners, on every width (docs/ui-design.md) ----------
+   Capsule: buttons, chips, switches. Fixed: cards 24, sheets 32, fields 12. Concentric: whatever sits
+   inside another shape uses the outer radius minus the gap, so both curves share a center. */
+.app-topbar .news-button { border-radius: var(--radius-pill); }
+html :is(.profile-popover, .drive-popover, .backup-popover, .attachment-source-popover, .pdf-menu-panel) { --menu-gap: 8px; padding: var(--menu-gap); border-radius: var(--radius-xl); }
+html :is(.drive-popover, .backup-popover, .attachment-source-popover) > :is(a, button), html .profile-popover [role="menuitem"], html .pdf-menu-items > :is(a, button) { border-radius: calc(var(--radius-xl) - var(--menu-gap)); }
+@media (min-width: 900px) { .workspace-overview .workspace-month { border-radius: var(--radius-pill); padding-inline: 18px; } }
+
+/* ---------- switches, on every width ----------
+   One look for every "choose one of these". Selecting changes fill and color, never weight,
+   so the control keeps its size. */
+html :is(.ui-segmented, .theme-options, .sheet-mode-tabs) { gap: 4px; padding: 3px; border: 0; border-radius: var(--radius-pill); background: var(--surface-raised); }
+html :is(.ui-segmented, .theme-options, .sheet-mode-tabs) > button { min-height: 44px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted); font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color 160ms ease, color 160ms ease; }
+html :is(.ui-segmented, .sheet-mode-tabs) > button { flex: 1 1 auto; padding: 8px 14px; line-height: 1.4; }
+html :is(.ui-segmented, .theme-options, .sheet-mode-tabs) > button:hover { color: var(--foreground); }
+html :is(.ui-segmented, .theme-options, .sheet-mode-tabs) > button[aria-pressed="true"] { background: var(--surface); box-shadow: 0 1px 3px rgb(0 0 0 / 14%); color: var(--foreground); }
+html[data-theme="dark"] :is(.ui-segmented, .theme-options, .sheet-mode-tabs) > button[aria-pressed="true"] { background: var(--surface-hover); }
+html :is(.ui-segmented, .theme-options, .sheet-mode-tabs) > button:focus-visible { outline: 2px solid var(--info); outline-offset: -2px; }
+@media (max-width: 480px) { html :is(.ui-segmented, .sheet-mode-tabs) > button { padding-inline: 6px; font-size: 15px; } }
+/* The entry has three long labels: smaller text and no gap fit them from 360px. Below that, one per line. */
+@media (max-width: 480px) { html .entry-page .ui-segmented { gap: 0; } html .entry-page .ui-segmented > button { padding-inline: 4px; font-size: 14px; } }
+@media (max-width: 359px) { html .entry-page .ui-segmented { flex-direction: column; border-radius: var(--radius-xl); } html .entry-page .ui-segmented > button { border-radius: calc(var(--radius-xl) - 3px); } }

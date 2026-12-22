@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type UIEvent } from "react";
 import { Activity, UserProfile } from "@/types";
 import {
   cleanActivityDescription,
@@ -11,21 +11,18 @@ import {
   todayKey,
   weekdayShort,
 } from "@/lib/pet-calculator";
-import { Pencil, Trash2, Send, Check, TriangleAlert, Paperclip, X, Eraser, type LucideIcon } from "lucide-react";
-import { formReportStatus, type FormReportState } from "@/lib/form-report";
+import { Ellipsis, Pencil, Trash2, Paperclip, X, Eraser, Search } from "lucide-react";
+import { formReportStatus } from "@/lib/form-report";
 import { normalizeName } from "@/lib/storage";
 import { useDialog } from "@/context/DialogContext";
 import { AttachmentSourceMenu, type AttachmentSource } from "./AttachmentSourceMenu";
+import { ActivityDetails } from "./ActivityDetails";
+import { FORM_STATE_LOOK } from "./form-state-look";
+import { ActionMenu } from "./ActionMenu";
 import { ProofChipSkeleton } from "./LoadingStates";
 import type { SummaryView } from "./StatsGrid";
 import "./frequency-redesign.css";
-
-/** One pill per activity: the Forms state is the button's own look, not a separate label. */
-const FORM_STATE_LOOK: Record<FormReportState, { icon: LucideIcon; text: string; title: string }> = {
-  Pendente: { icon: Send, text: "Forms", title: "Ainda não enviado ao Forms" },
-  Enviado: { icon: Check, text: "Enviado", title: "Enviado ao Forms" },
-  "Revisar envio": { icon: TriangleAlert, text: "Revisar", title: "A atividade mudou depois do envio. Revise no Forms" },
-};
+import "./phone-look.css";
 
 export type RecordsFilter = "all" | "pending" | "noproof";
 type Filter = RecordsFilter;
@@ -146,6 +143,22 @@ export function ActivityTable({
   const setFilter = (next: Filter) => { setOwnFilter(next); onFilterChange?.(next); };
   const [query, setQuery] = useState("");
   const [modality, setModality] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [detailsId, setDetailsId] = useState<string | null>(null);
+  const details = detailsId ? activities.find((activity) => activity.id === detailsId) : undefined;
+  // Phones: a card slides sideways to show Editar and Excluir. Opening one closes the others.
+  const closeOtherSwipes = (event: UIEvent<HTMLElement>) => {
+    const current = event.target as HTMLElement;
+    if (!current.classList.contains("record-swipe")) return;
+    if (current.scrollLeft < 8) { delete current.dataset.closing; return; }
+    // A card on its way back also scrolls; it must not close the one just opened.
+    if (current.dataset.closing) return;
+    event.currentTarget.querySelectorAll<HTMLElement>(".record-swipe").forEach((row) => {
+      if (row === current || row.scrollLeft === 0) return;
+      row.dataset.closing = "true";
+      row.scrollTo({ left: 0, behavior: "smooth" });
+    });
+  };
   const modalities = [...new Set<string>(activities.map((activity) => activity.modality))];
   const selectedModality = modalities.length > 1 && modalities.includes(modality) ? modality : "";
   const term = normalizeName(query);
@@ -204,7 +217,23 @@ export function ActivityTable({
       </div>
     );
   };
-  const editButtons = (activity: Activity) => (
+  const moreActions = (activity: Activity) => {
+    const look = FORM_STATE_LOOK[formReportStatus(user, activity)];
+    const FormsIcon = look.icon;
+    const name = cleanActivityDescription(activity.description);
+    return (
+      <ActionMenu label={`Ações de ${name}`} triggerLabel={`Mais ações: ${name}`} triggerClassName="icon-button record-more" width={232}
+        items={[
+          { label: "Editar", icon: <Pencil size={20} aria-hidden="true" />, onSelect: () => onEdit(activity) },
+          ...(onPrepareForm ? [{ label: look.action, icon: <FormsIcon size={20} aria-hidden="true" />, onSelect: () => onPrepareForm(activity) }] : []),
+          { label: "Excluir", tone: "danger" as const, icon: <Trash2 size={20} aria-hidden="true" />, onSelect: () => onDelete(activity.id) },
+        ]}>
+        <Ellipsis size={22} aria-hidden="true" />
+      </ActionMenu>
+    );
+  };
+  // Phones only: sliding the card is a shortcut to what the menu above already offers.
+  const swipeButtons = (activity: Activity) => (
     <div className="record-edit">
       <button className="icon-button" onClick={() => onEdit(activity)}
         aria-label={`Editar atividade: ${cleanActivityDescription(activity.description)}`}>
@@ -230,10 +259,13 @@ export function ActivityTable({
       <div className="records-heading">
         <div className="records-title">
           <h2 id="records-title">Registros de {monthName}</h2>
-          <p>
-            {activities.length} {activities.length === 1 ? "atividade" : "atividades"} · {totalHours} h
-          </p>
         </div>
+        {activities.length > 0 && (
+          <button type="button" className="icon-button records-search-toggle" aria-label="Buscar e filtrar atividades"
+            aria-expanded={searchOpen || refined} aria-controls="records-refine" onClick={() => setSearchOpen(!searchOpen)}>
+            <Search size={20} aria-hidden="true" />
+          </button>
+        )}
         {activities.length > 0 && (
           <div className="list-filters" role="group" aria-label="Filtrar registros">
             {filters.map((item) => (
@@ -246,7 +278,7 @@ export function ActivityTable({
           </div>
         )}
         {activities.length > 0 && (
-          <div className="records-refine">
+          <div className="records-refine" id="records-refine" data-open={searchOpen || filtered}>
             <div className="field records-search">
               <label htmlFor="records-search">Buscar atividade</label>
               <input id="records-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} />
@@ -255,7 +287,7 @@ export function ActivityTable({
               <div className="field records-modality">
                 <label htmlFor="records-modality">Modalidade</label>
                 <select id="records-modality" value={selectedModality} onChange={(event) => setModality(event.target.value)}>
-                  <option value="">Todas as modalidades</option>
+                  <option value="">Todas</option>
                   {modalities.map((option) => <option key={option}>{option}</option>)}
                 </select>
               </div>
@@ -304,22 +336,36 @@ export function ActivityTable({
       ) : (
         <>
           {visible.length === 0 && <p className="records-empty">{emptyFilterText}</p>}
-          <div className="record-cards">
+          <div className="record-cards" onScrollCapture={closeOtherSwipes}>
             {groups.map((group) => (
               <div className="record-group" key={group.week?.start ?? "all"}>
                 {weekHead(group)}
-                {group.items.map((activity) => (
-                  <article className="record-card" key={activity.id} data-editing={editingId === activity.id}>
-                    <div className="record-meta">
-                      <time dateTime={activity.date}>{formatDateBR(activity.date)} · {weekdayShort(activity.date)}</time>
-                      <strong>{activity.hours}h</strong>
-                    </div>
-                    <h3>{cleanActivityDescription(activity.description)}</h3>
-                    <p>{activity.start} às {activity.end} · {activity.modality}</p>
-                    <div className="record-actions">
-                      {showProofs && (proofCounts ? <ProofChip activity={activity} count={proofCounts[activity.id] ?? 0} onOpen={onOpenProofs} onQuickAttach={onQuickAttach} disabled={attachDisabled} /> : <ProofChipSkeleton />)}
-                      {formsCell(activity)}
-                      {editButtons(activity)}
+                {group.items.map((activity, index) => (
+                  <article className="record-card" key={activity.id} data-editing={editingId === activity.id}
+                    data-same-day={index > 0 && group.items[index - 1].date === activity.date}>
+                    <time className="record-day" dateTime={activity.date}>
+                      <strong aria-hidden="true">{activity.date.slice(8)}</strong>
+                      <small aria-hidden="true">{weekdayShort(activity.date)}</small>
+                      <span className="sr-only">{formatDateBR(activity.date)}</span>
+                    </time>
+                    <div className="record-swipe">
+                      <div className="record-face">
+                        <h3>
+                          <button type="button" className="record-open" aria-haspopup="dialog" onClick={() => setDetailsId(activity.id)}>
+                            {cleanActivityDescription(activity.description)}
+                          </button>
+                        </h3>
+                        {moreActions(activity)}
+                        <p>
+                          <span><strong className="record-duration">{activity.hours} h</strong> · {activity.start} às {activity.end}</span>
+                          <span>{activity.modality}</span>
+                          {proofCounts && proofCounts[activity.id] > 0 && (
+                            <span className="record-proofs"><Paperclip size={14} aria-hidden="true" />{proofCounts[activity.id]} {proofCounts[activity.id] === 1 ? "comprovante" : "comprovantes"}</span>
+                          )}
+                        </p>
+                        {formsCell(activity)}
+                      </div>
+                      {swipeButtons(activity)}
                     </div>
                   </article>
                 ))}
@@ -356,7 +402,7 @@ export function ActivityTable({
                         </time>
                       </td>
                       <td className="record-activity">
-                        <strong>{cleanActivityDescription(activity.description)}</strong>
+                        <button type="button" className="record-open" aria-haspopup="dialog" onClick={() => setDetailsId(activity.id)}>{cleanActivityDescription(activity.description)}</button>
                         <small>{activity.start} às {activity.end} · {activity.modality}</small>
                       </td>
                       <td className="record-hours">{activity.hours}h</td>
@@ -364,7 +410,7 @@ export function ActivityTable({
                         <td className="record-fit">{proofCounts ? <ProofChip activity={activity} count={proofCounts[activity.id] ?? 0} onOpen={onOpenProofs} onQuickAttach={onQuickAttach} disabled={attachDisabled} /> : <ProofChipSkeleton />}</td>
                       )}
                       <td className="record-fit">{formsCell(activity)}</td>
-                      <td className="record-fit">{editButtons(activity)}</td>
+                      <td className="record-fit">{moreActions(activity)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -378,6 +424,20 @@ export function ActivityTable({
             </button>
           </div>
         </>
+      )}
+      {details && (
+        <ActivityDetails
+          activity={details}
+          state={formReportStatus(user, details)}
+          proofs={proofCounts ? proofCounts[details.id] ?? 0 : undefined}
+          attachDisabled={attachDisabled}
+          onClose={() => setDetailsId(null)}
+          onForms={onPrepareForm && (() => onPrepareForm(details))}
+          onEdit={() => onEdit(details)}
+          onDelete={() => onDelete(details.id)}
+          onOpenProofs={onOpenProofs && (() => onOpenProofs(details))}
+          onQuickAttach={onQuickAttach && ((source) => onQuickAttach(details, source))}
+        />
       )}
     </section>
   );

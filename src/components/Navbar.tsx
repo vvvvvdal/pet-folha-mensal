@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { UserProfile } from "@/types";
-import { FolderOpen, Download, FileText, CircleHelp, ListChecks, Settings2, Upload, ChevronDown, ChevronUp, Paperclip, User, LogOut, ArrowLeft, ChevronRight, Smartphone, MessageSquareHeart } from "lucide-react";
+import { FolderOpen, Download, FileText, CircleHelp, ListChecks, Settings2, Upload, ChevronDown, ChevronUp, Paperclip, User, CircleUserRound, LogOut, ChevronRight, ExternalLink, FolderDown, Smartphone, MessageSquareHeart } from "lucide-react";
 import { Brand } from "./Brand";
 import { NewsPopover } from "./NewsPopover";
 import { ThemeSelector } from "./ThemeSelector";
@@ -123,7 +123,6 @@ export function Navbar(props: NavbarProps) {
     <a href="#conteudo" className="skip-link">Pular para o conteúdo</a>
     <aside className="app-sidebar" aria-label="Navegação principal"><div className="sidebar-inner">
       <Brand />
-      <p className="sidebar-group">GAT {user.gatNumber} · {user.gatName}</p>
       <nav ref={sidebarTabsRef} className="app-tabs" aria-label="Seções da folha">{tabs.map(({value, label, Icon}) =>
         <button key={value} aria-pressed={activeTab === value} onClick={() => onTabChange(value)}><Icon size={20} aria-hidden="true" />{label}</button>)}</nav>
       <div className="sidebar-profile">
@@ -179,7 +178,7 @@ export function Navbar(props: NavbarProps) {
           aria-controls="drive-menu"
         >
           <FolderOpen size={18} aria-hidden="true" />
-          Drive
+          <span className="top-label">Drive</span>
           <ChevronDown size={16} className="drive-chevron" aria-hidden="true" />
         </button>
         <div
@@ -198,30 +197,40 @@ export function Navbar(props: NavbarProps) {
           <button type="button" onClick={() => driveAction(onExportBackup)}><Download size={18} aria-hidden="true" />Baixar cópia .json</button>
           <button type="button" onClick={() => driveAction(chooseBackup)}><Upload size={18} aria-hidden="true" />Importar cópia .json</button>
         </div>
-      </> : <><button className="secondary-button top-restore" onClick={chooseBackup}><Upload size={18} aria-hidden="true" />Restaurar cópia</button><button className="secondary-button top-save" onClick={onExportBackup}><Download size={18} aria-hidden="true" /><span>Salvar cópia</span>{hasChanges && <span className="change-indicator" aria-label="Alterações sem cópia" />}</button><button type="button" className="secondary-button mobile-copy" popoverTarget="mobile-backup-menu" aria-expanded={backupOpen} aria-controls="mobile-backup-menu"><Download size={18} aria-hidden="true" />Cópia<ChevronDown size={16} aria-hidden="true" />{hasChanges && <span className="change-indicator" aria-label="Alterações sem cópia" />}</button>
+      </> : <><button className="secondary-button top-restore" onClick={chooseBackup}><Upload size={18} aria-hidden="true" />Restaurar cópia</button><button className="secondary-button top-save" onClick={onExportBackup}><Download size={18} aria-hidden="true" /><span>Salvar cópia</span>{hasChanges && <span className="change-indicator" aria-label="Alterações sem cópia" />}</button><button type="button" className="secondary-button mobile-copy" popoverTarget="mobile-backup-menu" aria-expanded={backupOpen} aria-controls="mobile-backup-menu"><FolderDown size={20} aria-hidden="true" /><span className="top-label">Cópia de segurança</span>{hasChanges && <span className="change-indicator" aria-label="Alterações sem cópia" />}</button>
       <div ref={backupRef} id="mobile-backup-menu" popover="auto" className="backup-popover" role="region" aria-label="Cópia de segurança" onBeforeToggle={(event) => { if (event.newState === "open") positionBackupPanel(); }} onToggle={(event) => setBackupOpen(event.newState === "open")}>
         <h2>Cópia de segurança</h2>
         <button type="button" onClick={() => { backupRef.current?.hidePopover(); onExportBackup(); }}><Download size={22} aria-hidden="true" /><span><strong>Salvar cópia</strong><small>Baixar seus registros e comprovantes.</small></span></button>
         <button type="button" onClick={() => { backupRef.current?.hidePopover(); chooseBackup(); }}><Upload size={22} aria-hidden="true" /><span><strong>Restaurar cópia</strong><small>Abrir uma cópia salva em arquivo.</small></span></button>
-      </div></>}<NewsPopover /><button type="button" className="mobile-avatar mobile-account-trigger" aria-label="Abrir Conta" onClick={() => onTabChange("account")}><ProfileAvatar name={user.name} picture={props.googlePicture} /><ChevronDown size={14} aria-hidden="true" /></button></div></header>
+      </div></>}<NewsPopover /></div></header>
     <input ref={fileRef} type="file" accept=".json,application/json" aria-label="Restaurar cópia de segurança" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file) onImportBackup(file); event.target.value = ""; }} />
   </>;
 }
 
-export function MobileNavigation({ activeTab, onTabChange }: Pick<NavbarProps, "activeTab" | "onTabChange">) {
+/** Phones: one bar with the four sections and the round + in the middle. Icons only: the top bar names the open section. */
+export function MobileNavigation({ activeTab, onTabChange, user, googlePicture, add }: Pick<NavbarProps, "activeTab" | "onTabChange" | "user" | "googlePicture"> & { add?: ReactNode }) {
+  const tab = (value: WorkspaceTab, label: string, icon: ReactNode) => (
+    <button key={value} type="button" aria-label={label} aria-pressed={activeTab === value} onClick={() => onTabChange(value)}>
+      {icon}
+    </button>
+  );
+  const [frequency, sheet, proofs] = tabs.map(({ value, label, Icon }) =>
+    tab(value, label, <Icon size={26} strokeWidth={activeTab === value ? 2.5 : 1.8} aria-hidden="true" />));
   return (
     <nav className="mobile-tabbar" aria-label="Seções da folha no celular">
-      {tabs.map(({ value, label, Icon }) => (
-        <button key={value} type="button" aria-pressed={activeTab === value} onClick={() => onTabChange(value)}>
-          <span className="tab-icon"><Icon size={22} strokeWidth={activeTab === value ? 2.4 : 2} aria-hidden="true" /></span>
-          <span>{label}</span>
-        </button>
-      ))}
+      {frequency}
+      {sheet}
+      <div className="tabbar-add">{add}</div>
+      {proofs}
+      {tab("account", "Conta", googlePicture
+        ? <ProfileAvatar name={user.name} picture={googlePicture} />
+        : <CircleUserRound size={26} strokeWidth={activeTab === "account" ? 2.5 : 1.8} aria-hidden="true" />)}
     </nav>
   );
 }
 
-export function AccountScreen({ user, googleEmail, googlePicture, onBack, onProfile, onHelp, onFeedback, onInstall, onAdmin, onExit, onRestore, onDownload, onOpenDrive }: { user: UserProfile; googleEmail?: string; googlePicture?: string; onBack: () => void; onProfile: () => void; onHelp: () => void; onFeedback: () => void; onInstall: () => void; onAdmin: () => void; onExit: () => void; onRestore: () => void; onDownload?: () => void; onOpenDrive?: () => void }) {
+export function AccountScreen({ user, googleEmail, googlePicture, onProfile, onHelp, onFeedback, onInstall, onAdmin, onExit, onRestore, onDownload, cloud, onOpenDrive }: { user: UserProfile; googleEmail?: string; googlePicture?: string; onProfile: () => void; onHelp: () => void; onFeedback: () => void; onInstall: () => void; onAdmin: () => void; onExit: () => void; onRestore: () => void; onDownload: () => void; cloud: boolean; onOpenDrive?: () => void }) {
   const accountEmail = googleEmail || user.email;
-  return <section className="account-screen"><header><button type="button" className="icon-button" onClick={onBack} aria-label="Voltar"><ArrowLeft size={22} aria-hidden="true" /></button><h1 tabIndex={-1}>Conta</h1></header><div className="account-card profile-identity"><ProfileAvatar name={user.name} picture={googlePicture} /><div><strong>{user.name}</strong>{accountEmail && <small>{accountEmail}</small>}<small>{user.role} · GAT {user.gatNumber} · {user.gatName}</small></div></div><div className="account-card">{[{label:"Meu perfil", Icon:User, action:onProfile}, ...(onOpenDrive ? [{label:"Abrir no Google Drive", Icon:FolderOpen, action:onOpenDrive}] : []), ...(onDownload ? [{label:"Baixar cópia .json", Icon:Download, action:onDownload}] : []), {label: onDownload ? "Importar cópia .json" : "Restaurar cópia", Icon:Upload, action:onRestore}].map(({label,Icon,action}) => <button key={label} onClick={action}><Icon size={20}/>{label}<ChevronRight size={18}/></button>)}</div><div className="account-card account-theme"><h2>Tema</h2><ThemeSelector /></div><div className="account-card"><button onClick={onInstall}><Smartphone size={20} aria-hidden="true" />Adicionar à tela inicial<ChevronRight size={18} aria-hidden="true" /></button><button onClick={onHelp}><CircleHelp size={20}/>Ajuda e suporte<ChevronRight size={18}/></button><button onClick={onFeedback}><MessageSquareHeart size={20} aria-hidden="true" />Avaliar o PET Folha<ChevronRight size={18} aria-hidden="true" /></button><button onClick={onAdmin}><Settings2 size={20}/>Configurações<ChevronRight size={18}/></button></div><button className="secondary-button account-exit" onClick={onExit}><LogOut size={20}/>Sair</button></section>;
+  // A chevron promises another page. Rows that act right away, or open a short sheet, have none.
+  return <section className="account-screen"><header><h1 tabIndex={-1}>Conta</h1></header><div className="account-card profile-identity"><ProfileAvatar name={user.name} picture={googlePicture} /><div><strong>{user.name}</strong>{accountEmail && <small>{accountEmail}</small>}<small>{user.role} · GAT {user.gatNumber} · {user.gatName}</small></div></div><div className="account-card">{[{label:"Meu perfil", Icon:User, action:onProfile, End:ChevronRight}, ...(onOpenDrive ? [{label:"Abrir no Google Drive", Icon:FolderOpen, action:onOpenDrive, End:ExternalLink}] : []), {label: cloud ? "Baixar cópia .json" : "Salvar cópia", Icon: Download, action:onDownload, End:null}, {label: cloud ? "Importar cópia .json" : "Restaurar cópia", Icon:Upload, action:onRestore, End:null}].map(({label,Icon,action,End}) => <button key={label} onClick={action}><Icon size={20}/>{label}{End && <End size={18} aria-hidden="true" />}</button>)}</div><div className="account-card account-theme"><h2>Tema</h2><ThemeSelector /></div><div className="account-card"><button onClick={onInstall}><Smartphone size={20} aria-hidden="true" />Adicionar à tela inicial<ChevronRight size={18} aria-hidden="true" /></button><button onClick={onHelp}><CircleHelp size={20}/>Ajuda e suporte<ChevronRight size={18}/></button><button onClick={onFeedback}><MessageSquareHeart size={20} aria-hidden="true" />Avaliar o PET Folha</button><button onClick={onAdmin}><Settings2 size={20}/>Configurações<ChevronRight size={18}/></button></div><button className="secondary-button account-exit" onClick={onExit}><LogOut size={20}/>Sair</button></section>;
 }

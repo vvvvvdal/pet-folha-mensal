@@ -1,7 +1,7 @@
 /* Entrega 2: login com Google, primeira entrada no aparelho, status e conflito de sincronização. */
 
 /* Botão no padrão de marca do Google (claro e escuro). */
-.google-button { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 20px 0 14px; border: 1px solid #747775; border-radius: 999px; background: #ffffff; color: #1f1f1f; font-family: Roboto, Arial, sans-serif; font-size: 15px; font-weight: 500; text-decoration: none; transition: background 150ms ease; }
+.google-button { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 20px 0 14px; border: 1px solid #747775; border-radius: var(--radius-pill); background: #ffffff; color: #1f1f1f; font-family: Roboto, Arial, sans-serif; font-size: 15px; font-weight: 500; text-decoration: none; transition: background 150ms ease; }
 .google-button:hover { background: #f2f2f2; }
 .google-button:focus-visible { outline: 2px solid var(--info); outline-offset: 3px; }
 html[data-theme="dark"] .google-button { border-color: #8e918f; background: #131314; color: #e3e3e3; }
@@ -9,7 +9,7 @@ html[data-theme="dark"] .google-button:hover { background: #1f1f20; }
 
 /* Primeira entrada no aparelho */
 .first-entry { min-height: 100dvh; display: grid; place-items: center; padding: 32px 16px; background: var(--background); color: var(--foreground); }
-.first-entry-panel { width: min(620px, 100%); overflow: hidden; border: 1px solid var(--border); border-radius: 24px; background: var(--surface); box-shadow: var(--shadow-dialog); }
+.first-entry-panel { width: min(620px, 100%); overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--surface); box-shadow: var(--shadow-dialog); }
 .first-entry-panel > header { display: flex; align-items: center; gap: 14px; padding: 24px 24px 20px; border-bottom: 1px solid var(--border); }
 .first-entry-panel > header .avatar { width: 44px; height: 44px; }
 .first-entry-panel h1 { font-size: 22px; font-weight: 800; }
@@ -18,17 +18,17 @@ html[data-theme="dark"] .google-button:hover { background: #1f1f20; }
 .first-entry-body .operation-notice { margin: 0; }
 .first-entry-status { display: flex; align-items: center; gap: 10px; }
 .first-entry-months { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.first-entry-months li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--background); }
+.first-entry-months li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--background); }
 .first-entry-months strong { display: block; color: var(--foreground); font-weight: 600; }
 .screen-only .first-entry-months small { display: block; font-size: 14px; color: var(--muted); }
 .first-entry-months [data-state] { font-size: 14px; font-weight: 600; color: var(--muted); }
 .first-entry-months [data-state="done"] { color: var(--accent); }
 .first-entry-months [data-state="active"] { color: var(--info); }
 .first-entry-progress { display: grid; gap: 8px; font-size: 14px; }
-.first-entry-bar { height: 8px; overflow: hidden; border-radius: 999px; background: var(--surface-raised); }
+.first-entry-bar { height: 8px; overflow: hidden; border-radius: var(--radius-pill); background: var(--surface-raised); }
 .first-entry-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width 300ms ease; }
 .first-entry-profiles { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
-.first-entry-profiles label { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 16px; cursor: pointer; }
+.first-entry-profiles label { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-lg); cursor: pointer; }
 .first-entry-profiles label[data-selected="true"] { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); background: var(--primary-soft); }
 .first-entry-profiles input { width: 18px; height: 18px; accent-color: var(--primary); }
 .first-entry-profiles strong { display: block; color: var(--foreground); }
@@ -41,17 +41,19 @@ html[data-theme="dark"] .google-button:hover { background: #1f1f20; }
 .screen-only .first-entry-foot .text-button { font-size: 14px; }
 
 /* Status de sincronização na barra superior */
-.sync-status { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 999px; background: var(--primary-soft); color: var(--accent); font-size: 14px; font-weight: 600; white-space: nowrap; }
-.sync-status[data-state="syncing"], .sync-status[data-state="pending"] { background: var(--info-soft); color: var(--info); }
-.sync-status[data-state="offline"] { background: var(--warning-soft); color: var(--warning); }
-.sync-status[data-state="error"] { background: color-mix(in srgb, var(--danger) 12%, var(--surface)); color: var(--danger); }
+/* Same chip as the states in the list: one fill and one text color. Only the icon and its color change. */
+.sync-status { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: var(--radius-pill); background: var(--surface-raised); color: var(--foreground); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.sync-status > :first-child { color: var(--accent); }
+.sync-status:is([data-state="syncing"], [data-state="pending"]) > :first-child { color: var(--info); }
+.sync-status[data-state="offline"] > :first-child { color: var(--warning); }
+.sync-status[data-state="error"] > :first-child { color: var(--danger); }
 .sync-status[data-state="reauth"] { padding: 0; background: transparent; color: var(--danger); }
-.dashboard-shell .sync-reconnect { min-height: 44px; border-color: var(--danger); color: var(--danger); font-size: 14px; }
-.sync-retry { display: inline-grid; place-items: center; width: 32px; height: 32px; margin-right: -8px; border-radius: 999px; color: inherit; }
+.dashboard-shell .sync-reconnect { min-height: 48px; border-color: var(--danger); color: var(--danger); font-size: 14px; }
+.sync-retry { display: inline-grid; place-items: center; width: 32px; height: 32px; margin-right: -8px; border-radius: var(--radius-pill); color: inherit; }
 .sync-retry:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
 .sync-phone-icon, .sync-phone-trigger { display: none; }
 @media (max-width: 899px) {
-  /* Phones: one 44px round icon per state, like the green check when saved. The text stays for screen readers. */
+  /* Phones: one 44px round icon per state, equal to its neighbors. The text stays for screen readers. */
   .sync-status { position: relative; flex-shrink: 0; justify-content: center; width: 44px; height: 44px; padding: 0; gap: 0; }
   .sync-status :is(.sync-status-text, .sync-reconnect-label) {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
@@ -64,13 +66,13 @@ html[data-theme="dark"] .google-button:hover { background: #1f1f20; }
   }
   /* The whole round icon is a button: it opens the bubble with the full status (and "Tentar de novo" on failure). */
   .sync-status .sync-retry { display: none; }
-  .sync-status .sync-phone-trigger { display: block; position: absolute; inset: 0; min-height: 0; border-radius: 999px; background: transparent; }
+  .sync-status .sync-phone-trigger { display: block; position: absolute; inset: 0; min-height: 0; border-radius: var(--radius-pill); background: transparent; }
   .sync-status .sync-phone-trigger:active { background: color-mix(in srgb, currentColor 14%, transparent); }
   .sync-popover {
     /* Fixed width so the script can keep the whole bubble on screen under the icon. */
     position: fixed; inset: var(--sync-top, 72px) auto auto var(--sync-left, 12px); margin: 0;
     display: none; width: var(--sync-width, min(280px, calc(100vw - 24px))); max-width: none; padding: 12px 14px;
-    border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--foreground);
+    border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); color: var(--foreground);
     box-shadow: 0 12px 36px rgb(0 0 0 / 18%);
   }
   .sync-popover:popover-open { display: grid; gap: 8px; }
@@ -78,8 +80,8 @@ html[data-theme="dark"] .google-button:hover { background: #1f1f20; }
   .screen-only .sync-popover small { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
   .sync-popover .secondary-button { justify-content: center; min-height: 44px; }
   .dashboard-shell .sync-status .sync-reconnect {
-    width: 44px; min-width: 0; padding: 0; justify-content: center; border-radius: 999px;
-    border-color: transparent; background: var(--warning-soft); color: var(--warning);
+    width: 44px; min-width: 0; padding: 0; justify-content: center; border-radius: var(--radius-pill);
+    border-color: transparent; background: transparent; color: #fff;
   }
   .sync-reconnect .sync-phone-icon { display: block; }
 }
@@ -91,12 +93,12 @@ html[data-theme="dark"] .google-button:hover { background: #1f1f20; }
 }
 
 /* Conflito entre aparelhos */
-.pet-dialog .sync-conflict { overflow: hidden; border: 1px solid var(--border); border-radius: 24px; background: var(--surface); box-shadow: var(--shadow-dialog); }
+.pet-dialog .sync-conflict { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--surface); box-shadow: var(--shadow-dialog); }
 .sync-conflict > header { padding: 24px 24px 18px; border-bottom: 1px solid var(--border); }
 .sync-conflict h2 { font-size: 22px; font-weight: 800; }
 .screen-only .sync-conflict > header p { margin-top: 6px; color: var(--body); }
 .sync-conflict fieldset { display: grid; gap: 12px; margin: 0; padding: 20px 24px 8px; border: 0; }
-.sync-conflict label { display: flex; align-items: flex-start; gap: 14px; padding: 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--background); cursor: pointer; }
+.sync-conflict label { display: flex; align-items: flex-start; gap: 14px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--background); cursor: pointer; }
 .sync-conflict label[data-selected="true"] { border-color: var(--accent); background: var(--primary-soft); }
 .sync-conflict input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--primary); }
 .sync-conflict strong { display: block; }
@@ -106,7 +108,7 @@ html[data-theme="dark"] .google-button:hover { background: #1f1f20; }
 .sync-conflict > footer { display: flex; justify-content: flex-end; padding: 16px 24px; border-top: 1px solid var(--border); }
 
 /* Saída da conta */
-.exit-erase { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; cursor: pointer; }
+.exit-erase { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-lg); cursor: pointer; }
 .exit-erase input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--primary); }
 .exit-erase strong { display: block; }
 .screen-only .exit-erase small { display: block; font-size: 14px; color: var(--muted); }

@@ -48,7 +48,7 @@ test("revisão mantém lote temporário, permite descartar e salva vínculos por
   await expect(review).toBeVisible();
   if (testInfo.project.name === "mobile") {
     // Measure after the sheet has finished rising.
-    await review.locator(".editor-panel").evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
+    await review.locator(".editor-panel").evaluate((el) => Promise.allSettled(el.getAnimations().map((animation) => animation.finished)));
     const box = await review.locator(".editor-panel").boundingBox();
     expect(box).not.toBeNull();
     expect(Math.abs(page.viewportSize()!.height - (box!.y + box!.height))).toBeLessThanOrEqual(2);
@@ -110,7 +110,7 @@ test("revisão mantém lote temporário, permite descartar e salva vínculos por
   await expect(edit).toBeVisible();
   if (testInfo.project.name === "mobile") {
     // Measure after the sheet has finished rising.
-    await edit.locator(".editor-panel").evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
+    await edit.locator(".editor-panel").evaluate((el) => Promise.allSettled(el.getAnimations().map((animation) => animation.finished)));
     const box = await edit.locator(".editor-panel").boundingBox();
     expect(box).not.toBeNull();
     expect(Math.abs(page.viewportSize()!.height - (box!.y + box!.height))).toBeLessThanOrEqual(2);
@@ -309,10 +309,13 @@ test("anexo direto na aba Frequência, opção de 1ª página em PDF e compress�
   const originalPngBytes = Buffer.from(heavyPngBase64, "base64").length;
   expect(originalPngBytes).toBeGreaterThan(300 * 1024);
 
-  const quickTrigger = page
-    .getByRole("button", { name: "Anexar comprovante a Atividade B" })
-    .filter({ visible: true })
-    .first();
+  // Phones: attaching is one of the actions in the activity details.
+  const onList = page.getByRole("button", { name: "Anexar comprovante a Atividade B" }).filter({ visible: true });
+  const phone = page.viewportSize()!.width < 900;
+  if (phone) await page.getByRole("button", { name: "Atividade B", exact: true }).click();
+  const quickTrigger = phone
+    ? page.getByRole("dialog", { name: "Detalhes da atividade" }).getByRole("button", { name: "Anexar comprovante" })
+    : onList.first();
   await expect(quickTrigger).toBeEnabled();
   await quickTrigger.click();
   const quickMenu = page.getByRole("menu", { name: "Origem do comprovante" }).filter({ visible: true });
@@ -351,9 +354,9 @@ test("anexo direto na aba Frequência, opção de 1ª página em PDF e compress�
   await review.getByRole("button", { name: "Salvar comprovantes" }).click();
   await expect(review).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Frequência", exact: true })).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "2 comprovantes de Atividade B. Ver em Comprovantes" }).filter({ visible: true }),
-  ).toBeVisible();
+  // Computers show the count as a button in the row; phones, as a note on the card.
+  if (page.viewportSize()!.width < 900) await expect(page.locator(".record-card").filter({ hasText: "Atividade B" }).locator(".record-proofs")).toHaveText("2 comprovantes");
+  else await expect(page.getByRole("button", { name: "2 comprovantes de Atividade B. Ver em Comprovantes" })).toBeVisible();
 
   const storedInfo = await page.evaluate(async (id) => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {

@@ -334,10 +334,10 @@ export async function pushMonth(sub: string, user: UserProfile, monthKey: string
 export async function pullMonth(
   sub: string,
   remote: RemoteMonth,
-  options: { email?: string; onProgress?: (done: number, total: number) => void } = {},
+  options: { email?: string; onProgress?: (done: number, total: number) => void; canWrite?: () => boolean } = {},
 ): Promise<RestoreResult> {
   const json = await drive(`/files/${remote.fileId}?alt=media`).then((r) => r.text());
-  const result = await applyMonthBackup(json, { googleSub: sub, email: options.email, onProgress: options.onProgress });
+  const result = await applyMonthBackup(json, { googleSub: sub, email: options.email, onProgress: options.onProgress, canWrite: options.canWrite });
   if (result.success)
     setMonth(sub, remote.monthKey, { fileId: remote.fileId, remoteModified: remote.modifiedTime, dirty: false, syncedAt: new Date().toISOString() });
   return result;
@@ -348,17 +348,19 @@ export async function pullMonth(
  * instead of being overwritten.
  */
 export async function pullNewerMonths(sub: string, email?: string): Promise<{ updated: string[]; conflicts: RemoteMonth[] }> {
-  const months = account(sub).months;
   const updated: string[] = [];
   const conflicts: RemoteMonth[] = [];
   for (const remote of await listRemoteMonths()) {
-    const local = months[remote.monthKey];
+    // Read again for each month: the person can edit while the others download.
+    const local = account(sub).months[remote.monthKey];
     if (local?.remoteModified === remote.modifiedTime) continue;
     if (local?.dirty) {
       conflicts.push(remote);
       continue;
     }
-    const result = await pullMonth(sub, remote, { email });
+    const editedHere = () => Boolean(account(sub).months[remote.monthKey]?.dirty);
+    const result = await pullMonth(sub, remote, { email, canWrite: () => !editedHere() });
+    if (!result.success && editedHere()) conflicts.push(remote);
     if (result.success) updated.push(remote.monthKey);
   }
   return { updated, conflicts };

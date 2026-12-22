@@ -23,7 +23,7 @@
   box-sizing: border-box;
   padding: 8px 8px 8px 16px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   background: var(--surface);
   color: var(--foreground);
   box-shadow: var(--shadow-float);
@@ -34,7 +34,7 @@
 .pet-toast[data-tone="info"] > svg { color: var(--info); }
 .pet-toast-message { flex: 1; min-width: 0; padding-block: 6px; }
 .pet-toast .pet-toast-action { flex-shrink: 0; min-height: 40px; }
-.pet-toast .pet-toast-close { flex-shrink: 0; width: 40px; height: 40px; min-height: 40px; border-radius: 10px; color: var(--muted); }
+.pet-toast .pet-toast-close { flex-shrink: 0; width: 40px; height: 40px; min-height: 40px; border-radius: var(--radius-md); color: var(--muted); }
 .pet-toast .pet-toast-close:hover { background: var(--surface-raised); color: var(--foreground); }
 
 @media (prefers-reduced-motion: no-preference) {

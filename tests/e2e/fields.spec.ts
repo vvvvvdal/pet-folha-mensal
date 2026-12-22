@@ -1,4 +1,5 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
+import { activityAction } from "./activity-actions";
 
 // Every form field must stay inside the screen and never cover its neighbour.
 // The "iphone" project runs this file in WebKit, where date and time inputs keep a wide native size.
@@ -28,6 +29,8 @@ async function seed(page: Page) {
 }
 
 async function expectFieldsFit(dialog: Locator, where: string) {
+  // A window that is still sliding in has its fields off screen for a moment.
+  await dialog.evaluate((el) => Promise.allSettled(el.getAnimations({ subtree: true }).map((animation) => animation.finished)));
   const problems = await dialog.evaluate((root) => {
     const width = document.documentElement.clientWidth;
     const fields = [...root.querySelectorAll<HTMLElement>("input, select, textarea")].filter((field) => {
@@ -53,7 +56,7 @@ async function expectFieldsFit(dialog: Locator, where: string) {
 }
 
 async function openProfile(page: Page) {
-  const avatar = page.getByRole("button", { name: "Abrir Conta" });
+  const avatar = page.getByRole("button", { name: "Conta", exact: true });
   if (await avatar.isVisible()) {
     await expect(async () => {
       await avatar.click();
@@ -82,7 +85,7 @@ async function checkForms(page: Page, where: string) {
   if (await discard.isVisible().catch(() => false)) await discard.getByRole("button", { name: "Descartar", exact: true }).click();
   await expect(add).toBeHidden();
 
-  await page.getByRole("button", { name: /^Editar atividade:/ }).first().click();
+  await activityAction(page, "Editar");
   const edit = page.getByRole("dialog", { name: "Editar atividade", exact: true });
   await expect(edit.getByLabel("Entrada", { exact: true })).toBeVisible();
   await expectFieldsFit(edit, `${where}: editar atividade`);
@@ -97,7 +100,7 @@ async function checkForms(page: Page, where: string) {
   await expect(forms).toBeHidden();
 
   await openProfile(page);
-  const profile = page.getByRole("dialog", { name: "Identificação do participante", exact: true });
+  const profile = page.getByRole("dialog", { name: "Meu perfil", exact: true });
   await expect(profile.getByLabel("Nome completo", { exact: true })).toBeVisible();
   await expectFieldsFit(profile, `${where}: perfil`);
 }

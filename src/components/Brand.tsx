@@ -6,7 +6,7 @@ export function Brand() {
       <Image
         src="/images/avatar-pet-clima.png"
         alt=""
-        width={38}
+        width={49}
         height={38}
         style={{ width: "auto" }}
       />

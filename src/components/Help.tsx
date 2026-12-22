@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown, X } from "lucide-react";
-import { Modal } from "./Modal";
+import { Modal, PageCloseIcon } from "./Modal";
 import { TutorialVideos } from "./TutorialVideos";
 
 const localQuestions = [
@@ -124,9 +124,9 @@ export function HelpModal({
   if (!isOpen) return null;
   const isInstallGuide = topic === "install";
   return (
-    <Modal isOpen={isOpen} onClose={onClose} label={isInstallGuide ? installTitle : "Ajuda com sua folha"}>
+    <Modal isOpen={isOpen} onClose={onClose} label={isInstallGuide ? installTitle : "Ajuda com sua folha"} phonePage>
       <div className={isInstallGuide ? "help-panel" : "help-panel help-panel-fixed"}>
-        <div className="flex shrink-0 items-start justify-between gap-4 mb-4">
+        <div className="flex shrink-0 items-start justify-between gap-4 mb-4" data-page-head>
           <div>
             <h2>{isInstallGuide ? installTitle : "Ajuda"}</h2>
           </div>
@@ -135,7 +135,7 @@ export function HelpModal({
             onClick={onClose}
             aria-label={isInstallGuide ? "Fechar tutorial" : "Fechar ajuda"}
           >
-            <X size={20} />
+            <PageCloseIcon />
           </button>
         </div>
         {isInstallGuide ? <HomeScreenGuide /> : (

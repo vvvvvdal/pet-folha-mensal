@@ -17,7 +17,7 @@ html:has(.pet-dialog[open]) { overflow: hidden; }
 @media (max-width: 899px) {
   /* ---------- dim ---------- */
   .pet-dialog::backdrop,
-  :is(.news-popover, .pdf-menu-panel)::backdrop {
+  .news-popover::backdrop {
     background: rgb(0 0 0 / 40%);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -27,17 +27,10 @@ html:has(.pet-dialog[open]) { overflow: hidden; }
 
   /* iOS 26 Safari does not draw ::backdrop under the status bar and the address bar (WebKit 300965);
      only the page's own background reaches those edges, so it takes the dimmed color while a window is open. */
-  html:has(.pet-dialog[open], :is(.news-popover, .pdf-menu-panel):popover-open),
-  html:has(.pet-dialog[open], :is(.news-popover, .pdf-menu-panel):popover-open) body {
+  html:has(.pet-dialog[open], .news-popover:popover-open),
+  html:has(.pet-dialog[open], .news-popover:popover-open) body {
     background-color: color-mix(in srgb, var(--background) 60%, #000);
   }
-  /* Under a dim the bottom bar is simply darkened; its own blur would turn into a smudge. */
-  html:has(.pet-dialog[open], :is(.news-popover, .pdf-menu-panel):popover-open) .dashboard-shell .mobile-tabbar {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    background: var(--surface);
-  }
-
   /* ---------- sheets ---------- */
   html .pet-dialog:is(.pet-dialog-sheet, .pet-dialog-editor) {
     width: 100%;
@@ -48,7 +41,7 @@ html:has(.pet-dialog[open]) { overflow: hidden; }
   html .pet-dialog.pet-dialog-sheet > :is(div, section) {
     position: relative;
     max-height: 92dvh;
-    border-radius: 24px 24px 0 0;
+    border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
     padding-bottom: env(safe-area-inset-bottom);
     overscroll-behavior: contain;
   }
@@ -65,7 +58,7 @@ html:has(.pet-dialog[open]) { overflow: hidden; }
     z-index: 2;
     width: 36px;
     height: 5px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: color-mix(in srgb, var(--muted) 45%, transparent);
   }
 
@@ -77,7 +70,7 @@ html:has(.pet-dialog[open]) { overflow: hidden; }
     max-width: none;
     max-height: 88dvh;
     border-width: 1px 0 0;
-    border-radius: 24px 24px 0 0;
+    border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
     padding-bottom: env(safe-area-inset-bottom);
   }
   .news-popover:popover-open { display: flex; flex-direction: column; }
@@ -89,7 +82,7 @@ html:has(.pet-dialog[open]) { overflow: hidden; }
 
   /* ---------- alerts ---------- */
   html .pet-dialog.pet-dialog-alert { width: min(360px, calc(100vw - 40px)); margin: auto; }
-  html .pet-dialog.pet-dialog-alert > div { border-radius: 24px; }
+  html .pet-dialog.pet-dialog-alert > div { border-radius: var(--radius-xl); }
 
   /* ---------- menus (Drive, Cópia) ---------- */
   html .drive-popover {
@@ -98,7 +91,7 @@ html:has(.pet-dialog[open]) { overflow: hidden; }
     width: min(280px, calc(100vw - 24px));
     max-height: calc(100dvh - var(--drive-top, 76px) - 12px);
     padding: 6px;
-    border-radius: 18px; /* concentric: 12px items + 6px padding */
+    border-radius: var(--radius-lg); /* concentric: 12px items + 6px padding */
   }
   html .backup-popover {
     inset: var(--backup-top, 76px) auto auto max(12px, calc(100vw - var(--backup-right, 12px) - min(320px, 100vw - 24px)));
@@ -108,7 +101,7 @@ html:has(.pet-dialog[open]) { overflow: hidden; }
   .drive-popover > :is(a, button) { min-height: 48px; gap: 12px; border-radius: var(--radius-md); font-size: 16px; }
   .drive-popover > :is(a, button) > svg { color: var(--accent); }
 
-  /* ---------- top bar: translucent once content runs under it, compact title ---------- */
+  /* ---------- top bar: translucent once content runs under it ---------- */
   .dashboard-shell .app-topbar { padding-top: calc(12px + env(safe-area-inset-top)); }
   .dashboard-shell[data-scrolled] .app-topbar {
     background: color-mix(in srgb, var(--background) 82%, transparent);
@@ -120,22 +113,10 @@ html:has(.pet-dialog[open]) { overflow: hidden; }
       backdrop-filter: blur(20px) saturate(1.8); /* slop-lint-disable-line content scrolls under the top bar (iOS material) */
     }
   }
-  .mobile-brand { display: grid; align-items: center; min-width: 0; }
-  .mobile-brand > * { grid-area: 1 / 1; }
-  .topbar-title {
-    min-width: 0;
-    overflow: hidden;
-    font-size: 17px;
-    font-weight: 700;
-    line-height: 22px;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    opacity: 0;
-    transform: translateY(6px);
-    pointer-events: none;
-  }
-  .dashboard-shell[data-title-hidden] .topbar-title { opacity: 1; transform: none; }
-  .dashboard-shell[data-title-hidden] .mobile-brand > :not(.topbar-title) { opacity: 0; pointer-events: none; }
+  /* The section name takes the place of the logo and stays there: one title, always in sight. */
+  .mobile-brand { flex: 1 1 0; min-width: 0; }
+  .mobile-brand .brand { display: none; }
+  .topbar-title { display: block; overflow: hidden; font-family: var(--font-jakarta), "Plus Jakarta Sans", Inter, sans-serif; font-size: clamp(20px, 5.9vw, 24px); font-weight: 800; letter-spacing: -0.02em; line-height: 32px; white-space: nowrap; text-overflow: ellipsis; }
 }
 @media (min-width: 900px) {
   .topbar-title, .news-popover .news-done { display: none; }
@@ -150,8 +131,7 @@ html:has(.pet-dialog[open]) { overflow: hidden; }
   }
   .pet-dialog.pet-dialog-alert[open] > div { animation: alert-pop 200ms cubic-bezier(0.2, 0.8, 0.2, 1); }
   .pet-dialog[open]::backdrop,
-  :is(.news-popover, .pdf-menu-panel):popover-open::backdrop { animation: dim-in 240ms ease-out; }
-  .topbar-title, .mobile-brand > * { transition: opacity 160ms ease, transform 160ms ease; }
+  .news-popover:popover-open::backdrop { animation: dim-in 240ms ease-out; }
   .dashboard-shell .app-topbar { transition: box-shadow 150ms ease, background-color 150ms ease; }
 }
 @keyframes sheet-rise { from { transform: translateY(100%); } to { transform: none; } }

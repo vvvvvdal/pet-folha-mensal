@@ -125,6 +125,11 @@ export function useDriveSync({ enabled, sub, email, user, onRemoteApplied }: Opt
     } finally {
       running.current = false;
       refreshCounts();
+      // An edit made during the download asked for a send that could not start.
+      if (again.current) {
+        again.current = false;
+        timer.current = setTimeout(() => void flushRef.current(), 500);
+      }
     }
   }, [active, sub, email, fail, refreshCounts]);
 

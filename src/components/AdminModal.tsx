@@ -1,6 +1,6 @@
 "use client";
 
-import { Modal } from "./Modal";
+import { Modal, PageCloseIcon } from "./Modal";
 import React, { useEffect, useState } from "react";
 import { UserProfile, GATInfo, ActivityTemplate, ModalityType } from "@/types";
 import {
@@ -14,7 +14,6 @@ import {
 import {
   Shield,
   X,
-  Lock,
   Briefcase,
   Layers,
   CalendarDays,
@@ -474,17 +473,17 @@ export function AdminModal({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} label="Configurações">
+    <Modal isOpen={isOpen} onClose={handleClose} label="Configurações" phonePage>
       <div
         className="w-full max-w-4xl rounded-2xl sm:rounded-3xl border border-line bg-surface shadow-[var(--page-shadow)] flex flex-col max-h-[92dvh] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-4 sm:p-5 border-b border-line bg-canvas">
+        <div className="flex items-center justify-between p-4 sm:p-5 border-b border-line bg-canvas" data-page-head>
           <div className="flex items-center gap-2.5 sm:gap-3">
             <Shield className="size-5 sm:size-6 text-accent shrink-0" />
             <h3 className="text-base sm:text-lg font-bold text-ink">
-              Configurações Locais
+              Configurações
             </h3>
             {accessStatus === "authenticated" && (
               <span className="text-xs px-2.5 py-0.5 rounded-full bg-accent/10 text-accent border border-accent/20 font-semibold hidden sm:inline-block">
@@ -512,7 +511,7 @@ export function AdminModal({
               className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-muted hover:text-ink hover:bg-raised cursor-pointer transition-colors"
               title="Fechar painel"
             >
-              <X className="size-5 sm:size-6" />
+              <PageCloseIcon />
             </button>
           </div>
         </div>
@@ -533,18 +532,9 @@ export function AdminModal({
         ) : accessStatus !== "authenticated" ? (
           /* TELA DE BLOQUEIO LOCAL VALIDADO PELO SERVIDOR */
           <div className="p-6 sm:p-10 flex flex-col items-center justify-center text-center space-y-5">
-            <div className="size-14 sm:size-16 rounded-2xl bg-accent/10 border border-accent/20 flex items-center justify-center text-accent">
-              <Lock className="size-6 sm:size-7" />
-            </div>
-            <div>
-              <h4 className="text-lg sm:text-xl md:text-2xl font-bold text-ink">
-                Configurações Locais
-              </h4>
-              <p className="text-xs sm:text-sm text-body mt-1.5 max-w-md">
-                Digite o PIN para acessar as configurações de modelos, GATs e
-                funções deste navegador.
-              </p>
-            </div>
+            <p className="text-base text-body max-w-md">
+              Digite o PIN para mudar os modelos, GATs e funções deste navegador.
+            </p>
 
             {accessStatus === "unconfigured" ? (
               <p
@@ -596,7 +586,7 @@ export function AdminModal({
                 <button
                   type="submit"
                   disabled={isSubmitting || !pinInput.trim()}
-                  className="w-full min-h-[48px] py-3 px-6 text-sm sm:text-base font-bold rounded-xl bg-primary text-white hover:bg-[var(--primary-hover)] transition-all cursor-pointer shadow-[var(--page-shadow)] disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full min-h-[48px] py-3 px-6 text-sm sm:text-base font-bold rounded-xl bg-primary text-white hover:bg-[var(--primary-hover)] transition-colors cursor-pointer shadow-[var(--page-shadow)] disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isSubmitting ? "Validando..." : "Acessar Painel"}
                 </button>
@@ -672,7 +662,7 @@ export function AdminModal({
                     />
                     <button
                       type="submit"
-                      className="min-h-[46px] px-5 py-2.5 text-sm sm:text-base font-semibold rounded-xl bg-primary text-white hover:bg-[var(--primary-hover)] cursor-pointer flex items-center justify-center gap-2 transition-all shadow-[var(--page-shadow)]"
+                      className="min-h-[46px] px-5 py-2.5 text-sm sm:text-base font-semibold rounded-xl bg-primary text-white hover:bg-[var(--primary-hover)] cursor-pointer flex items-center justify-center gap-2 transition-colors shadow-[var(--page-shadow)]"
                     >
                       <Plus className="size-4" />
                       <span>Adicionar Função</span>
@@ -887,7 +877,7 @@ export function AdminModal({
                         </button>
                         <button
                           type="submit"
-                          className="min-h-[44px] px-5 py-2 font-semibold text-sm rounded-xl bg-primary text-white hover:bg-[var(--primary-hover)] cursor-pointer transition-all"
+                          className="min-h-[44px] px-5 py-2 font-semibold text-sm rounded-xl bg-primary text-white hover:bg-[var(--primary-hover)] cursor-pointer transition-colors"
                         >
                           Salvar GAT
                         </button>
@@ -982,7 +972,7 @@ export function AdminModal({
                     <div className="flex justify-end pt-1">
                       <button
                         type="submit"
-                        className="min-h-[44px] px-5 py-2.5 font-semibold text-sm rounded-xl bg-primary text-white hover:bg-[var(--primary-hover)] cursor-pointer flex items-center gap-2 transition-all shadow-[var(--page-shadow)]"
+                        className="min-h-[44px] px-5 py-2.5 font-semibold text-sm rounded-xl bg-primary text-white hover:bg-[var(--primary-hover)] cursor-pointer flex items-center gap-2 transition-colors shadow-[var(--page-shadow)]"
                       >
                         <Plus className="size-4" />
                         <span>Adicionar GAT</span>
@@ -1151,7 +1141,7 @@ export function AdminModal({
                           </button>
                           <button
                             type="submit"
-                            className="min-h-[44px] px-5 py-2 font-semibold text-sm rounded-xl bg-primary text-white hover:bg-[var(--primary-hover)] cursor-pointer transition-all"
+                            className="min-h-[44px] px-5 py-2 font-semibold text-sm rounded-xl bg-primary text-white hover:bg-[var(--primary-hover)] cursor-pointer transition-colors"
                           >
                             Salvar Modelo
                           </button>
@@ -1241,7 +1231,7 @@ export function AdminModal({
 
                       <button
                         type="submit"
-                        className="min-h-[44px] px-5 py-2.5 font-semibold text-sm rounded-xl bg-primary text-white hover:bg-[var(--primary-hover)] cursor-pointer flex items-center justify-center gap-2 transition-all shadow-[var(--page-shadow)]"
+                        className="min-h-[44px] px-5 py-2.5 font-semibold text-sm rounded-xl bg-primary text-white hover:bg-[var(--primary-hover)] cursor-pointer flex items-center justify-center gap-2 transition-colors shadow-[var(--page-shadow)]"
                       >
                         <Plus className="size-4" />
                         <span>Adicionar Modelo</span>

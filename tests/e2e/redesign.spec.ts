@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page, type Locator } from "@playwright/test";
 
 const user = {
   id: "redesign-profile",
@@ -27,7 +27,7 @@ async function seedProfile(page: Page) {
 
 async function openAccount(page: Page) {
   await expect(page.getByRole("heading", { name: "Frequência", exact: true })).toBeVisible();
-  const avatar = page.getByRole("button", { name: "Abrir Conta" });
+  const avatar = page.getByRole("button", { name: "Conta", exact: true });
   if (await avatar.isVisible()) {
     await avatar.click();
     await expect(page.getByRole("heading", { name: "Conta", exact: true })).toBeVisible();
@@ -227,6 +227,30 @@ test("rodapé mantém tipografia uniforme em links e botões", async ({ page }) 
   }
 });
 
+/** Height of the switch and width of each option. Fails if a label is cut or runs over the next one. */
+async function switchSize(group: Locator) {
+  return group.evaluate((element) => {
+    const options = [...element.children] as HTMLElement[];
+    if (options.some((option) => option.scrollWidth > option.clientWidth)) throw new Error("Texto não cabe na opção");
+    return [element, ...options].map((item, index) => {
+      const box = item.getBoundingClientRect();
+      return Math.round(index ? box.width : box.height);
+    });
+  });
+}
+
+test("Mensal e Semanal não mudam de tamanho ao trocar", async ({ page }) => {
+  await seedProfile(page);
+  await page.goto("/");
+  const period = page.getByRole("group", { name: "Período do resumo e da lista" });
+  const sizes: number[][] = [];
+  for (const name of ["Mensal", "Semanal"]) {
+    await period.getByRole("button", { name, exact: true }).click();
+    sizes.push(await switchSize(period));
+  }
+  expect(sizes[1]).toEqual(sizes[0]);
+});
+
 test("opções de acesso mantêm a mesma área ao trocar", async ({ page }) => {
   await page.addInitScript((profile) => {
     localStorage.setItem("pet_folha_profiles_v2", JSON.stringify([profile]));
@@ -238,12 +262,15 @@ test("opções de acesso mantêm a mesma área ao trocar", async ({ page }) => {
   const choices = page.getByRole("group", { name: "Como deseja começar" });
   await expect(choices).toBeVisible();
   const sizes = [];
+  const switches: number[][] = [];
   for (const name of ["Continuar", "Primeiro acesso", "Restaurar cópia"]) {
     await choices.getByRole("button", { name, exact: true }).click();
     const box = await frame.boundingBox();
     expect(box).not.toBeNull();
     sizes.push(box!);
+    switches.push(await switchSize(choices));
   }
+  for (const size of switches) expect(size).toEqual(switches[0]);
   for (const box of sizes) {
     expect(Math.abs(box.width - sizes[0].width)).toBeLessThanOrEqual(1);
     expect(Math.abs(box.height - sizes[0].height)).toBeLessThanOrEqual(1);
@@ -257,10 +284,10 @@ test("janelas usam largura coerente e cabem na tela", async ({ page }) => {
   await seedProfile(page);
   await page.goto("/");
   await openAccount(page);
-  const avatar = page.getByRole("button", { name: "Abrir Conta" });
+  const avatar = page.getByRole("button", { name: "Conta", exact: true });
   if (await avatar.isVisible()) await page.getByRole("button", { name: "Meu perfil", exact: true }).click();
   else await page.getByRole("menuitem", { name: "Meu perfil" }).click();
-  const profile = page.getByRole("dialog", { name: "Identificação do participante" });
+  const profile = page.getByRole("dialog", { name: "Meu perfil" });
   await expect(profile).toBeVisible();
   const profileBox = await profile.boundingBox();
   expect(profileBox).not.toBeNull();

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import React, { useState, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import {
   UserProfile,
   Activity,
@@ -88,6 +88,8 @@ import {
   CircleCheck,
   FileText,
   Paperclip,
+  Plus,
+  ChevronDown,
   ArrowLeft,
   ChevronRight,
   Check,
@@ -101,10 +103,23 @@ import { fetchGoogleSession, logoutGoogle, type GoogleLoginError, type GoogleSes
 import { driveFolderUrl, forgetAccountState, markMonthDirty, saveSheetPdf } from "@/lib/drive-sync";
 import { useDriveSync } from "@/lib/use-drive-sync";
 import { createMonthBackup, removeMonthAttachments } from "@/lib/month-backup";
-import { removeProfileFromDevice } from "@/lib/storage";
+import { changesActivities, removeProfileFromDevice } from "@/lib/storage";
 
-// Phones: the top bar turns translucent once content scrolls under it, and shows the page title in
-// small type once the large title has scrolled away, like iOS (no re-render per scroll).
+const PHONE_QUERY = "(max-width: 899px)";
+/** True on phones and small tablets, where the bottom bar replaces the sidebar. */
+function usePhone() {
+  return useSyncExternalStore(
+    (notify) => {
+      const query = window.matchMedia(PHONE_QUERY);
+      query.addEventListener("change", notify);
+      return () => query.removeEventListener("change", notify);
+    },
+    () => window.matchMedia(PHONE_QUERY).matches,
+    () => false,
+  );
+}
+
+// Phones: marks the shell once content scrolls under the top bar (no re-render per scroll).
 // A callback ref runs when the shell actually mounts, which can be after the profile loads.
 function watchShellScroll(shell: HTMLDivElement | null) {
   if (!shell) return;
@@ -112,20 +127,12 @@ function watchShellScroll(shell: HTMLDivElement | null) {
   const update = () => {
     frame = 0;
     shell.toggleAttribute("data-scrolled", window.scrollY > 4);
-    const title = shell.querySelector(".workspace-main h1, .account-screen h1");
-    const bar = shell.querySelector(".app-topbar");
-    const hidden = !!title && !!bar && title.getBoundingClientRect().bottom < bar.getBoundingClientRect().bottom;
-    shell.toggleAttribute("data-title-hidden", hidden);
   };
   const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
   update();
   window.addEventListener("scroll", schedule, { passive: true });
-  // A tab change swaps the title without a scroll event.
-  const observer = new MutationObserver(schedule);
-  observer.observe(shell, { childList: true, subtree: true });
   return () => {
     window.removeEventListener("scroll", schedule);
-    observer.disconnect();
     cancelAnimationFrame(frame);
   };
 }
@@ -162,22 +169,16 @@ export default function Home() {
   );
   const workspaceRef = useRef<HTMLElement>(null);
   const previousTab = useRef(activeTab);
-  const accountReturnTab = useRef<Exclude<WorkspaceTab, "account">>("dashboard");
-  const restoreAccountFocus = useRef(false);
 
   useLayoutEffect(() => {
     const from = previousTab.current;
     previousTab.current = activeTab;
-    const focusAvatar = restoreAccountFocus.current;
-    restoreAccountFocus.current = false;
     const workspace = workspaceRef.current;
     const viewport = window.matchMedia("(max-width: 899px)");
     if (!workspace || from === activeTab || !viewport.matches) return;
 
     if (activeTab === "account") {
       workspace.querySelector<HTMLElement>(".account-screen h1")?.focus({ preventScroll: true });
-    } else if (focusAvatar) {
-      workspace.parentElement?.querySelector<HTMLButtonElement>(".mobile-account-trigger")?.focus({ preventScroll: true });
     }
 
     const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
@@ -187,13 +188,12 @@ export default function Home() {
     const content = activeTab === "account"
       ? workspace.querySelectorAll(":scope > .account-screen")
       : workspace.querySelectorAll(":scope > :is(.workspace-overview, .frequency-summary, .frequency-page, .sheet-view, .attachments-panel)");
-    const offset = activeTab === "account" ? 16 : from === "account" ? -16 : 0;
     const animations = Array.from(content, (element) => element.animate(
       [
-        { opacity: offset ? 0.65 : 0.8, transform: offset ? `translateX(${offset}px)` : "none" },
-        { opacity: 1, transform: "none" },
+        { opacity: 0.8 },
+        { opacity: 1 },
       ],
-      { duration: offset ? 200 : 140, easing: "ease-out" },
+      { duration: 140, easing: "ease-out" },
     ));
     const cancel = () => animations.forEach((animation) => animation.cancel());
     motion.addEventListener("change", cancel);
@@ -204,6 +204,19 @@ export default function Home() {
       viewport.removeEventListener("change", cancel);
     };
   }, [activeTab]);
+
+  const phone = usePhone();
+  const [activitySlot, setActivitySlot] = useState<HTMLDivElement | null>(null);
+  // The + of the other tabs goes to Frequência and opens the form as soon as it is there.
+  const addWhenReady = useRef(false);
+  useEffect(() => {
+    if (activeTab !== "dashboard" || !activitySlot || !addWhenReady.current) return;
+    const frame = requestAnimationFrame(() => {
+      addWhenReady.current = false;
+      document.getElementById("add-activity-trigger")?.click();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [activeTab, activitySlot]);
 
   // "N pendentes no Forms" in the sheet panel lands on the filtered list, not on the top of Frequência.
   const scrollToRecords = useRef(false);
@@ -217,7 +230,6 @@ export default function Home() {
   }, [activeTab]);
 
   const [sheetsOpen, setSheetsOpen] = useState(false);
-  const [activitySlot, setActivitySlot] = useState<HTMLDivElement | null>(null);
   const [showBlankTemplate, setShowBlankTemplate] = useState(false);
   const [reportingActivity, setReportingActivity] = useState<{
     profileId: string; monthKey: string; id: string;
@@ -315,6 +327,16 @@ export default function Home() {
       window.clearInterval(timer);
     };
   }, []);
+  // Another tab saved this month: show it here too, or the next save in this tab would erase it.
+  useEffect(() => {
+    if (!activeProfileId) return;
+    const onStorage = (event: StorageEvent) => {
+      if (changesActivities(event.key, activeProfileId, monthKey))
+        setActivities(getActivitiesForMonth(activeProfileId, monthKey));
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [activeProfileId, monthKey]);
   const pdfScope = useMemo(() => ({
     activeUser, monthKey, showBlankTemplate, activities, attachmentsRevision, syncSub,
   }), [activeUser, monthKey, showBlankTemplate, activities, attachmentsRevision, syncSub]);
@@ -1164,21 +1186,26 @@ export default function Home() {
       setAttachmentsBusy(false);
     }
   };
-  const changeTab = async (tab: WorkspaceTab, backFromAccount = false) => {
+  const changeTab = async (tab: WorkspaceTab) => {
     if (tab === activeTab || (await confirmDraft())) {
       setDraftDirty(false);
       setUndoActivity(null);
       setAttachmentsFocus(null);
-      if (tab === "account" && activeTab !== "account") accountReturnTab.current = activeTab;
       if (tab !== activeTab) {
-        restoreAccountFocus.current = backFromAccount;
         setActiveTab(tab);
         window.scrollTo({ top: 0, behavior: "instant" });
       }
+      return true;
     }
+    return false;
   };
   const openPendingForms = async () => {
     setRecordsFilter("pending");
+    if (activeTab === "dashboard") {
+      // Already here: go to the filtered list.
+      requestAnimationFrame(() => document.querySelector(".activity-list")?.scrollIntoView({ block: "start", behavior: "instant" }));
+      return;
+    }
     scrollToRecords.current = true;
     await changeTab("dashboard");
   };
@@ -1241,16 +1268,15 @@ export default function Home() {
           )}
           <div className="workspace-overview" hidden={activeTab === "account"}>
             <div className="workspace-title-row">
-              <div>
-                <h1>{activeTab === "dashboard" ? "Frequência" : activeTab === "attachments" ? "Comprovantes" : "Folha"}</h1>
-                {activeTab === "dashboard" && <p>GAT {activeUser.gatNumber} · {activeUser.gatName || gats[activeUser.gatNumber]?.name || "PET"}</p>}
-              </div>
-              {activeTab === "dashboard" && <div className="add-activity-slot" ref={setActivitySlot} />}
+              <h1>{activeTab === "dashboard" ? "Frequência" : activeTab === "attachments" ? "Comprovantes" : "Folha"}</h1>
+              {activeTab === "dashboard" && !phone && <div className="add-activity-slot" ref={setActivitySlot} />}
             </div>
             <div className="workspace-overview-actions">
               <label className="workspace-month">
                 <Calendar className="size-4 text-accent" />
                 <span>Mês</span>
+                {/* Phones: a short month over the native picker, so the title and the month share one line. */}
+                <span className="month-short" aria-hidden="true">{getMonthYearLabel(monthKey).slice(0, 3)} {monthKey.slice(0, 4)}<ChevronDown size={16} /></span>
                 <select
                   aria-label="Mês da folha"
                   value={monthKey}
@@ -1273,8 +1299,8 @@ export default function Home() {
             </div>
           </div>
 
-          {activeTab === "dashboard" && <StatsGrid totalHours={totalHours} activitiesCount={activities.length} targetHours={32} activities={activities} monthKey={monthKey} formsPending={formsPending} view={summaryView} onViewChange={setSummaryView} />}
-          {activeTab === "account" && <AccountScreen user={activeUser} googlePicture={googlePicture} googleEmail={syncUser ? google?.email : undefined} onBack={() => void changeTab(accountReturnTab.current, true)} onProfile={() => setIsProfileModalOpen(true)} onHelp={() => setHelpTopic("general")} onInstall={() => setHelpTopic("install")} onAdmin={() => setIsAdminModalOpen(true)} onFeedback={() => setIsFeedbackModalOpen(true)} onExit={openConclusion} onRestore={() => document.querySelector<HTMLInputElement>('input[aria-label="Restaurar cópia de segurança"]')?.click()} onDownload={syncUser ? () => void handleExportBackup() : undefined} onOpenDrive={syncUser && syncSub ? () => window.open(driveFolderUrl(syncSub), "_blank", "noopener") : undefined} />}
+          {activeTab === "dashboard" && <StatsGrid totalHours={totalHours} targetHours={32} activities={activities} monthKey={monthKey} formsPending={formsPending} onOpenPending={() => void openPendingForms()} view={summaryView} onViewChange={setSummaryView} />}
+          {activeTab === "account" && <AccountScreen user={activeUser} googlePicture={googlePicture} googleEmail={syncUser ? google?.email : undefined} onProfile={() => setIsProfileModalOpen(true)} onHelp={() => setHelpTopic("general")} onInstall={() => setHelpTopic("install")} onAdmin={() => setIsAdminModalOpen(true)} onFeedback={() => setIsFeedbackModalOpen(true)} onExit={openConclusion} onRestore={() => document.querySelector<HTMLInputElement>('input[aria-label="Restaurar cópia de segurança"]')?.click()} onDownload={() => void handleExportBackup()} cloud={!!syncUser} onOpenDrive={syncUser && syncSub ? () => window.open(driveFolderUrl(syncSub), "_blank", "noopener") : undefined} />}
           {sheetsOpen && (
             <SavedSheets
               profileId={activeUser.id}
@@ -1377,7 +1403,6 @@ export default function Home() {
                   <div className="print-panel-toolbar">
                     <div>
                       <h2 id="print-panel-title">{showBlankTemplate ? "Modelo em branco" : "Conferir folha"}</h2>
-                      <p className="print-paper">A4 horizontal</p>
                     </div>
                     <div className="print-actions">
                       <PdfMenu
@@ -1427,15 +1452,9 @@ export default function Home() {
                           </strong>
                         </span>
                       </li>
-                      <li className="pdf-size-check">
+                      <li className="pdf-size-check" hidden={!measuredPdf}>
                         <FileText size={20} aria-hidden="true" />
-                        <span aria-live="polite">
-                          {measuredPdf ? (
-                            <strong>PDF · {measuredPdf}</strong>
-                          ) : (
-                            <><strong>Tamanho do PDF</strong><small>Aparece ao abrir o menu PDF</small></>
-                          )}
-                        </span>
+                        <span aria-live="polite">{measuredPdf && <strong>PDF · {measuredPdf}</strong>}</span>
                       </li>
                       <li data-tone="neutral">
                         <CalendarDays size={20} aria-hidden="true" />
@@ -1638,7 +1657,17 @@ export default function Home() {
 
         </main>
 
-        <MobileNavigation activeTab={activeTab} onTabChange={(tab) => void changeTab(tab)} />
+        <MobileNavigation activeTab={activeTab} onTabChange={(tab) => void changeTab(tab)} user={activeUser} googlePicture={googlePicture}
+          add={phone && (activeTab === "dashboard" ? <div className="add-activity-slot" ref={setActivitySlot} /> : (
+            <div className="add-activity-slot">
+              <button type="button" className="primary-button" aria-label="Adicionar atividade" onClick={() => {
+                addWhenReady.current = true;
+                void changeTab("dashboard").then((changed) => { if (!changed) addWhenReady.current = false; });
+              }}>
+                <Plus size={18} aria-hidden="true" />
+              </button>
+            </div>
+          ))} />
         <HelpModal google={Boolean(syncUser)} topic={helpTopic ?? undefined} isOpen={helpTopic !== null} onClose={() => setHelpTopic(null)} />
       </div>
 

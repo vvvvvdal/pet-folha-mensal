@@ -333,7 +333,7 @@ export function AttachmentsListSkeleton() {
 
 /** Stand-in for a proof chip while the month's attachments are being read. */
 export function ProofChipSkeleton() {
-  return <span className="sk-delayed proof-chip-skeleton"><Bone w={96} h={36} shape="pill" /></span>;
+  return <span className="sk-delayed proof-chip-skeleton"><Bone w={108} h={44} shape="pill" /></span>;
 }
 
 /** Stand-in for one line of text inside a finished layout. */

@@ -1,4 +1,5 @@
 import { test, expect, type Page, type Route } from "@playwright/test";
+import { activityAction } from "./activity-actions";
 
 // Login com Google e cópia no Drive, com as rotas do servidor e a API do Drive simuladas.
 const SUB = "google-sub-123";
@@ -221,7 +222,7 @@ test("conta nova cria a folha e envia o mês ao Drive", async ({ page }) => {
   await page.getByLabel("Data", { exact: true }).fill("2026-11-23");
   await page.getByLabel("Entrada", { exact: true }).fill("14:00");
   await page.getByLabel("Saída", { exact: true }).fill("15:30");
-  await page.getByRole("button", { name: "Adicionar atividade", exact: true }).filter({ visible: true }).last().click();
+  await page.getByRole("dialog", { name: "Adicionar atividade", exact: true }).getByRole("button", { name: "Adicionar atividade", exact: true }).click();
   await page.clock.runFor(4000);
 
   await expect.poll(() => drive.byProp("petFolha", "month").length).toBe(1);
@@ -254,7 +255,7 @@ test("primeiro acesso importa o JSON, envia ao Drive e distingue o e-mail dos re
   expect(copy.user).toMatchObject({ googleSub: SUB, email: backupUser.email });
   expect(copy.activities[0].id).toBe(reuniao.id);
 
-  const avatar = page.getByRole("button", { name: "Abrir Conta" });
+  const avatar = page.getByRole("button", { name: "Conta", exact: true });
   if (await avatar.isVisible()) {
     await avatar.click();
     await page.getByRole("button", { name: "Meu perfil", exact: true }).click();
@@ -262,7 +263,7 @@ test("primeiro acesso importa o JSON, envia ao Drive e distingue o e-mail dos re
     await page.locator(".profile-trigger").click();
     await page.getByRole("menuitem", { name: "Meu perfil", exact: true }).click();
   }
-  const profile = page.getByRole("dialog", { name: "Identificação do participante" });
+  const profile = page.getByRole("dialog", { name: "Meu perfil" });
   await expect(profile.getByText(sessionUser.email)).toBeVisible();
   await expect(profile.getByLabel("E-mail dos relatórios")).toHaveValue(backupUser.email);
 });
@@ -316,6 +317,16 @@ test("os atalhos do Drive ficam no topo, no desktop e no celular", async ({ page
     await expect(trigger).toBeFocused();
     await trigger.click();
   } else {
+    // The longest section name fits beside the Drive buttons, on small and common phones.
+    const full = page.viewportSize()!;
+    await page.getByRole("button", { name: "Comprovantes", exact: true }).click();
+    for (const width of [360, 390]) {
+      await page.setViewportSize({ width, height: full.height });
+      expect(await page.locator(".topbar-title").evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+    await page.setViewportSize(full);
+    await page.getByRole("button", { name: "Frequência", exact: true }).click();
     await trigger.click();
     const menu = page.getByRole("region", { name: "Google Drive e cópias" });
     await expect(menu.getByRole("link", { name: "Abrir no Drive" })).toBeVisible();
@@ -340,7 +351,7 @@ test("os atalhos do Drive ficam no topo, no desktop e no celular", async ({ page
     expect(bubbleBox.y).toBeLessThanOrEqual(iconBox.y + iconBox.height + 16);
     await page.keyboard.press("Escape");
     await expect(bubble).toBeHidden();
-    await toolbar.getByRole("button", { name: "Abrir Conta" }).click();
+    await page.getByRole("button", { name: "Conta", exact: true }).click();
     await expect(page.getByRole("button", { name: "Abrir no Google Drive" })).toBeVisible();
   }
   const chooser = page.waitForEvent("filechooser");
@@ -369,6 +380,31 @@ test("conflito entre aparelhos guarda a versão descartada", async ({ page }) =>
   await expect.poll(() => JSON.parse(drive.files.get(remote.id)!.content!).activities.length).toBe(2);
 });
 
+test("editar enquanto o Drive baixa não perde a edição", async ({ page }) => {
+  const drive = new FakeDrive();
+  const folder = drive.create({ name: "PET Folha", mimeType: "application/vnd.google-apps.folder", appProperties: { petFolha: "root" } });
+  const remote = drive.create({ name: "PET Folha - Ana Souza - 2026-11.json", parents: [folder.id], appProperties: { petFolha: "month", monthKey: "2026-11", profileId: "perfil-local" } }, monthCopy("2026-11", [reuniao], { ...localProfile }));
+  await seedLocal(page, { ...localProfile, googleSub: SUB }, "2026-11", [reuniao, { ...reuniao, id: "a2", date: "2026-11-12", description: "Oficina de Braille" }], {
+    pet_folha_active_profile_id_v2: "perfil-local",
+    pet_folha_drive_sync_v1: JSON.stringify({ [SUB]: { folderId: folder.id, months: { "2026-11": { fileId: remote.id, remoteModified: "2026-11-01T00:00:00.000Z", dirty: false } } } }),
+  });
+  await mockGoogle(page, drive, { authenticated: true });
+  let release = () => {};
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  const downloading = page.waitForRequest(/alt=media/);
+  await page.route(/alt=media/, async (route) => { await held; await route.fallback(); });
+  await page.goto("/");
+  await downloading;
+  await activityAction(page, "Excluir", "Oficina de Braille");
+  await page.getByRole("dialog", { name: "Excluir atividade?" }).getByRole("button", { name: "Excluir", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Mais ações: Oficina de Braille" })).toHaveCount(0);
+  const edited = await page.evaluate(() => localStorage.getItem("pet_folha_activities_v2_perfil-local_2026-11"));
+  release();
+  // The month changed in both places, so the person chooses; nothing is overwritten.
+  await expect(page.getByRole("dialog", { name: "Novembro/2026 mudou em dois lugares" })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("pet_folha_activities_v2_perfil-local_2026-11"))).toBe(edited);
+});
+
 test("sair da conta pode apagar os dados deste aparelho", async ({ page }) => {
   const drive = new FakeDrive();
   const local = { id: "perfil-local", name: "Ana Souza", role: "Estudante", gatNumber: "04", gatName: "Mangaba", googleSub: SUB, createdAt: "2026-08-03T00:00:00.000Z" };
@@ -377,7 +413,7 @@ test("sair da conta pode apagar os dados deste aparelho", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Frequência", exact: true })).toBeVisible();
   await expect.poll(() => drive.byProp("petFolha", "month").length).toBe(1);
-  const avatar = page.getByRole("button", { name: "Abrir Conta" });
+  const avatar = page.getByRole("button", { name: "Conta", exact: true });
   if (await avatar.isVisible()) {
     await avatar.click();
     await page.locator(".account-screen").getByRole("button", { name: "Sair" }).click();
@@ -436,7 +472,7 @@ test("PDF da folha é exportado separadamente e atualizado pelo mesmo ID", async
   expect(first.content).toMatch(/^%PDF-/);
   const oldContent = first.content;
   await page.getByRole("button", { name: "Frequência", exact: true }).click();
-  await page.getByRole("button", { name: /^Editar atividade:/ }).click();
+  await activityAction(page, "Editar");
   await page.getByLabel("Descrição da Atividade", { exact: true }).fill("Versão atualizada da atividade");
   await page.getByRole("button", { name: "Salvar alterações" }).click();
   await page.getByRole("button", { name: "Folha", exact: true }).click();
@@ -509,13 +545,13 @@ test("a conta mostra a foto do Google e volta às iniciais se a imagem falhar", 
   }));
   await page.goto("/");
   const trigger = testInfo.project.name === "mobile"
-    ? page.getByRole("button", { name: "Abrir Conta" })
+    ? page.getByRole("button", { name: "Conta", exact: true })
     : page.locator(".profile-trigger");
   const avatar = trigger.locator(".profile-avatar");
   await expect(avatar.locator("img")).toBeVisible();
   await expect.poll(() => avatar.locator("img").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   if (testInfo.project.name === "mobile") {
-    await expect(trigger).toHaveText("");
+    await expect(trigger).toHaveAccessibleName("Conta");
     await trigger.click();
     await expect(page.locator(".account-screen .profile-avatar img")).toBeVisible();
   }

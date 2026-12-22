@@ -1,6 +1,20 @@
 // Dates are publication dates in São Paulo, not the build or the visitor's date.
 export const RELEASES = [
   {
+    date: "2026-12-22",
+    title: "Visual novo no celular",
+    changes: [
+      "No celular, o topo ganhou o verde do PET, as horas viraram um anel e cada atividade é um cartão com a data ao lado.",
+      "Toque em uma atividade para ver os detalhes. O botão ··· de cada atividade, no celular e no computador, reúne editar, enviar ao Forms e excluir.",
+      "A barra de baixo agora tem só ícones, com o + no meio e a Conta no fim. O nome da aba fica no topo.",
+      "No celular, Meu perfil, Ajuda e Configurações abrem em tela inteira, com a seta de voltar no topo.",
+      "O menu do PDF abre junto do botão e, no celular, começa por Compartilhar. A cópia de segurança virou um ícone no topo e também está na Conta.",
+      "Menos repetição na tela: o GAT, as horas e o número de atividades aparecem uma vez só. Enviar, Enviado e Revisar agora têm o mesmo formato.",
+      "A lupa abre a busca. “Atividades pendentes no Forms”, no resumo, mostra só as que faltam.",
+      "Editar enquanto o Drive atualiza, ou com duas abas abertas, não apaga mais o que você salvou.",
+    ],
+  },
+  {
     date: "2026-12-17",
     title: "Abertura animada",
     changes: [

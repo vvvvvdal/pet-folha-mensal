@@ -8,7 +8,7 @@ export function Onboarding({ onComplete, onRestore }: { onComplete: () => void; 
   const [step, setStep] = useState<1 | 2>(1);
   return (
     <section className="onboarding-steps" aria-labelledby="onboarding-title">
-      <div className="onboarding-actions"><span className="section-kicker">PET Folha</span><button type="button" onClick={onComplete}>Pular</button></div>
+      <div className="onboarding-actions"><button type="button" onClick={onComplete}>Pular</button></div>
       {step === 1 ? (
         <>
           <div className="entry-preview-note"><Clock size={20} aria-hidden="true" /><span><strong>14:00 às 15:30 = 2 horas</strong><br />a hora iniciada conta inteira</span></div>
@@ -17,9 +17,7 @@ export function Onboarding({ onComplete, onRestore }: { onComplete: () => void; 
         </>
       ) : (
         <>
-          <p className="section-kicker">Como funciona</p>
-          <h2 id="onboarding-title">Você anota. A folha se monta.</h2>
-          <p>O mês inteiro em quatro passos curtos.</p>
+          <h2 id="onboarding-title">Seu mês no PET Folha</h2>
           <ol><li>Registre suas atividades.</li><li>Confira as horas da semana.</li><li>Prepare o relatório e a folha para assinatura.</li><li>Guarde sua cópia e envie a folha assinada.</li></ol>
         </>
       )}

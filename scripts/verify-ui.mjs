@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import Module, { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -270,7 +270,7 @@ test("FAQ compartilhado inclui o tutorial e a ajuda usa o diálogo comum", () =>
     React.createElement(HelpModal, { isOpen: true, onClose: noop }),
   );
   assert.match(help, /<dialog/);
-  assert.match(help, /class="pet-dialog screen-only pet-dialog-sheet"/);
+  assert.match(help, /class="pet-dialog screen-only pet-dialog-sheet pet-dialog-page"/);
   assert.equal((help.match(/<details>/g) || []).length, 9);
 });
 
@@ -778,4 +778,11 @@ test("sessão Google: PKCE S256 e id_token conferem aud, iss, exp e nonce", () =
   } finally {
     process.env = env;
   }
+});
+
+test("as telas não usam travessão", () => {
+  const source = path.join(root, "src");
+  const files = readdirSync(source, { recursive: true }).map(String).filter((file) => file.endsWith(".tsx") || file === path.join("lib", "releases.ts"));
+  assert.ok(files.length > 20);
+  for (const file of files) assert.doesNotMatch(readFileSync(path.join(source, file), "utf8"), /[\u2013\u2014]/, file);
 });

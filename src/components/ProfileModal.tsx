@@ -1,10 +1,10 @@
 "use client";
 
-import { Modal } from "./Modal";
+import { Modal, PageCloseIcon } from "./Modal";
 import React, { useState, useEffect } from "react";
 import { UserProfile, UserRole, GATInfo } from "@/types";
 import { normalizeName } from "@/lib/storage";
-import { X, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import { useDialog } from "@/context/DialogContext";
 
 interface ProfileModalProps {
@@ -86,15 +86,14 @@ export function ProfileModal({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} label="Identificação do participante" variant="editor">
+    <Modal isOpen={isOpen} onClose={onClose} label="Meu perfil" variant="editor" phonePage>
       <form onSubmit={handleSave} className="editor-panel editor-narrow">
-        <header className="editor-head">
+        <header className="editor-head" data-page-head>
           <div>
-            <h2>Identificação do participante</h2>
-            <p>Dados usados na folha e nos relatórios.</p>
+            <h2>Meu perfil</h2>
           </div>
           <button type="button" className="icon-button" onClick={onClose} aria-label="Fechar">
-            <X size={20} aria-hidden="true" />
+            <PageCloseIcon />
           </button>
         </header>
         <div className="editor-body editor-fields">

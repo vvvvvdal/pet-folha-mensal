@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { ChevronDown, CloudUpload, Download, ExternalLink, FileText, FolderOpen, Printer } from "lucide-react";
+import { ChevronDown, CloudUpload, Download, ExternalLink, FileText, FolderOpen, Printer, Share2 } from "lucide-react";
 import { formatMegabytes } from "@/lib/attachments";
 import { InlineSpinner } from "./LoadingStates";
 import "./pdf-menu.css";
@@ -101,8 +101,7 @@ export function PdfMenu({ file, partial, preparing, progress, disabled, onPrepar
     }
   }
 
-  const printLabel = share ? "Imprimir ou compartilhar" : "Imprimir";
-  const canPrintHere = share || (!touch && !printFallback);
+  const canPrintHere = !touch && !printFallback;
 
   return (
     <div className="pdf-menu">
@@ -131,9 +130,12 @@ export function PdfMenu({ file, partial, preparing, progress, disabled, onPrepar
           position();
           if (!file && !preparing) onPrepare();
         }}
-        onToggle={(event) => setOpen(event.newState === "open")}
+        onToggle={(event) => {
+          setOpen(event.newState === "open");
+          // Preparing the PDF disables the button for a moment, and the focus is lost with it.
+          if (event.newState === "closed" && document.activeElement === document.body) trigger.current?.focus();
+        }}
       >
-        <span className="pdf-menu-grip" aria-hidden="true" />
         <div className="pdf-menu-file" aria-live="polite">
           {ready && file ? (
             <>
@@ -160,6 +162,10 @@ export function PdfMenu({ file, partial, preparing, progress, disabled, onPrepar
         </div>
 
         <div className="pdf-menu-items">
+          {/* Phones: the system share sheet comes first. It sends to WhatsApp, saves to Files and prints. */}
+          {share && (
+            <button type="button" disabled={!ready} onClick={print}><Share2 size={18} aria-hidden="true" />Compartilhar ou imprimir</button>
+          )}
           {ready ? (
             <a href={url} download={file!.name} onClick={() => close()}>
               <Download size={18} aria-hidden="true" />Baixar PDF
@@ -167,9 +173,9 @@ export function PdfMenu({ file, partial, preparing, progress, disabled, onPrepar
           ) : (
             <button type="button" disabled><Download size={18} aria-hidden="true" />Baixar PDF</button>
           )}
-          {canPrintHere ? (
-            <button type="button" disabled={!ready || (!share && !frameReady)} onClick={print}>
-              <Printer size={18} aria-hidden="true" />{printLabel}
+          {share ? null : canPrintHere ? (
+            <button type="button" disabled={!ready || !frameReady} onClick={print}>
+              <Printer size={18} aria-hidden="true" />Imprimir
             </button>
           ) : ready ? (
             <a href={url} target="_blank" rel="noopener" onClick={() => close()}>

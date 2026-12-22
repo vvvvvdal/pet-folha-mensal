@@ -9,6 +9,7 @@ import {
   cleanActivityDescription,
   getCurrentMonth,
   getDefaultActivityDate,
+  getMonthYearLabel,
 } from "@/lib/pet-calculator";
 import { Plus, X } from "lucide-react";
 import { DateInput, TimeInput } from "./DateInput";
@@ -277,7 +278,7 @@ export function ActivityForm({
             <header className="editor-head">
               <div>
                 <h2 id="activity-form-title">Adicionar atividade</h2>
-                <p>Atividades de {monthKey.split("-").reverse().join("/")}</p>
+                <p>{getMonthYearLabel(monthKey)}</p>
               </div>
               <button type="button" className="icon-button" onClick={() => void requestClose()} aria-label="Fechar atividade">
                 <X size={20} aria-hidden="true" />

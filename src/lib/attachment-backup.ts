@@ -6,6 +6,8 @@ export async function restoreWithAttachments(
   profileId: string,
   monthKey: string,
   attachments?: Attachment[],
+  /** Checked right before writing; false leaves this browser untouched. */
+  canWrite?: () => boolean,
 ): Promise<RestoreResult> {
   let result = restoreFailure("STORAGE_FAILED");
   let rollback: (() => boolean) | undefined;
@@ -22,6 +24,7 @@ export async function restoreWithAttachments(
       });
       return next.some((item, index) => item !== current[index]) ? next : current;
     }), () => {
+      if (canWrite && !canWrite()) throw new Error("Os registros mudaram durante a leitura da cópia.");
       result = applyUserData(preview, (undo) => { rollback = undo; });
       if (!result.success) throw new Error("Restauração interrompida.");
     });

@@ -323,7 +323,7 @@ export function MonthlyAttachments({
         onChange={handleInputChange}
       />
       <div className="attachments-meta">
-        <p>
+        <p hidden={items?.length === 0}>
           {items
             ? `${items.length} ${items.length === 1 ? "arquivo" : "arquivos"} · ${pages} de ${MONTH_PAGE_LIMIT} páginas no PDF${activities.length ? ` · ${activities.length - withoutProof.length} de ${activities.length} atividades com comprovante` : ""}`
             : "Carregando comprovantes…"}

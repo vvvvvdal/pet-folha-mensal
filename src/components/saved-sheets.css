@@ -22,7 +22,7 @@
   gap: 12px 16px;
   padding: 12px 14px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   background: var(--background);
 }
 .pet-dialog .saved-sheets-bar .saved-sheets-intro {
@@ -42,23 +42,6 @@
   display: inline-flex;
   width: auto;
   margin: 0;
-  padding: 3px;
-  gap: 4px;
-  border-radius: 10px;
-  background: var(--surface);
-}
-.pet-dialog .saved-sheets-target .ui-segmented button {
-  flex: 0 0 auto;
-  min-height: 44px;
-  padding: 6px 14px;
-  border-radius: 7px;
-  font-size: 14px;
-  white-space: nowrap;
-}
-.pet-dialog .saved-sheets-target .ui-segmented button[aria-pressed="true"] {
-  background: var(--primary-soft);
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
-  color: var(--accent);
 }
 
 .sheet-year {
@@ -97,7 +80,7 @@ details.sheet-year-collapsible summary {
   min-height: 44px;
   padding: 6px 10px;
   margin-inline: -10px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   color: var(--body);
 }
@@ -141,7 +124,7 @@ details.sheet-year-collapsible[open] .sheet-month-grid {
   min-height: 118px;
   padding: 14px 16px;
   border: 1px solid color-mix(in srgb, var(--control-border) 38%, var(--border));
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   background: var(--surface);
   color: var(--foreground);
   text-align: left;
@@ -189,7 +172,7 @@ html[data-theme="dark"] .pet-dialog .sheet-month[data-empty="true"] {
 
 .sheet-month-badge {
   padding: 2px 9px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: 14px;
   font-weight: 700;
   line-height: 1.4;
@@ -227,7 +210,7 @@ html[data-theme="dark"] .sheet-month-badge[data-variant="selected"] {
 }
 .sheet-month-bar {
   height: 6px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--control-border) 22%, var(--surface-raised));
   overflow: hidden;
 }

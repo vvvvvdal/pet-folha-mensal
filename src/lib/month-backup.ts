@@ -17,7 +17,7 @@ export async function createMonthBackup(user: UserProfile, monthKey: string): Pr
  */
 export async function applyMonthBackup(
   json: string,
-  options: { googleSub?: string; email?: string; onProgress?: (done: number, total: number) => void } = {},
+  options: { googleSub?: string; email?: string; onProgress?: (done: number, total: number) => void; canWrite?: () => boolean } = {},
 ): Promise<RestoreResult> {
   const preview = inspectUserData(json);
   if (!preview.success || !preview.user || !preview.monthKey) return preview;
@@ -30,7 +30,7 @@ export async function applyMonthBackup(
         options.onProgress,
       )
     : undefined;
-  return restoreWithAttachments(preview, preview.user.id, preview.monthKey, attachments);
+  return restoreWithAttachments(preview, preview.user.id, preview.monthKey, attachments, options.canWrite);
 }
 
 /** Deletes the stored proofs of the given months (sign-out on a shared device). */

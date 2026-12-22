@@ -15,7 +15,7 @@
   width: 44px;
   height: 44px;
   margin-bottom: 8px;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   background: var(--info-soft);
   color: var(--info);
 }

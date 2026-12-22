@@ -4,8 +4,8 @@ import { useEffect, useRef } from "react";
 import { PetSymbol } from "./PetSymbol";
 import "./app-splash.css";
 
-/** Where the symbol lands: the logo in the phone top bar, the computer sidebar or the home page header. */
-const TARGETS = [".app-topbar .mobile-brand .brand img", ".app-sidebar .brand img", ".entry-header .brand img"];
+/** Where the symbol lands: the logo in the computer sidebar or the home page header. The phone app has no logo: there it fades out in place. */
+const TARGETS = [".app-sidebar .brand img", ".entry-header .brand img"];
 /** Pieces and name finish assembling at about 1.06 s; a short hold lets the logo read before it flies. */
 const HOLD_MS = 150;
 /** Never keep the opening longer than this, even if the app is still loading. */
@@ -21,10 +21,12 @@ function visibleTarget(): HTMLElement | null {
   return null;
 }
 
+const appReady = () => !!visibleTarget() || !!document.querySelector(".app-topbar");
+
 /**
  * Opening animation, once per app session (the theme script in layout.tsx sets html[data-pet-splash]).
  * The pieces assemble with CSS alone, before React loads; this component then flies the symbol onto
- * the app's own logo and removes the layer. A tap, click or key skips it.
+ * the app's own logo, when there is one, and removes the layer. A tap, click or key skips it.
  */
 export function AppSplash() {
   const ref = useRef<HTMLDivElement>(null);
@@ -82,13 +84,13 @@ export function AppSplash() {
     };
 
     const whenReady = () => {
-      if (visibleTarget()) {
+      if (appReady()) {
         void fly();
         return;
       }
-      // The app is still loading: the assembled logo breathes until the logo it lands on shows up.
+      // The app is still loading: the assembled logo breathes until the app shows up.
       splash.setAttribute("data-waiting", "");
-      observer = new MutationObserver(() => { if (visibleTarget()) void fly(); });
+      observer = new MutationObserver(() => { if (appReady()) void fly(); });
       observer.observe(document.body, { childList: true, subtree: true });
     };
 

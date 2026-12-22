@@ -49,30 +49,50 @@ Fechar **Adicionar atividade** com algo preenchido (X, Voltar, Escape ou arrasta
 
 - Em larguras pequenas, priorize a ordem de leitura e deixe conteúdo e ações quebrarem linha. A prévia da folha pode rolar dentro da própria região.
 - Em espaço amplo, agrupe campos relacionados na faixa **Nova atividade** acima da lista completa do mês. Data, chegada e saída pedem larguras menores que a descrição. No celular, o botão fixo abre a folha inferior e os registros seguem em cartões.
-- Use **Frequência**, **Folha** e **Comprovantes** no menu lateral (computador) e na barra inferior (celular). Mês, perfil e GAT dão contexto. Conta abre pelo avatar; o menu do perfil reúne identificação, meses, tema, ajuda e saída.
-- A barra inferior flutua sobre o conteúdo, como nos apps atuais (WhatsApp, Instagram): é uma cápsula afastada 12 px das bordas, com fundo translúcido desfocado e sombra. Cada aba mostra ícone e nome, e a aba ativa ganha uma cápsula própria. A barra tem cerca de 58 px de altura, com botões de 48 px e rótulos em 12 px, como no Material 3 e no WhatsApp; é a única exceção ao mínimo de 14 px. Apple HIG e NN/g pedem rótulo visível; o Material aceita só ícones apenas quando o significado é óbvio, e Folha e Comprovantes não são.
+- Use **Frequência**, **Folha** e **Comprovantes** no menu lateral (computador) e na barra inferior (celular). O GAT aparece uma vez só, no perfil (menu lateral no computador, Conta no celular). No celular, Conta é uma aba; no computador, o menu do perfil reúne identificação, meses, tema, ajuda e saída.
+- A barra inferior do celular flutua sobre o conteúdo: uma cápsula de 64 px, afastada 16 px das laterais, com fundo sólido e sombra. Cinco itens iguais de 48 px: Frequência, Folha, **+**, Comprovantes e Conta. O **+** fica no centro e abre a nova atividade em qualquer aba. **Só ícones, sem rótulo embaixo**, como no Instagram (decisão do usuário em 22/12/2026). O nome vai no `aria-label`, e o topo mostra por escrito a aba aberta. A aba ativa ganha fundo verde claro.
 - **Janelas no celular seguem o iPhone (Apple HIG), em três tipos** (`src/components/mobile-app.css`):
-  - **Folha:** Novidades, Ajuda, Avaliação, PDF pronto, Configurações, editores e o menu do PDF sobem da parte de baixo, com cantos de 24 px no topo, puxador e espaço para a barra do iPhone. Fecham por X, Escape, toque fora ou arrastando o topo para baixo. O conflito do Drive é a exceção, porque exige uma escolha.
-  - **Menu:** Drive e Cópia abrem logo abaixo do botão, inteiros na tela, sem escurecer.
+  - **Folha:** Novidades, Avaliação, PDF pronto, editores e detalhes da atividade sobem da parte de baixo, com cantos de 32 px no topo, puxador e espaço para a barra do iPhone. Fecham por X, Escape, toque fora ou arrastando o topo para baixo. O conflito do Drive é a exceção, porque exige uma escolha.
+  - **Menu:** PDF, Drive, Cópia e Anexar abrem logo abaixo do botão, inteiros na tela, sem escurecer. No PDF, onde o aparelho permite, a primeira opção é Compartilhar ou imprimir, que abre a janela do próprio sistema.
+  - **Tela inteira:** Meu perfil, Ajuda, Adicionar à tela inicial e Configurações entram pela direita, com o topo verde e a seta de voltar (`phonePage` em `Modal.tsx`, cabeçalho com `data-page-head`). O gesto de voltar do aparelho também fecha. No computador continuam como janela no centro.
+  - **Como escolher:** ação rápida abre colada no botão (menu); linha com seta abre tela inteira; tarefa curta no meio de outra, ou leitura rápida, sobe de baixo (folha); confirmar algo sem volta aparece no centro (alerta).
+  - **Seta na linha:** só em linha que abre outra tela. Ação imediata (Salvar cópia, Restaurar cópia) não tem seta, e link externo usa o ícone de sair do app.
   - **Alerta:** as confirmações (`variant="alert"`) ficam no centro e só fecham pelos botões ou Escape.
 - **Escurecimento e trava no celular:**
   - Folhas e alertas escurecem com preto a 40%, sem desfoque.
   - Enquanto há janela aberta, só o `<html>` trava a rolagem. Travar também o `<body>` o transforma numa caixa de rolagem própria, e a barra inferior fixa cai para o fim da página.
   - O fundo do `<html>` escurece junto, porque o Safari do iOS 26 não pinta o `::backdrop` sob as barras de status e de endereço ([WebKit 300965](https://bugs.webkit.org/show_bug.cgi?id=300965)).
-  - A barra inferior perde o desfoque próprio sob o escurecimento.
+  - A barra inferior escurece junto com a página.
 - **Abertura animada** (`AppSplash.tsx`, `app-splash.css`, símbolo em `PetSymbol.tsx`, extraído da página 5 do [manual](visual-identity/manual-de-idv.pdf)):
   - **Quando:** uma vez por abertura do app, no celular e no computador; recarregar na mesma sessão não repete.
-  - **Sequência, em cerca de 1,4 s:** as peças do símbolo entram uma a uma (folha, cruz vermelha, sol, cruz azul, capelo), "PET Folha" sobe letra a letra e o símbolo voa até o logo do app (topo no celular, barra lateral no computador, cabeçalho na página inicial).
+  - **Sequência, em cerca de 1,4 s:** as peças do símbolo entram uma a uma (folha, cruz vermelha, sol, cruz azul, capelo), "PET Folha" sobe letra a letra e o símbolo voa até o logo (barra lateral no computador, cabeçalho na página inicial). No app do celular, que não tem logo no topo, ele some no lugar.
   - **App ainda carregando:** o logo montado "respira" até o app estar pronto, por no máximo 4 s.
   - **Pular:** um toque, um clique ou uma tecla.
   - **"Reduzir movimento" e automação:** a abertura não aparece; em automação, só com `?splash=1`.
   - **Primeiro quadro:** o script de início é um `<script>` inline no `<head>`, para tema e abertura valerem antes da primeira pintura.
-- **Topo do celular:** quando o conteúdo rola por baixo, o topo fica translúcido. Quando o título grande sai da tela, o nome da aba aparece pequeno no topo, como nos apps do iPhone.
-- **Cantos arredondados** seguem os três tipos de forma da Apple ([WWDC25, novo design](https://developer.apple.com/videos/play/wwdc2025/356/)) e a escala de `interface.css` (`--radius-sm` 8, `--radius-md` 12, `--radius-lg` 16, `--radius-xl` 24, `--radius-pill`):
-  - **Cápsula** (`--radius-pill`) para chips, barra inferior, barras de progresso e botões redondos.
-  - **Fixo** 12 px para controles (botões, campos, ícones) e de 20 a 24 px para cartões e folhas.
-  - **Concêntrico** para o que fica dentro de outra forma: o raio de dentro é o de fora menos o espaçamento. Exemplos: o seletor Mensal/Semanal tem 12 por fora, 4 de espaço e 8 por dentro; o menu do Drive tem 18 por fora, 6 de espaço e 12 nos itens.
+- **Visual do celular** (até 899 px, `phone-look.css`), a partir de telas vistas na App Store em 22/12/2026:
+  - **Topo na cor da marca** (`--hero`), que some atrás do primeiro cartão (Copilot Money). A barra do topo é sempre verde, com botões brancos translúcidos.
+  - **Horas em anel** (Bevel, Opal). O número continua em texto ao lado. Em Semanal, cinco anéis em linha, e a situação de cada semana aparece em palavras na lista.
+  - **Atividades em cartões com a data ao lado** (Airbnb), com sombra suave no lugar de contorno (`--card-shadow`). O dia repetido não se repete.
+  - **Tocar no cartão abre os detalhes** (`ActivityDetails.tsx`), com todas as ações por extenso. **Deslizar para a esquerda** mostra editar e excluir (Linear). O deslize é só um atalho.
+  - **Botão +** no centro da barra inferior. É o mesmo `#add-activity-trigger` do computador.
+  - Mês curto ("Dez 2026") sobre o seletor nativo. Busca e modalidade abrem pela lupa.
+  - **Cada informação aparece uma vez por tela.** O número de atividades fica no filtro "Todas", as horas ficam no resumo, e o GAT fica no perfil. Título de seção não leva rótulo pequeno em cima nem frase que repete o título. Contagem zerada não aparece.
+  - **Status na lista:** Forms e comprovante usam o mesmo botão: mesma cápsula, fundo (`--surface-raised`), tamanho e cor de texto. Só mudam o ícone e a cor dele: cinza quando falta, verde quando está feito e âmbar em "Revisar", quando a atividade mudou depois do envio. Nunca contorno em um, fundo colorido em outro e texto solto em outro. O aviso do Drive no topo segue a mesma regra. No celular ele é um círculo igual aos vizinhos, com ponto amarelo quando pede atenção. Sempre ícone com palavra.
+  - **Botão ··· em cada atividade:** sempre visível, 44 px, com Editar, Forms e Excluir (por último, em vermelho, depois de uma linha). Referência: Spotify. No celular, deslizar o cartão continua como atalho para o que já está no menu.
+  - **Semana:** o texto diz quanto falta ("Faltam 6 h"), e não "em andamento".
+  - "N atividades pendentes no Forms" é um botão que abre a lista já filtrada.
+- **Computador:** mesmos anéis e cartões suaves. O nome da atividade abre os detalhes.
+- **Edições simultâneas:** um mês editado durante o download do Drive vira conflito, nunca é sobrescrito. Outra aba que salva o mesmo mês atualiza esta.
+- **Conta na barra do celular:** usa um ícone de pessoa no mesmo traço e tamanho dos outros. Só vira foto quando a pessoa entra com Google. Iniciais num círculo cheio pareciam um segundo botão "+".
+- **Topo do celular:** o nome da aba aparece uma vez só, no topo verde fixo, no lugar da logo. A logo colorida brigava com o degradê; ela fica na abertura, na página inicial e na barra lateral do computador. O `<h1>` continua na página para leitores de tela. Embaixo, só o mês.
+- **Seletores de uma opção** (Mensal/Semanal, Tema, tipo de folha, entrada) têm um visual só: trilho `--surface-raised` e a escolhida em `--surface` com sombra leve. Escolher muda fundo e cor, nunca o peso da letra, para o controle não mudar de tamanho nem quebrar linha.
+- **Cantos arredondados** seguem os três tipos de forma da Apple ([WWDC25, novo design](https://developer.apple.com/videos/play/wwdc2025/356/)) e a escala de `interface.css` (`--radius-sm` 8, `--radius-md` 12, `--radius-lg` 16, `--radius-xl` 24, `--radius-2xl` 32, `--radius-pill`). Não use valores fora dela:
+  - **Cápsula** (`--radius-pill`) para botões, chips, seletores (Mensal/Semanal, Tema), mês, barra inferior e barras de progresso.
+  - **Fixo:** 8 para etiquetas e miniaturas, 12 para campos, 16 para blocos dentro de cartões e janelas, 24 para cartões, menus e janelas do computador, 32 para as folhas que sobem no celular.
+  - **Concêntrico** para o que fica dentro de outra forma: o raio de dentro é o de fora menos o espaçamento. Exemplos: menu de 24 com 8 de espaço tem itens de 16; o aviso do Forms fica a 12 da borda do cartão de 24 e usa 12.
   - O canto contínuo da Apple (`corner-shape: squircle`) fica de fora enquanto o Safari não o suportar.
+- No topo do celular, Cópia de segurança (pasta com seta), Drive (pasta) e Novidades (sino) são ícones redondos de 44 px, com o nome para leitores de tela. As mesmas ações aparecem por extenso na Conta.
 - No topo do celular, o status do Drive é só um ícone redondo: ✓ verde salvo, nuvem azul com anel girando enviando, âmbar sem conexão ou com login vencido, vermelho em falha (tocar tenta de novo). O texto fica para leitores de tela e no `title`.
 - **Poucas linhas na moldura.** Só ficam a divisória vertical da barra lateral e a linha do perfil dentro dela. O topo tem a cor da página e não tem linha; no celular, como fica fixo, ganha material translúcido e uma linha fina só quando o conteúdo rola por baixo. Separação entre blocos vem de espaço e de cartões; linhas só dentro de listas e tabelas.
 - **Sem rodapé depois do login** (como Linear, Notion, Gmail). A página inicial mantém o rodapé com Privacidade e Termos. Dentro do app:

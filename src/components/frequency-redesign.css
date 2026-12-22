@@ -20,18 +20,25 @@
 .summary-status[data-tone="done"] { color: var(--accent); font-weight: 600; }
 .summary-status[data-tone="warning"] { color: var(--warning); font-weight: 600; }
 .summary-status[data-tone="current"] { color: var(--info); font-weight: 600; }
-.summary-v2 .progress-track { height: 8px; border-radius: 999px; background: var(--surface-raised); overflow: hidden; }
-.workspace-main .summary-v2 .progress-track > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
-.workspace-main .summary-v2 .progress-track[data-tone="warning"] > span { background: var(--warning); }
-.workspace-main .summary-v2 .progress-track[data-tone="current"] > span { background: var(--info); }
-.workspace-main .summary-v2 .progress-track[data-tone="neutral"] > span { background: var(--muted); }
+/* Progress ring: the tile's number stays in text beside it. */
+.summary-ring { --ring: var(--accent); position: relative; display: grid; place-items: center; width: 72px; aspect-ratio: 1; }
+.summary-ring[data-tone="warning"] { --ring: var(--warning); }
+.summary-ring[data-tone="current"] { --ring: var(--info); }
+.summary-ring[data-tone="neutral"] { --ring: var(--muted); }
+.summary-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.summary-ring circle { fill: none; stroke: var(--surface-raised); stroke-width: 5; }
+.summary-ring circle + circle { stroke: var(--ring); stroke-linecap: round; transition: stroke-dasharray 500ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.summary-ring > span { position: absolute; font-size: 15px; font-weight: 700; color: var(--foreground); font-variant-numeric: tabular-nums; }
+.summary-v2 .summary-tile:has(.summary-ring) { grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; row-gap: 4px; align-content: center; }
+.summary-v2 .summary-tile:has(.summary-ring) > .summary-ring { grid-column: 1; grid-row: 1 / span 3; align-self: center; }
+.summary-v2 .summary-tile:has(.summary-ring) > :not(.summary-ring) { grid-column: 2; }
+@media (prefers-reduced-motion: reduce) { .summary-ring circle + circle { transition: none; } }
 
 /* Lista */
-.workspace-main .activity-list.records-v2 { padding: 0; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); overflow: clip; }
+.workspace-main .activity-list.records-v2 { padding: 0; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--surface); overflow: clip; }
 .dashboard-shell .records-v2 .records-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 24px; border-bottom: 1px solid var(--border); }
 .dashboard-shell .records-v2 .records-title { display: block; }
 .dashboard-shell .records-v2 .records-title h2 { font-size: 18px; font-weight: 700; }
-.dashboard-shell .records-v2 .records-title p { margin-top: 2px; font-size: 14px; color: var(--muted); }
 .records-refine { display: flex; flex: 1 0 100%; flex-wrap: wrap; align-items: end; gap: 10px; }
 .records-search { flex: 1 1 224px; min-width: 0; max-width: 380px; }
 .records-modality { flex: 0 1 224px; min-width: 0; }
@@ -65,25 +72,22 @@
 .records-v2 [data-tone="warning"].week-status { color: var(--warning); }
 .records-v2 [data-tone="current"].week-status { color: var(--info); }
 .records-v2 .week-hours { min-width: 76px; text-align: right; font-size: 14px; font-weight: 700; color: var(--foreground); }
-.records-v2 .week-bar { width: 112px; height: 6px; border-radius: 999px; background: var(--surface-raised); overflow: hidden; }
+.records-v2 .week-bar { width: 112px; height: 6px; border-radius: var(--radius-pill); background: var(--surface-raised); overflow: hidden; }
 .records-v2 .week-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
 .records-v2 .week-bar[data-tone="warning"] > span { background: var(--warning); }
 .records-v2 .week-bar[data-tone="current"] > span { background: var(--info); }
 .records-v2 .week-bar[data-tone="neutral"] > span { background: var(--muted); }
 
-.dashboard-shell .records-v2 .proof-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 700; white-space: nowrap; }
-.dashboard-shell .records-v2 .proof-chip[data-has="true"] { border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border)); background: var(--primary-soft); color: var(--accent); }
-.dashboard-shell .records-v2 .proof-chip[data-has="false"] { border: 1px dashed var(--control-border); background: transparent; color: var(--muted); font-weight: 600; }
-.dashboard-shell .records-v2 .proof-chip:hover { border-color: var(--accent); color: var(--accent); }
+/* One chip for every state in the list: same shape, fill and text. Only the icon and its color change. */
+.dashboard-shell .records-v2 :is(.report-launch, .proof-chip) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 108px; min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: var(--surface-raised); color: var(--foreground); font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color 160ms ease; }
+.dashboard-shell .records-v2 :is(.report-launch, .proof-chip):hover { background: var(--surface-hover); }
+.dashboard-shell .records-v2 :is(.report-launch, .proof-chip):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dashboard-shell .records-v2 :is(.report-launch, .proof-chip) svg { color: var(--muted); }
+.dashboard-shell .records-v2 :is(.report-launch[data-state="Enviado"], .proof-chip[data-has="true"]) svg { color: var(--accent); }
+.dashboard-shell .records-v2 .report-launch[data-state="Revisar envio"] svg { color: var(--warning); }
 .record-forms { display: flex; align-items: center; }
-/* Forms pill: same shape and height as the proof chip, state shown by icon and color. */
-.dashboard-shell .records-v2 .report-launch { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--control-border); justify-content: center; min-width: 108px; border-radius: 999px; background: transparent; color: var(--foreground); font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease; }
-.dashboard-shell .records-v2 .report-launch[data-state="Pendente"] svg { color: var(--warning); }
-.dashboard-shell .records-v2 .report-launch[data-state="Enviado"] { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); background: var(--primary-soft); color: var(--accent); }
-.dashboard-shell .records-v2 .report-launch[data-state="Revisar envio"] { border-color: color-mix(in srgb, var(--warning) 50%, var(--border)); background: color-mix(in srgb, var(--warning) 12%, transparent); color: var(--warning); }
-.dashboard-shell .records-v2 .report-launch:hover { border-color: var(--accent); background: var(--surface-raised); }
-.dashboard-shell .records-v2 .report-launch[data-state="Enviado"]:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
-.dashboard-shell .records-v2 .report-launch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dashboard-shell .records-v2 .record-more { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--muted); }
+.dashboard-shell .records-v2 .record-more:is(:hover, [aria-expanded="true"]) { background: var(--surface-raised); color: var(--foreground); }
 .record-edit { display: flex; justify-content: flex-end; gap: 4px; color: var(--muted); }
 
 .dashboard-shell .records-v2 .record-group .week-head { padding: 10px 20px; border-bottom: 1px solid var(--border); background: var(--background); }
@@ -96,7 +100,7 @@
 @media (max-width: 899px) {
   .workspace-main .frequency-summary.summary-v2 { margin-bottom: 16px; }
   .summary-v2-head { padding: 10px 12px 10px 16px; }
-  .summary-tile { padding: 14px 16px; }
+  .summary-tile { padding: 14px 16px; gap: 6px; }
   .summary-figure strong { font-size: 26px; }
   .dashboard-shell .records-v2 .records-heading { padding: 16px; }
   .records-v2 .list-filters { width: 100%; }
@@ -108,12 +112,38 @@
   .dashboard-shell .records-v2 .records-total { padding-left: 16px; }
 }
 
-/* Phones: Anexar, Forms and the edit icons share one line at 375 px and up. */
-@media (max-width: 480px) {
-  .dashboard-shell .records-v2 .record-card .record-actions { gap: 6px; }
-  .dashboard-shell .records-v2 .record-card :is(.proof-chip, .report-launch) { gap: 6px; padding-inline: 12px; }
-  .dashboard-shell .records-v2 .record-card .record-edit { gap: 0; }
-  /* Same width for Forms, Enviado and Revisar; the paperclip already says Anexar is a button. */
-  .dashboard-shell .records-v2 .record-card .report-launch { min-width: 104px; }
-  .dashboard-shell .records-v2 .record-card .attachment-source-chevron { display: none; }
-}
+/* The pending count opens the filtered list. The negative margin keeps the 44 px target without extra height. */
+.dashboard-shell .summary-v2 .summary-link { display: inline-flex; align-items: center; justify-self: start; gap: 4px; min-height: 44px; margin: -12px -8px; padding: 0 8px; border-radius: var(--radius-sm); color: var(--warning); font-size: 14px; font-weight: 600; text-align: left; }
+.dashboard-shell .summary-v2 .summary-link:hover { background: var(--surface-raised); }
+.dashboard-shell .summary-v2 .summary-link:focus-visible { outline: 2px solid var(--info); outline-offset: -2px; }
+.summary-link svg { flex-shrink: 0; }
+.summary-short, .month-short, .records-search-toggle { display: none; }
+
+/* The activity name opens its details (ActivityDetails.tsx). */
+.dashboard-shell .records-v2 .record-open { min-height: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.dashboard-shell .records-v2 .records-table .record-open { display: block; font-size: 16px; }
+.dashboard-shell .records-v2 .records-table .record-open:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.dashboard-shell .records-v2 .record-open:focus-visible { outline: 2px solid var(--info); outline-offset: 3px; border-radius: 4px; }
+
+.activity-details { display: grid; gap: 16px; padding: 20px 24px 24px; background: var(--surface); }
+.activity-details > header { display: flex; align-items: center; justify-content: space-between; margin: 0 -10px -8px 0; }
+.activity-details > header p { color: var(--muted); font-size: 15px; }
+.activity-details h2 { font-family: var(--font-jakarta), "Plus Jakarta Sans", Inter, sans-serif; font-size: 22px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.activity-details-facts { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; font-size: 16px; color: var(--body); }
+.activity-details-facts li { display: flex; align-items: center; gap: 10px; }
+.activity-details-facts svg { flex-shrink: 0; color: var(--muted); }
+.activity-details-facts strong { margin-left: auto; color: var(--foreground); }
+.activity-details-actions { display: grid; border-radius: var(--radius-lg); background: var(--surface-raised); overflow: hidden; }
+.activity-details-actions .attachment-source-anchor { display: flex; }
+.activity-details-actions .attachment-source-trigger { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 0 16px; font-size: 16px; font-weight: 600; text-align: left; color: var(--foreground); }
+.activity-details-actions > button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 0 16px; font-size: 16px; font-weight: 600; text-align: left; color: var(--foreground); }
+.activity-details-actions > * + * { border-top: 1px solid var(--border); }
+.activity-details-actions span { flex: 1; }
+.activity-details-actions svg { flex-shrink: 0; color: var(--accent); }
+.activity-details-actions svg:last-child { color: var(--muted); }
+.activity-details-actions [data-state="Pendente"] > svg:first-child, .activity-details-actions [data-state="Revisar envio"] > svg:first-child { color: var(--warning); }
+.activity-details-actions button:hover:not(:disabled) { background: var(--surface-hover); }
+.activity-details-actions button:focus-visible { outline: 2px solid var(--info); outline-offset: -3px; }
+.activity-details > footer { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.activity-details > footer .secondary-button { justify-content: center; min-height: 48px; }
+.activity-details > footer [data-tone="danger"] { color: var(--danger); }

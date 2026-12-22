@@ -139,9 +139,9 @@ export function describeWeek(
   if (today > endKey)
     return partial
       ? { tone: "neutral", text: "Semana parcial" }
-      : { tone: "warning", text: `faltou ${8 - week.hours} h` };
-  if (today >= startKey) return { tone: "current", text: "em andamento" };
-  return { tone: "neutral", text: "a seguir" };
+      : { tone: "warning", text: `${8 - week.hours === 1 ? "Faltou" : "Faltaram"} ${8 - week.hours} h` };
+  if (today >= startKey) return { tone: "current", text: `${8 - week.hours === 1 ? "Falta" : "Faltam"} ${8 - week.hours} h` };
+  return { tone: "neutral", text: "A seguir" };
 }
 
 export function weekRangeLabel(week: { start: number; end: number }): string {

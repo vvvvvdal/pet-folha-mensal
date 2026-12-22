@@ -1,4 +1,5 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
+import { activityAction } from "./activity-actions";
 import { readFile } from "node:fs/promises";
 
 const user = {
@@ -115,7 +116,7 @@ async function chooseCopy(page: Page, file: string) {
 }
 
 async function openExit(page: Page) {
-  const avatar = page.getByRole("button", { name: "Abrir Conta" });
+  const avatar = page.getByRole("button", { name: "Conta", exact: true });
   if (await avatar.isVisible()) {
     await avatar.click();
     await page.getByRole("button", { name: "Sair", exact: true }).click();
@@ -127,7 +128,7 @@ async function openExit(page: Page) {
 }
 
 async function openProfile(page: Page) {
-  const avatar = page.getByRole("button", { name: "Abrir Conta" });
+  const avatar = page.getByRole("button", { name: "Conta", exact: true });
   if (await avatar.isVisible()) {
     await avatar.click();
     await page.getByRole("button", { name: "Meu perfil", exact: true }).click();
@@ -254,7 +255,7 @@ test("lançar, editar, exportar, restaurar, imprimir e excluir", async ({
   page.on("pageerror", (error) => errors.push(error.message));
   await create(page);
   await add(page);
-  await page.getByRole("button", { name: /^Editar atividade:/ }).click();
+  await activityAction(page, "Editar");
   const edit = page
     .getByRole("dialog", { name: "Editar atividade", exact: true })
     .first();
@@ -299,7 +300,7 @@ test("lançar, editar, exportar, restaurar, imprimir e excluir", async ({
   await page
     .getByRole("button", { name: "Frequência", exact: true })
     .click();
-  await page.getByRole("button", { name: /^Excluir atividade:/ }).click();
+  await activityAction(page, "Excluir");
   await page.getByRole("dialog", { name: "Excluir atividade?" }).getByRole("button", { name: "Excluir", exact: true }).click();
   await expect(page.locator(".summary-tile:first-child .summary-figure strong")).toHaveText("0");
   expect(errors).toEqual([]);
@@ -355,8 +356,10 @@ test("busca e modalidade filtram os registros junto com as pendências", async (
   }, { keys, user, activity });
   await page.goto("/");
   const records = page.getByRole("region", { name: "Registros de novembro" });
+  const searchToggle = records.getByRole("button", { name: "Buscar e filtrar atividades" });
+  if (await searchToggle.isVisible()) await searchToggle.click();
   const search = records.getByRole("searchbox", { name: "Buscar atividade" });
-  const editButtons = records.getByRole("button", { name: /^Editar atividade:/ });
+  const editButtons = records.getByRole("button", { name: /^Mais ações:/ });
   await expect(editButtons).toHaveCount(3);
   await search.fill("EDUCACAO");
   await expect(editButtons).toHaveCount(2);
@@ -364,9 +367,8 @@ test("busca e modalidade filtram os registros junto com as pendências", async (
   await modality.selectOption("Síncrona presencial");
   await expect(editButtons).toHaveCount(1);
   await records.getByRole("button", { name: /^Pendentes no Forms/ }).click();
-  await expect(editButtons.first()).toHaveAccessibleName("Editar atividade: Roda de educação ambiental");
+  await expect(editButtons.first()).toHaveAccessibleName("Mais ações: Roda de educação ambiental");
   await expect(records.getByRole("status")).toHaveText("Mostrando 1 de 3 atividades");
-  await expect(records.getByText("3 atividades · 6 h", { exact: true })).toBeVisible();
 
   await search.fill("termo ausente");
   await expect(records.getByText("Nenhuma atividade corresponde aos filtros.")).toBeVisible();
@@ -434,7 +436,7 @@ test("calendário usa o mesmo ícone e a cor da data na criação e na edição"
     await expect(createDate).toHaveValue("2026-11-03");
     await closeActivityForm(page);
 
-    await page.getByRole("button", { name: /^Editar atividade:/ }).click();
+    await activityAction(page, "Editar");
     const edit = page.getByRole("dialog", { name: "Editar atividade", exact: true });
     const editDate = edit.getByLabel("Data", { exact: true });
     const editPicker = edit.getByRole("button", { name: "Abrir calendário" });
@@ -622,7 +624,7 @@ test("erro em edição mantém o diálogo, o preenchimento e o foco", async ({
 }) => {
   await create(page);
   await add(page);
-  await page.getByRole("button", { name: /^Editar atividade:/ }).click();
+  await activityAction(page, "Editar");
   const edit = page.getByRole("dialog", {
     name: "Editar atividade",
     exact: true,
@@ -647,7 +649,7 @@ test("erro em edição mantém o diálogo, o preenchimento e o foco", async ({
   await edit.getByRole("button", { name: "Cancelar", exact: true }).click();
   await openProfile(page);
   const profile = page.getByRole("dialog", {
-    name: "Identificação do participante",
+    name: "Meu perfil",
     exact: true,
   });
   await profile.getByLabel("Nome completo", { exact: true }).fill("Identificação preservada");
@@ -772,7 +774,7 @@ test("mostra o tamanho real do PDF e atualiza a conferência ao trocar de mês",
   await page.getByRole("button", { name: "Folha", exact: true }).click();
 
   const size = page.locator(".print-checks").getByText(/^PDF · /);
-  await expect(page.locator(".print-checks")).toContainText("Aparece ao abrir o menu PDF");
+  await expect(page.locator(".pdf-size-check")).toBeHidden();
   const menu = await openPdfMenu(page);
   await expect(menu).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(menu.getByRole("button", { name: /^Imprimir/ }).or(menu.getByRole("link", { name: /imprimir/i }))).toBeVisible();
@@ -790,7 +792,7 @@ test("mostra o tamanho real do PDF e atualiza a conferência ao trocar de mês",
 
   await page.getByLabel("Mês da folha").selectOption("2026-10");
   await expect(size).toHaveCount(0);
-  await expect(page.locator(".print-checks")).toContainText("Aparece ao abrir o menu PDF");
+  await expect(page.locator(".pdf-size-check")).toBeHidden();
 });
 
 test("comprovantes opcionais persistem por mês e perfil e entram nos PDFs", async ({ page }) => {
@@ -1047,13 +1049,13 @@ test("comprovantes agrupados repetem as páginas e mantêm vínculos ao editar",
   await expect(region).toContainText("36 de 60 páginas");
 
   await page.getByRole("button", { name: "Frequência", exact: true }).click();
-  await page.getByRole("button", { name: "Editar atividade: Oficina de teste" }).click();
+  await activityAction(page, "Editar", "Oficina de teste");
   await page.getByLabel("Descrição da Atividade", { exact: true }).fill("Oficina atualizada");
   await page.getByRole("button", { name: "Salvar alterações", exact: true }).click();
   await openSheet(page);
   await expect(region).toContainText("Oficina atualizada");
   await page.getByRole("button", { name: "Frequência", exact: true }).click();
-  await page.getByRole("button", { name: "Excluir atividade: Oficina atualizada" }).click();
+  await activityAction(page, "Excluir", "Oficina atualizada");
   await page.getByRole("dialog", { name: "Excluir atividade?" }).getByRole("button", { name: "Excluir", exact: true }).click();
   await openSheet(page);
   await expect(region).toContainText("35 de 60 páginas");
@@ -1061,7 +1063,7 @@ test("comprovantes agrupados repetem as páginas e mantêm vínculos ao editar",
   await expect(region.getByRole("button", { name: "Visualizar foto.png em outra aba" })).toBeVisible();
 
   await page.getByRole("button", { name: "Frequência", exact: true }).click();
-  await page.getByRole("button", { name: /^Excluir atividade: Atualização do site/ }).click();
+  await activityAction(page, "Excluir", "Atualização do site");
   await page.getByRole("dialog", { name: "Excluir atividade?" }).getByRole("button", { name: "Excluir", exact: true }).click();
   await openSheet(page);
   await expect(region.getByRole("list", { name: "Atividades vinculadas" })).toHaveCount(0);
@@ -1140,7 +1142,7 @@ test("preparar Forms, confirmar envio, revisar edição e restaurar relatório",
   await filters.getByRole("button", { name: /^Todas/ }).click();
   await page.reload();
   await expect(page.locator(".report-launch:visible")).toHaveAttribute("data-state", "Enviado");
-  await page.getByRole("button", { name: /^Editar atividade:/ }).click();
+  await activityAction(page, "Editar");
   const edit = page.getByRole("dialog", { name: "Editar atividade", exact: true });
   await edit.getByLabel("Descrição da Atividade", { exact: true }).fill("Descrição alterada após envio");
   await edit.getByRole("button", { name: /Salvar/ }).click();
@@ -1245,10 +1247,10 @@ test("sino de novidades guarda leitura", async ({ page }, testInfo) => {
   await expect(panel).not.toBeVisible();
 });
 
-test("Conta retorna à aba de origem e devolve o foco ao avatar", async ({ page }, testInfo) => {
+test("Conta é uma aba da barra inferior e leva o foco ao título", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "mobile", "A Conta é uma tela móvel.");
   await create(page);
-  const avatar = page.getByRole("button", { name: "Abrir Conta" });
+  const avatar = page.getByRole("button", { name: "Conta", exact: true });
   const nav = page.getByRole("navigation", { name: "Seções da folha no celular" });
   const account = page.getByRole("heading", { name: "Conta", exact: true });
 
@@ -1257,9 +1259,9 @@ test("Conta retorna à aba de origem e devolve o foco ao avatar", async ({ page 
     await destination.click();
     await avatar.click();
     await expect(account).toBeFocused();
-    await page.getByRole("button", { name: "Voltar", exact: true }).click();
+    await expect(avatar).toHaveAttribute("aria-pressed", "true");
+    await destination.click();
     await expect(destination).toHaveAttribute("aria-pressed", "true");
-    await expect(avatar).toBeFocused();
   }
 
   await nav.getByRole("button", { name: "Frequência", exact: true }).click();
@@ -1291,7 +1293,7 @@ test("tutorial de instalação na Conta e rodapé junto à barra móvel", async 
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("href", "/apple-touch-icon.png");
   await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute("content", "PET Folha Mensal");
   const nav = page.getByRole("navigation", { name: "Seções da folha no celular" });
-  await expect(nav.getByRole("button")).toHaveCount(3);
+  await expect(nav.getByRole("button")).toHaveCount(5);
   await nav.getByRole("button", { name: "Folha" }).click();
   await expect(page.getByRole("heading", { name: "Folha", exact: true })).toBeVisible();
   await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
@@ -1301,7 +1303,7 @@ test("tutorial de instalação na Conta e rodapé junto à barra móvel", async 
   expect(mainBox!.y + mainBox!.height).toBeLessThanOrEqual(navBox!.y + 1);
   expect(navBox!.y + navBox!.height).toBeLessThanOrEqual(page.viewportSize()!.height + 1);
 
-  await page.getByRole("button", { name: "Abrir Conta" }).click();
+  await page.getByRole("button", { name: "Conta", exact: true }).click();
   const install = page.getByRole("button", { name: "Adicionar à tela inicial" });
   await install.click();
   const tutorial = page.getByRole("dialog", { name: "Adicionar à tela inicial" });
@@ -1333,7 +1335,7 @@ test("prévia amplia e volta ao ajuste, e Ajuda mantém o tamanho", async ({ pag
 
   // Help, feedback and the legal links moved from the footer to the profile menu (desktop) or Conta (phone).
   async function openFromAccount(name: string) {
-    const avatar = page.getByRole("button", { name: "Abrir Conta" });
+    const avatar = page.getByRole("button", { name: "Conta", exact: true });
     if (await avatar.isVisible()) {
       await avatar.click();
       await page.getByRole("button", { name, exact: true }).click();
@@ -1347,8 +1349,6 @@ test("prévia amplia e volta ao ajuste, e Ajuda mantém o tamanho", async ({ pag
   await expect(feedback).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(feedback).toBeHidden();
-  const back = page.getByRole("button", { name: "Voltar", exact: true });
-  if (await back.isVisible()) await back.click();
   await openFromAccount("Ajuda e suporte");
   const help = page.getByRole("dialog", { name: "Ajuda com sua folha" });
   await expect(help).toBeVisible();
