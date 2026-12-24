@@ -97,8 +97,7 @@ Aceite: preencher, editar, excluir, salvar cópia, restaurar e imprimir continua
 funcionando; claro/escuro, mobile/desktop, teclado/foco, toque de 44px e inputs de
 16px preservados. Se a folha for afetada, comparar o PDF com o modelo oficial.
 
-Skill de execução: `frontend-design-ultimate`; para revisão,
-`vercel-web-design-guidelines`, só quando necessária.
+Skill de execução e revisão: `ui-ux-pro-max`, só quando necessária.
 [Unslop de Damir](https://github.com/heydamir/unslop/blob/a6f121eee5f29c2f74976b75456feae8b66afb3a/skills/unslop/SKILL.md)
 é referência externa não instalada, CC BY 4.0; manter atribuição em adaptações.
 [Tobi](https://x.com/tobiadonadon_/status/2106430529113301163) inspira comparação

@@ -42,7 +42,7 @@ Este repositório armazena a aplicação fullstack de gestão e emissão da **Fo
 ## 4. Stack Tecnológica e Padrões de Código
 
 * **Framework**: Next.js 15 (App Router) + TypeScript + Tailwind CSS.
-* **Design Ergonomico**: Tokens anti-fadiga visual da skill `frontend-design-ultimate` (Gentle Dark, Sépia, Claro).
+* **Design Ergonomico**: Tokens anti-fadiga visual do projeto (Gentle Dark, Sépia, Claro), descritos em `docs/ui-ux.md`. Para telas, skill `ui-ux-pro-max`.
 * **Deploy**: Vercel (zero-config, build via `npm run build`).
 * **Impressão / PDF**: Módulo A4 Paisagem estritamente compatível com o modelo oficial do Ministério da Saúde.
 
