@@ -178,7 +178,7 @@ export function LandingPage(props: LandingPageProps) {
                     <div className="field">
                       <label htmlFor="entry-profile">Perfil neste navegador</label>
                       <select id="entry-profile" value={profileId} onChange={(event) => setProfileId(event.target.value)} required>
-                        {profiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.name} · {profile.role} · GAT {profile.gatNumber}</option>)}
+                        {profiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.name} · GAT {profile.gatNumber}</option>)}
                       </select>
                     </div>
                     <button className="primary-button w-full" type="submit">Continuar com este perfil <ArrowRight size={18} /></button>

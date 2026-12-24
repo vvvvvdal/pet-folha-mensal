@@ -597,7 +597,7 @@ export function AdminModal({
           /* PAINEL COMPLETO COM ABAS */
           <div className="flex-1 flex flex-col overflow-hidden">
             {/* Navegação de Abas */}
-            <div className="flex border-b border-line bg-canvas text-xs sm:text-sm font-semibold px-3 sm:px-6 overflow-x-auto">
+            <div className="flex shrink-0 border-b border-line bg-canvas text-xs sm:text-sm font-semibold px-3 sm:px-6 overflow-x-auto">
               <button
                 onClick={() => setActiveTab("roles")}
                 className={`min-h-[48px] py-3 px-3.5 sm:px-4 flex items-center gap-2 border-b-2 cursor-pointer transition-colors whitespace-nowrap ${
@@ -771,7 +771,7 @@ export function AdminModal({
                         Editando GAT {editingGatOriginalNumber}:{" "}
                         {editingGat.name}
                       </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <div>
                           <label
                             htmlFor="adminmodal-field-1"
@@ -814,7 +814,7 @@ export function AdminModal({
                             className="w-full min-h-[44px] px-3.5 py-2 text-sm sm:text-base rounded-xl bg-surface border border-line text-ink outline-none focus:border-accent"
                           />
                         </div>
-                        <div>
+                        <div className="sm:col-span-2">
                           <label
                             htmlFor="adminmodal-field-3"
                             className="block text-xs sm:text-sm text-body font-medium mb-1.5"
@@ -839,7 +839,7 @@ export function AdminModal({
                               Eixo II (Atenção Especializada)
                             </option>
                             <option value="Eixo III">
-                              Eixo III (Comunicação e IA Preditiva)
+                              Eixo III (Comunicação e IA)
                             </option>
                           </select>
                         </div>
@@ -893,7 +893,7 @@ export function AdminModal({
                     <div className="font-bold text-base text-ink">
                       Adicionar Novo GAT
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                       <div>
                         <label
                           htmlFor="adminmodal-field-5"
@@ -928,7 +928,7 @@ export function AdminModal({
                           className="w-full min-h-[44px] px-3.5 py-2 text-sm sm:text-base rounded-xl bg-surface border border-line text-ink outline-none focus:border-accent"
                         />
                       </div>
-                      <div>
+                      <div className="sm:col-span-2">
                         <label
                           htmlFor="adminmodal-field-7"
                           className="block text-xs sm:text-sm text-body font-medium mb-1.5"
@@ -948,7 +948,7 @@ export function AdminModal({
                             Eixo II (Atenção Especializada)
                           </option>
                           <option value="Eixo III">
-                            Eixo III (Comunicação e IA Preditiva)
+                            Eixo III (Comunicação e IA)
                           </option>
                         </select>
                       </div>
@@ -1059,8 +1059,8 @@ export function AdminModal({
                       <div className="font-bold text-base text-accent">
                         Editando Modelo de Atividade
                       </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                        <div className="sm:col-span-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_216px] gap-3.5">
+                        <div>
                           <label
                             htmlFor="adminmodal-field-9"
                             className="block text-xs sm:text-sm text-body font-medium mb-1.5"
@@ -1158,8 +1158,8 @@ export function AdminModal({
                     <div className="font-bold text-base text-ink">
                       Adicionar Novo Modelo de Atividade
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                      <div className="sm:col-span-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_216px] gap-3.5">
+                      <div>
                         <label
                           htmlFor="adminmodal-field-11"
                           className="block text-xs sm:text-sm text-body font-medium mb-1.5"

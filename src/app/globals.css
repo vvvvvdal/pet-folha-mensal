@@ -1897,6 +1897,39 @@ select {
   color-scheme: var(--control-color-scheme);
 }
 
+/* One arrow for every list: lucide's ChevronDown, in the --muted of each theme (an SVG in a background cannot
+   read variables). The drawing has 4px of air inside its 18px, so 9px from the edge looks like the 12px or 13px
+   the text keeps on the left. Fields with a narrower padding set --select-arrow-x.
+   !important only here: many rules write "background" and "padding" in short and would erase the arrow.
+   In forced colors the browser keeps its own. */
+:root,
+html[data-theme="dark"] {
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a6adb9' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+html[data-theme="light"] {
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23627269' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+@media (forced-colors: none) {
+  select:not([multiple], [size]) {
+    -webkit-appearance: none;
+    appearance: none;
+    padding-right: calc(var(--select-arrow-x, 9px) + 25px) !important;
+    background-image: var(--select-arrow) !important;
+    background-position: right var(--select-arrow-x, 9px) center !important;
+    background-size: 18px !important;
+    background-repeat: no-repeat !important;
+    text-overflow: ellipsis;
+  }
+  .pair-fields select,
+  .activity-form .field select {
+    --select-arrow-x: 7px;
+  }
+  /* The capsule around the month already keeps the distance from the edge. */
+  .workspace-month select {
+    --select-arrow-x: -4px;
+  }
+}
+
 select option,
 select optgroup {
   background-color: var(--surface);
@@ -2716,6 +2749,9 @@ select optgroup {
   .workspace-overview .workspace-month { width: auto; flex: 1 1 200px; max-width: calc(100% - 90px); }
   .workspace-overview .frequency-summary { flex: 0 0 auto; }
 }
+/* Forms: GAT and Perfil one per line on every width; in half a column their longer names were cut. */
+.fm-body .pair-fields:has(> .field > select) { grid-template-columns: minmax(0, 1fr); }
+.fm-body .pair-fields .field select { padding-left: 12px; --select-arrow-x: 9px; }
 .activity-form .field { gap: 6px; }
 .activity-form .field :is(input,select) { min-height: 44px; padding: 8px 10px; }
 .activity-form .field textarea { min-height: 76px; padding: 8px 10px; }

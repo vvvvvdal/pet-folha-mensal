@@ -116,3 +116,41 @@ test("campos cabem na tela e não se sobrepõem", async ({ page }, testInfo) => 
     await checkForms(page, `${width}px`);
   }
 });
+
+test("listas de escolha usam uma seta só, com folga e sem cortar o texto", async ({ page }) => {
+  await seed(page);
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Frequência", exact: true })).toBeVisible({ timeout: 30_000 });
+  // Phones draw their own arrow beside the month; the list over it is invisible.
+  const month = page.getByLabel("Mês da folha");
+  const ownArrow = await page.locator(".month-short svg").isVisible();
+  await expect(month).toHaveCSS("opacity", ownArrow ? "0" : "1");
+
+  await page.locator("#add-activity-trigger").click();
+  const list = page.locator("#activity-modality");
+  await expect(list).toBeVisible();
+  await list.selectOption("Síncrona presencial");
+  await expect(list).toHaveCSS("appearance", "none");
+  const arrows: string[] = [];
+  for (const theme of ["light", "dark"]) {
+    await page.evaluate((value) => { document.documentElement.dataset.theme = value; }, theme);
+    const look = await list.evaluate((element: HTMLSelectElement) => {
+      const style = getComputedStyle(element);
+      const pen = document.createElement("canvas").getContext("2d")!;
+      pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const room = element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      return { image: style.backgroundImage, repeat: style.backgroundRepeat, right: parseFloat(style.paddingRight), spare: room - pen.measureText(element.selectedOptions[0].text).width };
+    });
+    expect(look.image).toContain("svg");
+    expect(look.repeat).toBe("no-repeat");
+    expect(look.right).toBeGreaterThanOrEqual(32);
+    expect(look.spare).toBeGreaterThanOrEqual(0);
+    arrows.push(look.image);
+  }
+  expect(arrows[0]).not.toBe(arrows[1]);
+
+  // High contrast keeps the browser's arrow.
+  await page.emulateMedia({ forcedColors: "active" });
+  await expect(list).toHaveCSS("background-image", "none");
+  await expect(list).not.toHaveCSS("appearance", "none");
+});
